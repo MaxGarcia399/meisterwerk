@@ -101,7 +101,18 @@ python -I test_excel.py
 
 ## Estado
 
-Versión 1.1 en preparación. Ya funciona: análisis cuantitativo con valuación DCF, precios en vivo con búsqueda del símbolo por país, Inicio en el navegador (biblioteca, screener, cartera, impuestos), exportar a Excel, screener de terminal y conector para IA. En construcción: el Screener como mapa, la cartera por cuenta con efectivo, documentos fiscales y la sección de tesis de inversión.
+Versión 1.1 en preparación. Funciona:
 
-Los impuestos son un estimado para organizarte; no sustituyen a un contador. Los precios vienen de fuentes públicas gratuitas y pueden llevar retraso.
+- **Cuantitativo:** estados financieros, 9 áreas de análisis, valuación DCF con 3 escenarios y precios en vivo.
+- **Tesis** (en cada empresa): evidencia a la izquierda y tu tesis a la derecha, por pasos, con citas, checklist, reportes de la SEC, expediente y noticias.
+- **Inicio:** tu patrimonio (invertido + efectivo por cuenta), rendimiento y plan de ventas.
+- **Screener:** un mapa de todas tus empresas, con filtros de tu propio análisis y compra desde ahí.
+- **Cartera:** por cuenta, con comisiones configurables, efectivo, depósitos y retiros.
+- **Impuestos:** estimado por cuenta (México, EE. UU. o España), detalle paso a paso y simulador.
+- **Documentos:** W-8BEN y demás papeles por cuenta, con vencimientos y guía.
+- **Excel:** cada análisis en un libro con el mismo diseño.
+- Screener de terminal y conector para IA.
 
+Primera versión de las secciones nuevas: probadas con pruebas automáticas y en navegador, todavía con poco uso real. Las empresas que no reportan a la SEC aún no tienen reportes automáticos.
+
+Los impuestos son un estimado para organizarte; no sustituyen a un contador. Los precios vienen de fuentes públicas gratuitas y pueden llevar retraso. Meisterwerk no envía nada a brokers ni a autoridades fiscales.

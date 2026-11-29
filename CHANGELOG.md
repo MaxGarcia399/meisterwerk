@@ -2,6 +2,15 @@
 
 ## 1.1 (en preparación)
 
+- **Tesis:** sección nueva en cada empresa, mitad evidencia y mitad escritura, con los pasos del método, citas con un clic, reportes de la SEC, expediente y noticias.
+- **Screener como mapa:** un cuadro por empresa, agrupado por industria; color por rendimiento (de 1 día a 10 años), distancia a tu compra, potencial o cualquier métrica de tu análisis; filtros por categoría, vistas guardadas, y comprar o abrir el análisis desde la ficha.
+- **Cartera por cuenta:** cada broker con sus comisiones, tipo de cambio, retención y efectivo; depósitos y retiros; tu IA puede proponer la configuración con su fuente.
+- **Comprar más fácil:** eliges la cuenta, la cantidad con botones y el día sobre la gráfica (precio y tipo de cambio de ese día se llenan solos).
+- **Inicio = tu patrimonio:** cómo ha crecido, cómo está repartido, rendimiento por mes y plan de ventas.
+- **Impuestos con pestañas:** resumen por cuenta, ventas y dividendos con el cálculo paso a paso, simulador y fechas.
+- **Documentos:** W-8BEN, constancias y demás, con vencimientos y guía cotejada con las instrucciones oficiales.
+- **Excel:** cabe en pantalla sin scroll y la hoja Market calcula sus métricas.
+
 - **Inicio en el navegador.** Al abrir la app llegas a un menú con un riel a la izquierda; tus empresas abiertas siguen como pestañas arriba.
   - **Inicio:** resumen (empresas, valuadas por ti, en compra, en venta, tu cartera, ganado en el año) y tu biblioteca por carpetas, con acceso al análisis cuantitativo de cada empresa (el cualitativo llega después).
   - **Screener:** precio, tu compra, tu valor y tu venta de cada empresa, con filtros (en compra, cerca de compra, en venta, cerca de venta, las que tengo). El precio de venta es tu valor más un margen (15 % de fábrica) o el que tú pongas. «En venta» solo aparece si tienes acciones.
