@@ -1128,6 +1128,17 @@ input.i2-bq6{color:var(--ink);outline:none;display:block}input.i2-bq6::placehold
   .i2-fc6{width:min(318px,calc(100% - 8px))}
 }
 .i2-pff{display:grid;grid-template-columns:auto 1fr;gap:8px 12px;align-items:center}.i2-pff label{font-size:12px;color:var(--ink2)}.i2-pff label small{color:var(--acc)}.i2-pff .i2-ed{height:28px;font-family:var(--fUI)}
+/* ficha del mapa: nada se sale de la caja (nombres largos, cifras grandes) y no se queda pegada */
+.i2-fc6{grid-template-columns:minmax(0,1fr);max-width:calc(100% - 8px);transition:opacity .1s,transform .1s}
+.i2-fc6>*{min-width:0}
+.i2-fc6 .i2-a{min-width:0}.i2-fc6 .i2-a b{flex:none;max-width:46%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.i2-fc6 .i2-a span{flex:1 1 0;min-width:0}.i2-fc6 .i2-a em{flex:none;margin-left:6px;white-space:nowrap}
+.i2-fc6 .i2-pf div,.i2-fc6 .i2-mt6 div{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.i2-fc6 .i2-mt6 b{display:block;overflow:hidden;text-overflow:ellipsis}
+.i2-fc6 .i2-bt6{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr) minmax(0,1fr)}
+.i2-fc6 .i2-bt6 .i2-k{min-width:0;display:block;line-height:26px;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 6px}
+.i2-fc6 .i2-fr6,.i2-fc6 .i2-pie6{overflow-wrap:anywhere}
+.i2-fc6 .i2-rg{min-width:0}
 /* diálogo de comprar / vender / dividendo / depósito-retiro */
 .i2-md.i2-opM{width:1000px;max-width:96vw;max-height:calc(94vh / var(--i2z,1));overflow:hidden}
 .i2-md.i2-opM.i2-opE{width:760px}
@@ -5297,7 +5308,7 @@ El programa es ${mw} (Python 3.9 o más nuevo, sin dependencias; en Mac o Linux 
   function mapaFicha(id, fijar) {
     const fc = document.getElementById('i2ficha'), el = MV.el, f = IN.filas.find((x) => x.id === id), b = MV.cajas[id]; if (!fc || !el || !f || !b) return;
     const t0 = performance.now(), h = mapaFichaHtml(f); if (fc.dataset.h !== h) { fc.dataset.h = h; fc.innerHTML = h; } fc.classList.toggle('i2-fij', !!fijar); MV.fichaId = id;
-    const fw = 318, fh = fc.offsetHeight || 250, W = el.clientWidth, H = el.clientHeight; let L = b.x + b.w + 10; if (L + fw > W - 4) L = b.x - fw - 10; if (L < 4) L = 4; const T = Math.max(fijar ? 26 : 4, Math.min(Math.max(4, b.y - 10), H - fh - 6));
+    const fw = fc.offsetWidth || 318, fh = fc.offsetHeight || 250, W = el.clientWidth, H = el.clientHeight; let L = b.x + b.w + 10; if (L + fw > W - 4) L = b.x - fw - 10; L = Math.max(4, Math.min(L, W - fw - 4)); const arriba = fijar ? 26 : 4, T = Math.max(arriba, Math.min(Math.max(arriba, b.y - 10), Math.max(arriba, H - fh - 6)));
     fc.style.left = L.toFixed(0) + 'px'; fc.style.top = T.toFixed(0) + 'px'; fc.classList.add('i2-ve'); MV.ms.ficha = +(performance.now() - t0).toFixed(2);
   }
   const mapaOcultaFicha = () => { const fc = document.getElementById('i2ficha'); if (fc) { fc.classList.remove('i2-ve', 'i2-fij'); } MV.fichaId = null; };
@@ -5392,8 +5403,15 @@ El programa es ${mw} (Python 3.9 o más nuevo, sin dependencias; en Mac o Linux 
   document.addEventListener('visibilitychange', () => { if (!document.hidden && secc === 'scr') { clearTimeout(tMapa); tMapa = setTimeout(mapaLatido, 400); } });
   function mapaRevisaAvisos() { const av = mapaAvisos(); for (const id of Object.keys(av)) { const f = IN.filas.find((x) => x.id === id), a = av[id]; if (!f || !ok(f.precio) || MV.avisados[id]) continue; if (a.sentido === 'sube' ? f.precio >= a.precio : f.precio <= a.precio) { MV.avisados[id] = true; toast(`${f.ticker} llegó a ${iN(f.precio, 2)}: tu aviso era ${a.sentido === 'sube' ? 'subir' : 'bajar'} a ${iN(a.precio, 2)}`); } } }
   // mouse sobre el mapa: ficha al pasar, fijar con clic, abrir con doble clic, soltar con clic fuera
-  document.addEventListener('mouseover', (e) => { if (secc !== 'scr' || MV.fij || !MV.el) return; const t = e.target.closest && e.target.closest('.i2-fzt'); if (t && MV.el.contains(t)) mapaFicha(t.dataset.id, false); });
-  document.addEventListener('mouseout', (e) => { if (secc !== 'scr' || MV.fij || !MV.el) return; const t = e.target.closest && e.target.closest('.i2-fzt'); if (t && !(e.relatedTarget && e.relatedTarget.closest && e.relatedTarget.closest('.i2-fzt'))) mapaOcultaFicha(); });
+  // La ficha sigue al puntero: en cada movimiento se mira qué cuadro hay debajo. Así nunca se queda pegada
+  // (antes dependía de «mouseout», que no llega si el cuadro se repinta o el puntero sale rápido del mapa).
+  let mvCuadro = 0, mvUlt = null;
+  const mapaSigue = () => { mvCuadro = 0; if (secc !== 'scr' || MV.fij || !MV.el) return; const o = mvUlt && mvUlt.target, t = o && o.closest ? o.closest('.i2-fzt') : null;
+    if (t && MV.el.contains(t)) { const fc = document.getElementById('i2ficha'); if (MV.fichaId !== t.dataset.id || !fc || !fc.classList.contains('i2-ve')) mapaFicha(t.dataset.id, false); } else if (MV.fichaId) mapaOcultaFicha(); };
+  document.addEventListener('mousemove', (e) => { if (secc !== 'scr' || MV.fij || !MV.el) return; mvUlt = e; if (!mvCuadro) mvCuadro = requestAnimationFrame(mapaSigue); });
+  const mapaSuelta = () => { if (secc === 'scr' && !MV.fij && MV.fichaId) mapaOcultaFicha(); };
+  document.addEventListener('mouseleave', mapaSuelta); window.addEventListener('blur', mapaSuelta); document.addEventListener('wheel', mapaSuelta, { passive: true });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) mapaSuelta(); });
   document.addEventListener('click', (e) => {
     if (secc !== 'scr' || $('#modal').classList.contains('on')) return; const t = e.target; if (!t.closest) return;
     if (t.closest('#i2ficha') || t.closest('[data-accion]')) { if (MV.abre && !t.closest('[data-accion="i2-m-ab"]') && !t.closest('.i2-mn6')) { MV.abre = null; MV.animar = false; pintarInicio(); } return; }
