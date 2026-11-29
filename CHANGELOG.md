@@ -4,6 +4,7 @@
 
 - **Temas de color:** ocho para elegir en Perfil › Ajustes › Apariencia (Naranja, Ámbar, Fósforo, Hielo, Violeta, Magenta, Rojo y Blanco). El elegido se guarda con tu biblioteca.
 - **La terminal usa el mismo color** que la app, también si lo cambias con la terminal abierta.
+- **Modo claro en toda la app:** la barra, el mapa, el archivero y el perfil también se ven en claro, con un botón Claro / Oscuro en la barra.
 
 ## 1.1
 

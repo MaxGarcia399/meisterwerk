@@ -2041,6 +2041,18 @@ html[data-l3] .i2-bc.l3-tc.i2-on,html[data-l3] .mcaja.i2 .i2-bc.i2-on{background
   else poner(DEF, { silencio: true, origen: 'servidor' });
 })();
 </script>
+<style id="l3-v27">
+/* ---------- v27: modo claro de la piel nueva ---------- */
+html[data-l3][data-modo="claro"] body{background:#F1EFEA}
+html[data-l3][data-modo="claro"] .l3-bar,html[data-l3][data-modo="claro"] .l3-pie,html[data-l3][data-modo="claro"] .l3-partes,
+html[data-l3][data-modo="claro"] .col>.top,html[data-l3][data-modo="claro"] #inicio.i2,html[data-l3][data-modo="claro"] .mcaja.i2,
+html[data-l3][data-modo="claro"] .l3-capa,html[data-l3][data-modo="claro"] .menu{filter:invert(1) hue-rotate(180deg) saturate(1.35) contrast(.95) brightness(.985)}
+/* lo que ya vive dentro de una zona invertida no se invierte dos veces */
+html[data-l3][data-modo="claro"] .l3-bar .l3-capa,html[data-l3][data-modo="claro"] #inicio.i2 .l3-capa,html[data-l3][data-modo="claro"] #inicio.i2 .mcaja.i2,
+html[data-l3][data-modo="claro"] .col>.top .l3-partes,html[data-l3][data-modo="claro"] .l3-bar .menu,html[data-l3][data-modo="claro"] .col>.top .menu{filter:none}
+.l3-wM{box-sizing:border-box;height:28px;align-self:center;display:flex;align-items:center;gap:6px;padding:0 10px;border:1px solid #2B323D;background:#0A0D12;font:600 10.5px var(--fNum);letter-spacing:.08em;color:var(--acc);cursor:pointer;flex:none}
+.l3-wM:hover{background:var(--l3hov);border-color:var(--l3azul);color:#fff}.l3-wM i{width:10px;height:10px;border-radius:50%;display:block;border:1.5px solid currentColor;background:linear-gradient(90deg,currentColor 50%,transparent 50%)}
+</style>
 </head>
 <body>
 <div class="app">
@@ -7550,6 +7562,16 @@ El programa es ${mw} (Python 3.9 o más nuevo, sin dependencias; en Mac o Linux 
   window.MWD = { set: (modo, p, area) => { if (modo === 'claro' || modo === 'oscuro') aplicarTema(modo); if (p) st.pant = p; if (area) { st.area = area; st.met = 0; } render(); }, abrir: abrirAnalisis, almacen: Almacen, get tabs() { return abiertos.map((t) => t.id); }, get vals() { return vals; }, get tk() { return tk; }, evaluar, abrirCalc, tecla, guardarYa, sugerencia, vigilarDisco, get emp() { return emp; }, get calculo() { return R; }, refrescarPrecio, fusionar };
   document.fonts && document.fonts.ready.then(() => { $$('.chart').forEach((c) => delete c.dataset.k); if (emp) render(); });
   iniciar();
+})();
+</script>
+<script id="l3-v27js">
+(function () {
+  function modo() { return document.documentElement.dataset.modo === 'claro' ? 'claro' : 'oscuro'; }
+  function pon() { var b = document.querySelector('.l3-bar'); if (!b) return; var x = b.querySelector('.l3-wM'), t = modo() === 'claro' ? 'OSCURO' : 'CLARO';
+    if (!x) { x = document.createElement('a'); x.className = 'l3-wM'; x.setAttribute('data-l3modo', '1'); x.setAttribute('data-accion', 'tema'); x.title = 'Cambiar entre modo claro y oscuro'; var c = b.querySelector('.l3-wA'); if (c) b.insertBefore(x, c); else b.appendChild(x); }
+    if (x.getAttribute('data-t') !== t) { x.setAttribute('data-t', t); x.innerHTML = '<i></i>' + t; } }
+  function listo() { pon(); new MutationObserver(pon).observe(document.body, { childList: true, subtree: true }); new MutationObserver(pon).observe(document.documentElement, { attributes: true, attributeFilter: ['data-modo'] }); }
+  if (document.body) listo(); else document.addEventListener('DOMContentLoaded', listo);
 })();
 </script>
 </body>
