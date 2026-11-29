@@ -31,12 +31,17 @@ DNUT = os.path.join(REPO, "ejemplos", "DNUT.mwk.json")
 MU = os.path.join(os.path.dirname(REPO), "sistema", "analisis", "Semiconductores", "MU.mwk.json")  # solo en la copia de desarrollo
 HOJAS = ["Guía", "Dashboard", "Ver cálculo", "Resultados", "Balance", "Flujo", "Profitability", "Liquidity", "Margins", "Dividends", "Growth",
          "FCF & Capex", "Market", "Efficiency", "Debt", "Cableado", "_precios"]
-# Dónde está cada cosa del Dashboard (diseño v2, sobre la rejilla de 60 módulos): si el diseño se mueve, se cambia aquí.
-PRECIO, IV, SM, VEREDICTO, TICKER = "B6", "I6", "P6", "F9", "X6"       # nombres: Precio, ValorIntrinsecoSel, CompraSel, Veredicto, Ticker
-IV_VS, SM_VS = "I7", "P7"                                               # «+118.1% vs precio»
-ESC_FILA, ESC_NOMBRE, ESC_5, ESC_10, ESC_COMPRA = 26, "X", "AB", "AF", "AM"   # tabla «valor intrínseco por escenario»
-CRE_FILA, CRE_CAGR = 26, "K"                                            # Financials · crecimiento
-CAL_FILA, CAL_RES = 25, "AY"                                            # calificaciones: resultado de la primera área
+# Dónde está cada cosa del Dashboard: lo dice el propio módulo (`donde`), así las pruebas no dependen de la rejilla.
+_D = X._libro_analisis({}).donde["Dashboard"]
+PRECIO, IV, SM, VEREDICTO, TICKER = _D["precio"], _D["iv"], _D["sm"], _D["veredicto"], _D["ticker"]   # nombres: Precio, ValorIntrinsecoSel, CompraSel, Veredicto, Ticker
+IV_VS, SM_VS = _D["iv_vs"], _D["sm_vs"]                                 # «+118.1% vs precio»
+ESC_FILA, ESC_NOMBRE, ESC_5, ESC_10, ESC_COMPRA = _D["esc_fila"], _D["esc_nombre"], _D["esc_5"], _D["esc_10"], _D["esc_compra"]   # tabla «valor intrínseco por escenario»
+CRE_FILA, CRE_CAGR = _D["cre_fila"], _D["cre_cagr"]                     # Financials · crecimiento
+CAL_FILA, CAL_RES = _D["cal_fila"], _D["cal_res"]                       # calificaciones: resultado de la primera área
+LEC = X.A_LEC + 1                                                       # hojas de área: primer renglón de «Lectura» (el último dato)
+CAL_AREA = X.A_LEC + 11                                                 # hojas de área: calificación histórica, industria y resultado
+MERCADO = {"Market cap": "cap", "P / E": "pe", "P / Sales": "ps", "P / Book": "pb", "P / FCF": "pfcf", "EV / EBITDA": "evEbitda", "EV / Sales": "evSales",
+           "Earnings yield": "ey", "FCF yield": "fcfy", "Dividend yield": "dy", "Payout ratio": "payout"}       # hoja Market → series de valuacion.mercado()
 REVISOR = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "src", "revisar_excel_v1.py"))   # solo en la copia de desarrollo
 
 try:
@@ -159,16 +164,19 @@ class Analisis(Base):
         for ws in wb.worksheets[:-1]:
             self.assertFalse(ws.sheet_view.showGridLines, ws.title)
             self.assertFalse(ws.sheet_view.showRowColHeaders, ws.title)
-            self.assertEqual(ws.sheet_view.zoomScale, 100, ws.title)
+            self.assertEqual(ws.sheet_view.zoomScale, X.ZOOM, ws.title)
+            self.assertIn("PrimeraPantalla", ws.defined_names, ws.title)                               # la vista principal de la hoja
             self.assertIn(ws["A1"].fill.fgColor.rgb[-6:], (X.C["bg"], X.C["editBg"]), ws.title)     # la banda de arriba
             self.assertEqual(ws.column_dimensions["A"].fill.fgColor.rgb[-6:], X.C["bg"], ws.title)   # el fondo de toda la hoja
             self.assertEqual(ws.page_setup.orientation, "landscape", ws.title)
             self.assertTrue(ws.print_area, ws.title)
             px = anchos_px(ws)
             self.assertEqual(px[0], X.MARGEN, ws.title)
-            self.assertTrue(all(p % X.U == 0 for p in px[1:-1]), (ws.title, px))                    # toda columna es un múltiplo del módulo
+            self.assertTrue(all(p % 10 == 0 for p in px), (ws.title, px))                           # múltiplos de 10 px: al 90 % dan píxeles enteros
             anchos.add(sum(px))
-        self.assertEqual(anchos, {X.MARGEN * 2 + X.U * X.PAG})                                       # todas las hojas, la misma página
+        self.assertEqual(anchos, {X.MARGEN * 2 + X.PX_PAG})                                          # todas las hojas, la misma página
+        self.assertLessEqual((X.MARGEN * 2 + X.PX_PAG) * X.ZOOM / 100, 1480)                         # cabe a lo ancho en 1920×1080 al 125 %
+        self.assertEqual(len({tuple(anchos_px(wb[a])) for a, _ in X.AREAS}), 1)                      # las 9 áreas: mismas columnas
         self.assertEqual(wb.active.title, "Dashboard")
         h = wb["Dashboard"]
         self.assertTrue(str(h[IV].value).startswith("=IF(Periodo=10,INDEX("))
@@ -253,10 +261,11 @@ class Analisis(Base):
         self.assertEqual(X.texto(X.NA, "0.0%"), X.NA)
         wb = abrir(X.exportar_analisis(self.dnut))
         m = wb["Margins"]                                   # Lectura: «Último» de la métrica elegida, como texto con su formato
-        etiquetas = {m.cell(row=r, column=2).value: m.cell(row=r, column=3).value for r in range(19, 34)}
+        etiquetas = {m.cell(row=r, column=2).value: m.cell(row=r, column=3).value for r in range(LEC, LEC + 12)}
         self.assertRegex(etiquetas["Último (2023)"], r"^-?\d+\.\d%$")
-        self.assertEqual(wb["Efficiency"]["B20"].value, "Último (2023)")       # las 9 áreas tienen la misma forma: la Lectura empieza en el renglón 20
-        self.assertRegex(wb["Efficiency"]["C20"].value + "|" + wb["Liquidity"]["C20"].value, r"^\d+\.\d\dx\|\d+\.\d\dx$")
+        self.assertEqual(wb["Efficiency"]["B%d" % LEC].value, "Último (2023)")       # las 9 áreas tienen la misma forma: la Lectura empieza en el mismo renglón
+        self.assertEqual(wb["Market"]["B%d" % LEC].value, "Hoy")
+        self.assertRegex(wb["Efficiency"]["C%d" % LEC].value + "|" + wb["Liquidity"]["C%d" % LEC].value, r"^\d+\.\d\dx\|\d+\.\d\dx$")
 
     def test_dnut_exporta_igual_que_el_motor(self):
         e = copy.deepcopy(self.dnut)                         # análisis importado del Excel original (modo compatible)
@@ -270,8 +279,7 @@ class Analisis(Base):
         self.assertTrue(cerca(wb["Dashboard"][SM].value, V["sm"]))
         self.assertTrue(cerca(wb["Dashboard"][IV].value, e["resumen"]["iv"]))
         self.assertTrue(cerca(wb["Dashboard"]["%s%d" % (CAL_RES, CAL_FILA)].value, 9 * 0.55 + 1 * 0.45))      # calificación de Profitability
-        self.assertTrue(cerca(wb["Profitability"]["C32"].value, 9 * 0.55 + 1 * 0.45))   # y se ve en su hoja
-        self.assertEqual(wb["Market"]["B6"].value, "SOLO EN LA APP")                    # métricas trimestrales: aún no van en el libro
+        self.assertTrue(cerca(wb["Profitability"]["C%d" % (CAL_AREA + 2)].value, 9 * 0.55 + 1 * 0.45))   # y se ve en su hoja
         c = wb["Cableado"]                                                              # el cableado, a la vista
         estados = [c.cell(row=r, column=2).value for r in range(20, 80)]
         self.assertIn("✓ completa", estados)
@@ -350,8 +358,10 @@ class Robustez(Base):
         self.assertIn(h[IV_VS].value, ("", None))              # un texto vacío guardado: openpyxl lo lee como None
         for r in range(CRE_FILA, CRE_FILA + 6):                 # crecimiento: sin años, vacío
             self.assertIn(h["%s%d" % (CRE_CAGR, r)].value, ("", None))
-        self.assertEqual(wb["Profitability"]["C20"].value, "—")   # Lectura sin datos
-        self.assertEqual(wb["Profitability"]["C30"].value, "–")   # sin calificación: raya, no un cero
+        self.assertEqual(wb["Profitability"]["C%d" % LEC].value, "—")        # Lectura sin datos
+        self.assertEqual(wb["Profitability"]["C%d" % (LEC + 2)].value, "—")  # tampoco hay máximo
+        self.assertEqual(wb["Profitability"]["C%d" % CAL_AREA].value, "–")   # sin calificación: raya, no un cero
+        self.assertEqual(wb["Market"]["C%d" % LEC].value, "—")               # Market sin precio ni datos: la hoja existe, vacía y explicada
 
     def test_cero_acciones_y_un_anio(self):
         casos = self.casos()
@@ -469,6 +479,88 @@ class Cartera(unittest.TestCase):
         self.assertTrue(any("no es asesoría fiscal" in t for t in textos))
 
 
+# ------------------------------------------------------------------ la hoja Market: lo mismo que valuacion.mercado()
+class Mercado(Base):
+    """Market cap, P/E, P/S, P/B, P/FCF, EV/EBITDA, EV/Sales y rendimientos por año fiscal y «Hoy», con fórmulas vivas."""
+
+    def comparar(self, e, minimo=1):
+        L = X._libro_analisis(e)
+        datos = L.bytes()
+        revisar_libro(self, L, datos)
+        ws, wf = abrir(datos)["Market"], abrir(datos, valores=False)["Market"]
+        D = L.donde["Market"]
+        precio = (e.get("ultimoPrecio") or {}).get("p") or (e.get("resumen") or {}).get("precio")
+        M = valuacion.mercado(e, precio)
+        n = len(M["anios"])
+        self.assertEqual([ws.cell(row=X.A_LEC + 1, column=7 + j).value for j in range(n + 1)], M["lab"])
+        iguales = 0
+        filas = [(D["metricas"][nombre], M[k], nombre) for nombre, k in MERCADO.items()]
+        filas += [(D["componentes"]["precio"], M["precio"], "precio"), (D["componentes"]["ev"], M["ev"], "ev"), (D["componentes"]["ebitda"], M["ebitda"], "ebitda")]
+        for fila, serie, nombre in filas:
+            for j in range(n + 1):
+                v = ws.cell(row=fila, column=7 + j).value
+                if serie[j] is None:
+                    self.assertIn(v, ("", None), (nombre, M["lab"][j], v))
+                else:
+                    self.assertTrue(cerca(v, serie[j]), (nombre, M["lab"][j], v, serie[j]))
+                    iguales += 1
+                if nombre != "precio" or j == n:                                         # todo es fórmula; el cierre de cada año es un dato editable
+                    self.assertTrue(str(wf.cell(row=fila, column=7 + j).value).startswith("="), (nombre, j))
+        self.assertGreaterEqual(iguales, minimo)
+        self.assertEqual(len(D["metricas"]), 11)
+        return L, ws, M
+
+    def test_mu_igual_que_el_motor(self):
+        e = self.necesita_mu()
+        L, ws, M = self.comparar(e, minimo=60)                  # trae 5 años de cierres diarios: 2021–2025 y «Hoy»
+        self.assertEqual(M["falta"], [])
+        self.assertTrue(cerca(ws["C%d" % X.A_MET].value, M["cap"][-1]))          # la lista de la izquierda: «Hoy»
+        e["ultimoPrecio"]["p"] *= 1.5                           # otro precio en el Dashboard: cambia «Hoy», no los años
+        self.comparar(e, minimo=60)
+        e["ultimoPrecio"], e["resumen"] = None, None            # sin precio de hoy
+        L, ws, M = self.comparar(e, minimo=40)
+        self.assertIn("Sin precio de hoy.", M["falta"])
+
+    def test_cierre_fiscal_splits_y_precios_mensuales(self):
+        e = self.necesita_mu()                                  # año fiscal a agosto, cierres mensuales y un split 2 a 1 en 2020
+        e["cierreFiscal"] = {"mes": 8}
+        e["preciosMes"] = [{"f": "%d-08-31" % (2017 + i), "c": 30.0 + 7.5 * i} for i in range(10)]
+        e["preciosMesMeta"] = {"ticker": "MU", "moneda": "USD", "splits": [{"f": "2020-06-01", "r": 2}]}
+        ids = {p["l"] for p in e["mapeo"]["shares"]}            # antes del split se reportaba la mitad de acciones
+        for l in e["estados"]["is"] + e["estados"]["bs"] + e["estados"]["cf"]:
+            if l["id"] in ids:
+                for a in ("2017", "2018", "2019"):
+                    l["v"][a] = l["v"][a] / 2
+        L, ws, M = self.comparar(e, minimo=150)
+        self.assertEqual(M["mes"], 8)
+        self.assertTrue(any(M["ajuste"]))                       # el motor llevó acciones viejas a la base de hoy; el libro da lo mismo
+        self.assertIn("agosto", str(ws["B5"].value))
+
+    def test_dnut_sin_historico_y_con_trimestres(self):
+        e = copy.deepcopy(self.dnut)
+        L, ws, M = self.comparar(e, minimo=13)                  # sin cierres por año guardados: solo «Hoy» (y payout, que no usa precio)
+        self.assertTrue(any("Falta el histórico de precios" in f for f in M["falta"]))
+        self.assertIn("Sin precio histórico guardado", str(ws["B5"].value))
+        r0 = L.donde["Market"]["trimestres"]                    # sus trimestres: precio ÷ utilidad de los últimos 4
+        q = sorted(e["trimestral"], key=lambda t: t["periodo"])
+        self.assertEqual(ws["F%d" % r0].value, q[0]["periodo"])
+        self.assertIn(ws["J%d" % r0].value, ("", None))        # con menos de 4 trimestres no hay PER
+        self.assertTrue(cerca(ws["J%d" % (r0 + 3)].value, q[3]["precio"] / sum(t["eps"] for t in q[:4])))
+        sin = dict(e, trimestral=[])
+        self.assertIsNone(X._libro_analisis(sin).donde["Market"]["trimestres"])
+
+    def test_el_dashboard_lleva_a_market(self):
+        e = copy.deepcopy(self.dnut)
+        wb = abrir(X.exportar_analisis(e), valores=False)
+        h = wb["Dashboard"]
+        i = [a for a, _ in X.AREAS].index("Market")
+        celdas = [c for fila in h.iter_rows(min_row=CAL_FILA + i, max_row=CAL_FILA + i) for c in fila if getattr(c, "hyperlink", None) is not None]
+        self.assertTrue(celdas and all(c.hyperlink.location == "'Market'!A1" for c in celdas), [c.coordinate for c in celdas])
+        self.assertEqual(celdas[0].value, "Market")
+        self.assertEqual(len(wb["Market"]._charts), 1)
+        self.assertEqual(len(wb["Market"].data_validations.dataValidation), 1)
+
+
 # ------------------------------------------------------------------ el diseño, medido como lo pinta Excel
 @unittest.skipUnless(os.path.isfile(REVISOR), "el revisor de geometría (src/revisar_excel_v1.py) solo está en la copia de desarrollo")
 class Geometria(Base):
@@ -489,15 +581,19 @@ class Geometria(Base):
         malos = [(hoja, k, x) for hoja, R, _ in res for k in R for x in R[k]]
         self.assertEqual(malos, [], "%d problemas de geometría" % len(malos))
         for hoja, _, info in res:
-            self.assertEqual(info["ancho_px"], X.MARGEN * 2 + X.U * X.PAG, hoja)          # llena la página y no se pasa
+            self.assertEqual(info["ancho_px"], X.MARGEN * 2 + X.PX_PAG, hoja)             # llena la página y no se pasa
         return res
 
     def test_analisis_sin_problemas(self):
         for e in [x for x in (self.mu, self.dnut) if x]:
             res = self.revisar(X.exportar_analisis(e))
             self.assertEqual(len(res), 16)
-            alto = dict((hoja, info["alto_px"]) for hoja, _, info in res)
-            self.assertLessEqual(alto["Dashboard"], 800)                                 # el Dashboard cabe en la primera pantalla de 1920×1080
+            for hoja, _, info in res:                                                    # la vista principal de cada hoja cabe en 1480 × 590 px
+                self.assertIn("«PrimeraPantalla»", info["primera"], hoja)
+                self.assertLessEqual(info["primera_px"][2], 1480, hoja)
+                self.assertLessEqual(info["primera_px"][3], 590, hoja)
+            dash = [info for hoja, _, info in res if hoja == "Dashboard"][0]
+            self.assertEqual(dash["alto_px"], dash["primera_px"][1])                     # el Dashboard entero es una sola pantalla
 
     def test_pocos_anios_y_vacio(self):
         tres = copy.deepcopy(self.dnut)
