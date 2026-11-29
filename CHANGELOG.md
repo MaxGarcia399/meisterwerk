@@ -1,6 +1,6 @@
 # Cambios
 
-## 1.1 (en preparación)
+## 1.1
 
 - **Distribución nueva de toda la app,** con estilo de terminal: una sola barra arriba (Mapa, Archivero, tus análisis abiertos como pestañas, buscador, avisos y perfil) en lugar del riel de seis secciones.
 - **El mapa es la pantalla de inicio.** Panel fijo a la izquierda con Vista (qué ver, cómo, zonas, agrupar, tamaño, vistas guardadas) y Filtros (recetas de un clic, condiciones en frases, opciones que dicen cuántas empresas quedarían).
