@@ -31,7 +31,7 @@ import terminal as T  # noqa: E402
 OCHO = {"naranja": "#DD4F12", "ambar": "#FFA028", "fosforo": "#3DDC84", "hielo": "#35C3F3", "violeta": "#A98BFF",
         "magenta": "#F2559E", "rojo": "#F0483E", "blanco": "#E6E3DA"}
 # lo que significa algo (ganancia, pérdida, estado, aviso): un tema NO lo puede mover
-FIJAS = ("bg", "barra", "barra2", "linea", "tx", "tx2", "mu", "ama", "ver", "roj", "azu", "zsub", "zsob", "fcom", "apag", "avi", "jus")
+FIJAS = ("bg", "barra", "barra2", "linea", "tx", "tx2", "mu", "ver", "roj", "azu", "zsub", "zsob", "fcom", "apag", "avi", "jus")
 ANSI = re.compile(r"\x1b\[[0-9;?]*[A-Za-z]")
 
 
@@ -237,13 +237,13 @@ class PruebaTerminal(Base):
         super().tearDown()
 
     def test_claves_que_mueve_el_tema(self):
-        self.assertEqual(T.CLAVES_TEMA, ("lat", "latO", "amb", "sel"))
+        self.assertEqual(T.CLAVES_TEMA, ("lat", "latO", "amb", "sel", "ama"))
         # Naranja: los cuatro valores exactos que aprobó el dueño
-        self.assertEqual(T.paleta_tema("#DD4F12"), {"lat": "#DD4F12", "latO": "#8A2E08", "amb": "#F0703A", "sel": "#2A1206"})
+        self.assertEqual(T.paleta_tema("#DD4F12"), {"lat": "#DD4F12", "latO": "#8A2E08", "amb": "#F0703A", "sel": "#2A1206", "ama": "#EB9976"})
         self.assertEqual({k: self._p[k] for k in T.CLAVES_TEMA}, T.PALETA_FABRICA, "recién cargada, la terminal ya es Naranja")
         for i, c in OCHO.items():
             p = T.paleta_tema(c)
-            self.assertEqual(sorted(p), ["amb", "lat", "latO", "sel"])
+            self.assertEqual(sorted(p), ["ama", "amb", "lat", "latO", "sel"])
             self.assertEqual(p["lat"], c, "los ocho de fábrica se leen bien: no se tocan (%s)" % i)
             for v in p.values():
                 self.assertRegex(v, r"^#[0-9A-F]{6}$")
@@ -255,7 +255,7 @@ class PruebaTerminal(Base):
 
     def test_lo_que_significa_algo_no_se_mueve(self):
         antes = {k: T.P[k] for k in FIJAS}
-        self.assertEqual((T.P["avi"], T.P["jus"], T.P["ama"]), ("#F0A830", "#C9A45C", "#F2CF6B"), "aviso, precio justo y botones: los de siempre")
+        self.assertEqual((T.P["avi"], T.P["jus"]), ("#F0A830", "#C9A45C"), "aviso y precio justo: los de siempre")
         self.assertEqual(sorted(set(T.P) - set(FIJAS)), sorted(T.CLAVES_TEMA))
         for c in list(OCHO.values()) + ["#000000", "#FFFFFF", "#0000FF"]:
             T.aplicar_tema(c)

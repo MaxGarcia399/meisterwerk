@@ -76,9 +76,9 @@ def bg(n):
 
 # ---------- tema v1: el acento lo eliges en la app (Perfil › Ajustes › Apariencia) y aquí se lee de la biblioteca
 ACENTO_FABRICA = "#DD4F12"  # Naranja: el mismo de fábrica que la app
-CLAVES_TEMA = ("lat", "latO", "amb", "sel")  # lo único de la paleta que cambia con el tema
+CLAVES_TEMA = ("lat", "latO", "amb", "sel", "ama")  # lo único de la paleta que cambia con el tema
 # Naranja, tal como lo aprobó el dueño (no sale de la fórmula: son sus cuatro valores exactos)
-PALETA_FABRICA = {"lat": "#DD4F12", "latO": "#8A2E08", "amb": "#F0703A", "sel": "#2A1206"}
+PALETA_FABRICA = {"lat": "#DD4F12", "latO": "#8A2E08", "amb": "#F0703A", "sel": "#2A1206", "ama": "#EB9976"}
 TEMA = {"raiz": None, "acento": None, "firma": None, "visto": 0.0}
 
 
@@ -120,7 +120,7 @@ def paleta_tema(acento):
     a = acento_legible(acento)
     if a == ACENTO_FABRICA:
         return dict(PALETA_FABRICA)
-    return {"lat": a, "latO": _mezcla("#000000", a, 0.60), "amb": _mezcla(a, "#FFFFFF", 0.18), "sel": _mezcla(P["bg"], a, 0.13)}
+    return {"lat": a, "latO": _mezcla("#000000", a, 0.60), "amb": _mezcla(a, "#FFFFFF", 0.18), "sel": _mezcla(P["bg"], a, 0.13), "ama": _mezcla(a, "#FFFFFF", 0.42)}
 
 
 def aplicar_tema(acento):
