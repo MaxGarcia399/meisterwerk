@@ -2048,11 +2048,11 @@ html[data-l3][data-modo="claro"] .l3-bar,html[data-l3][data-modo="claro"] .l3-pi
 /* lo que ya vive dentro de una zona invertida no se invierte dos veces */
 html[data-l3][data-modo="claro"] .l3-bar .l3-capa,html[data-l3][data-modo="claro"] #inicio.i2 .l3-capa,html[data-l3][data-modo="claro"] #inicio.i2 .mcaja.i2,
 html[data-l3][data-modo="claro"] .col>.top .l3-partes,html[data-l3][data-modo="claro"] .l3-bar .menu,html[data-l3][data-modo="claro"] .col>.top .menu{filter:none}
-/* se ven con sus colores de siempre (se invierten de vuelta): el mapa de cuadros, las muestras de color y la escalera */
+/* el mapa de cuadros, las muestras de color y la escalera también pasan a claro (tonos pastel), con un punto más de color */
 html[data-l3][data-modo="claro"] #inicio.i2 .i2-fzm,html[data-l3][data-modo="claro"] .l3-pie .l3-ley i,html[data-l3][data-modo="claro"] .l3-pie .i2-gr2,
-html[data-l3][data-modo="claro"] .l3-zz>i,html[data-l3][data-modo="claro"] .l3-esc,html[data-l3][data-modo="claro"] .l3-wT s,html[data-l3][data-modo="claro"] .l3-wP>i,
-html[data-l3][data-modo="claro"] .i2-bk,html[data-l3][data-modo="claro"] .l3-tp .l3-h>i{filter:invert(1) hue-rotate(180deg)}
-html[data-l3][data-modo="claro"] #inicio.i2 .i2-fzm{outline:1px solid #2B323D}
+html[data-l3][data-modo="claro"] .l3-zz>i,html[data-l3][data-modo="claro"] .l3-esc,html[data-l3][data-modo="claro"] .l3-wT s{filter:saturate(1.35) contrast(.96)}
+/* se ven con sus colores de siempre (se invierten de vuelta): las iniciales del perfil y las etiquetas de cada broker */
+html[data-l3][data-modo="claro"] .l3-wP>i,html[data-l3][data-modo="claro"] .i2-bk,html[data-l3][data-modo="claro"] .l3-tp .l3-h>i{filter:invert(1) hue-rotate(180deg)}
 /* contornos y rayas un punto más marcados sobre papel */
 html[data-l3][data-modo="claro"] .l3-bar{border-bottom-color:#59616E}
 .l3-wM{box-sizing:border-box;height:28px;align-self:center;display:flex;align-items:center;gap:6px;padding:0 10px;border:1px solid #2B323D;background:#0A0D12;font:600 10.5px var(--fNum);letter-spacing:.08em;color:var(--acc);cursor:pointer;flex:none}
