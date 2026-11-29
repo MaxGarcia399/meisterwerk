@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="es" data-modo="claro" data-var="papel">
+<html lang="es" data-modo="oscuro" data-var="laton" data-l3="1">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -1551,9 +1551,346 @@ button.ts-tg{cursor:pointer}.ts-tg.ts-v{color:var(--good)}.ts-tg.ts-r{color:var(
 @media(max-width:1340px){.ts-ep .k{padding:0 6px;letter-spacing:.02em}.ts-ev table td,.ts-ev table th{padding:3px 4px;font-size:10.5px}.ts-lh nav button{padding:0 8px}}
 @media(max-width:1100px){.ts-aq span{display:none}.ts-ti b{display:none}.ts-g2{grid-template-columns:1fr}}
 </style>
+<style id="cssLayoutV3">
+/* ---------- v16: layout v3 (barra única · Mapa · Archivero · Perfil · estilo terminal) ---------- */
+/* Piezas en src/layout_v3/ (se arman con armar_layout_v3.py). Todas las clases nuevas llevan el prefijo l3-.
+   Regla del estilo: texto ámbar = se puede tocar · azul al pasar el mouse · bloque ámbar sólido = activo. */
+
+/* la paleta de terminal: en toda la piel nueva (barra, pie, desplegables, secciones del Inicio y sus diálogos) */
+html[data-l3] .l3-bar,html[data-l3] .col>.top,html[data-l3] .l3-pie,html[data-l3] .l3-capa,html[data-l3] .l3-partes,html[data-l3] #inicio.i2,html[data-l3] .mcaja.i2{
+  --fUI:'IBM Plex Mono',Consolas,monospace;--fC:'IBM Plex Mono',Consolas,monospace;--fNum:'IBM Plex Mono',Consolas,monospace;
+  --bg:#000;--panel:#06080B;--panel2:#0A0D12;--head:#0C1A30;--hover:#0F3A75;--line:#232830;--line2:#151A21;--ink:#F3F1EA;--ink2:#B9B4A6;--muted:#7C7868;
+  --acc:#FFA028;--accInk:#000;--accSoft:rgba(255,160,40,.13);--l3azul:#5AB0FF;--l3hov:#0F3A75;--good:#33D17A;--bad:#FF5A52;--warn:#FFD23F;
+  --edit:#FFD23F;--editBg:#120E04;--editBd:#6B5320;--goodSoft:rgba(51,209,122,.13);--badSoft:rgba(255,90,82,.13);--warnSoft:rgba(255,210,63,.12);
+  --key:#0A0D12;--keyBd:#333B48;--keyInk:#FFA028;--keyDeep:#000;--card:#06080B}
+/* dentro de una empresa: el modo oscuro que ya existía, con el acento en ámbar (el interior de las pantallas no se toca) */
+html[data-l3][data-modo="oscuro"]{--acc:#FFA028;--accDeep:#A8661E;--accInk:#000;--accSoft:rgba(255,160,40,.14);--headInk:#FFA028;--iv:#FFA028;--hbar:#FFA028}
+html[data-l3] body{background:#000}
+html[data-l3] .barra1,html[data-l3] .riel{display:none!important}
+html[data-l3] .app{height:100vh}
+
+/* ===== barra de arriba: una fila, sin nombre ===== */
+.l3-bar{zoom:var(--i2z,1);height:40px;flex:none;display:flex;align-items:stretch;background:#000;border-bottom:1px solid var(--acc);white-space:nowrap;font:12px/1.3 var(--fNum);color:var(--ink);user-select:none;position:relative;z-index:66}
+.l3-bar a{color:inherit;text-decoration:none}
+.l3-wK{display:flex;align-items:center;padding:0 20px;font:700 12.5px var(--fNum);letter-spacing:.12em;color:var(--acc);border-right:1px solid var(--line);cursor:pointer}
+.l3-wK:hover{background:var(--l3hov);color:#fff}.l3-wK.l3-on{background:var(--acc);color:#000}
+.l3-wTs{flex:1;min-width:0;display:flex;align-items:flex-end;gap:3px;padding:0 8px 0 10px;overflow:hidden}
+.l3-wT{flex:0 1 172px;min-width:74px;display:flex;align-items:center;gap:7px;height:31px;padding:0 4px 0 9px;background:#0B0E13;border:1px solid #2B323D;border-bottom:0;font-size:11.5px;color:var(--ink2);cursor:pointer}
+.l3-wT s{width:8px;height:8px;flex:none;display:block;text-decoration:none}.l3-wT b{color:var(--acc);font-weight:700;flex:none}.l3-wT span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.l3-wT u{flex:none;text-decoration:none;display:grid;place-items:center;width:18px;height:18px;color:var(--muted);font-size:13px}.l3-wT u:hover{background:#C2352F;color:#fff}
+.l3-wT i{flex:none;width:5px;height:5px;border-radius:50%;background:var(--warn)}
+.l3-wT:hover{background:var(--l3hov);border-color:var(--l3azul);color:#fff}.l3-wT:hover b{color:#fff}
+.l3-wT.l3-ac{background:#11233F;border-color:var(--acc);color:#fff;box-shadow:inset 0 2px 0 var(--acc)}.l3-wT.l3-ac b{color:var(--acc)}
+.l3-wT.l3-mn{flex:none;min-width:0;padding:0 10px;color:var(--acc);font-weight:600;gap:5px}.l3-wT.l3-mn b{background:var(--warn);color:#000;padding:0 5px;font-size:10px}
+.l3-wT.l3-mas{flex:none;min-width:0;width:31px;padding:0;justify-content:center;color:var(--acc);font:700 16px var(--fNum);border-style:dashed}
+.l3-wB{flex:none;width:292px;display:flex;align-items:center;gap:9px;align-self:center;height:28px;padding:0 8px 0 10px;background:#0A0D12;border:1px solid #6B5320;font:500 12px var(--fNum);color:var(--muted);cursor:text}
+.l3-wB:hover{border-color:var(--acc);color:var(--ink2)}
+.l3-wB svg{width:14px;height:14px;fill:none;stroke:var(--acc);stroke-width:1.8;flex:none}.l3-wB kbd{margin-left:auto;font:500 10px var(--fNum);color:var(--ink2);border:1px solid #333B48;padding:0 5px}
+.l3-wA{flex:none;display:flex;align-items:center;gap:6px;padding:0 13px;margin-left:10px;border-left:1px solid var(--line);color:var(--acc);cursor:pointer}
+.l3-wA svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.6}.l3-wA b{background:var(--warn);color:#000;padding:0 5px;font:700 10px var(--fNum)}
+.l3-wA:hover,.l3-wA.l3-on{background:var(--l3hov);color:#fff}
+.l3-wP{flex:none;display:flex;align-items:center;gap:10px;padding:0 12px;border-left:1px solid var(--line);cursor:pointer;box-shadow:inset 0 -3px 0 var(--acc)}.l3-wP:hover,.l3-wP.l3-on{background:var(--l3hov)}
+.l3-wP i{font-style:normal;width:26px;height:26px;display:grid;place-items:center;background:var(--acc);color:#000;font:700 10.5px var(--fNum)}.l3-wP div{display:grid;line-height:1.2}
+.l3-wP b{font:600 12px var(--fNum);color:var(--ink)}.l3-wP span{font:600 9.5px var(--fNum);letter-spacing:.1em;color:var(--acc)}
+@media(max-width:1100px){.l3-wB{width:190px}.l3-wB kbd{display:none}.l3-wK{padding:0 12px}}
+@media(max-width:820px){.l3-wB{width:38px;padding:0 10px;font-size:0}.l3-wP div{display:none}}
+
+/* ===== pie: una línea de ayuda ===== */
+.l3-pie{zoom:var(--i2z,1);height:22px;flex:none;display:flex;align-items:center;gap:14px;padding:0 10px;border-top:1px solid var(--line);background:var(--panel);font:10.5px var(--fNum);color:var(--muted);white-space:nowrap;overflow:hidden}
+.l3-pie b{color:var(--acc);font-weight:600}.l3-pie .l3-sp{flex:1}.l3-pie .guardado{font:inherit;color:var(--muted);padding:0;border:0}
+.l3-pie .l3-ley{display:flex;align-items:center;gap:5px}.l3-pie .l3-ley i{width:10px;height:10px;display:block}
+.l3-pie .i2-gr2{display:flex;height:12px}.l3-pie .i2-gr2 i{width:44px;font-style:normal;font-size:9px;color:#fff;text-align:center;line-height:12px}
+
+/* ===== piezas densas (iguales a la maqueta) ===== */
+.l3 .pos,.l3-capa .pos,.l3-bar .pos,.l3-pie .pos{color:var(--good)!important}.l3 .neg,.l3-capa .neg{color:var(--bad)!important}.l3 .mid,.l3-capa .mid{color:var(--warn)!important}
+.l3-mu{color:var(--muted)!important}
+.l3-qH{height:22px;flex:none;display:flex;align-items:center;gap:8px;padding:0 9px;background:var(--head);font:700 10.5px var(--fNum);letter-spacing:.1em;color:#fff;white-space:nowrap;text-transform:uppercase}
+.l3-qH small{font-weight:500;letter-spacing:0;color:#9DB6DA;text-transform:none;overflow:hidden;text-overflow:ellipsis}.l3-qH>span{margin-left:auto;color:var(--acc);cursor:pointer;letter-spacing:0;font-weight:600;text-transform:none}.l3-qH>span:hover{color:#fff}
+.l3-qH>span.l3-fijo{cursor:default;color:#9DB6DA;font-weight:500}.l3-qH>span.l3-fijo:hover{color:#9DB6DA}
+.l3-xH{height:26px}
+.l3-qB{flex:1;min-height:0;display:grid;gap:1px;background:var(--line)}.l3-qB>div{background:#000;display:flex;flex-direction:column;min-height:0;min-width:0;overflow:hidden}
+.l3-qt{width:100%;border-collapse:collapse;font:500 11.5px var(--fNum)}
+.l3-qt th{position:sticky;top:0;z-index:1;height:20px;padding:0 8px;text-align:left;font:700 9.5px var(--fNum);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);background:var(--panel2);border-bottom:1px solid var(--line);white-space:nowrap}
+.l3-qt td{height:22px;padding:0 8px;border-bottom:1px solid var(--line2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:220px;color:var(--ink)}
+.l3-qt .l3-n{text-align:right}.l3-qt .l3-tk{color:var(--acc);font-weight:600}.l3-qt tr.l3-on td{background:#11233F}
+.l3-qt tr.l3-gr td{background:var(--panel2);color:var(--acc);font-weight:700;letter-spacing:.06em}
+.l3-qt tbody tr.l3-cl{cursor:pointer}.l3-qt tbody tr.l3-cl:hover td{background:var(--l3hov);color:#fff}.l3-qt tbody tr.l3-cl:hover .l3-tk,.l3-qt tbody tr.l3-cl:hover .l3-mu{color:#fff!important}
+.l3-qt th[data-accion]{cursor:pointer;color:var(--acc)}.l3-qt th[data-accion]:hover{color:#fff;background:var(--l3hov)}.l3-qt th.l3-or{color:#fff}.l3-qt th.l3-or:after{content:' ▾'}.l3-qt th.l3-or.l3-asc:after{content:' ▴'}
+.l3-desl{flex:1;min-height:0;overflow:auto}
+.l3-desl::-webkit-scrollbar,.l3-capa ::-webkit-scrollbar{width:8px;height:8px}.l3-desl::-webkit-scrollbar-thumb,.l3-capa ::-webkit-scrollbar-thumb{background:#2B323D}.l3-desl::-webkit-scrollbar-track{background:#000}
+.l3-et{display:inline-block;padding:0 6px;font-size:10px;font-weight:700;line-height:16px}.l3-et.l3-co{background:var(--good);color:#000}.l3-et.l3-ca{background:var(--warn);color:#000}.l3-et.l3-ve{background:var(--bad);color:#000}
+.l3-et.l3-no{color:var(--muted);box-shadow:inset 0 0 0 1px var(--line)}.l3-et.l3-sv{color:var(--muted)}
+.l3-av5{display:inline-flex;gap:2px;vertical-align:middle}.l3-av5 i{width:9px;height:9px;background:#1C2028;display:block}.l3-av5 i.l3-ok{background:var(--good)}.l3-av5 i.l3-me{background:var(--warn)}
+.l3-qN{overflow:auto}
+.l3-qN a{display:flex;align-items:center;gap:8px;height:23px;flex:none;padding:0 9px;font-size:11.5px;color:var(--acc);border-bottom:1px solid var(--line2);cursor:pointer;white-space:nowrap;text-decoration:none}
+.l3-qN a>b{color:var(--ink2);font-weight:600;width:20px;flex:none}.l3-qN a>span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}.l3-qN a em{margin-left:auto;font-style:normal;color:var(--muted)}
+.l3-qN a:hover:not(.l3-on){background:var(--l3hov);color:#fff}.l3-qN a:hover:not(.l3-on) b,.l3-qN a:hover:not(.l3-on) em{color:#fff}
+.l3-qN a.l3-on{background:var(--acc);color:#000;font-weight:700}.l3-qN a.l3-on b,.l3-qN a.l3-on em{color:#000}
+.l3-qN a.l3-off{color:var(--muted);cursor:default}.l3-qN a.l3-off:hover{background:none!important;color:var(--muted)!important}
+.l3-qN .l3-nt{padding:9px;font-size:10.5px;color:var(--muted);line-height:1.5;white-space:normal}
+.l3-qN input{flex:1;min-width:0;height:19px;background:#120E04;border:1px solid #6B5320;color:var(--warn);font:600 11px var(--fNum);padding:0 5px;outline:0}
+.l3-qK{display:grid;gap:1px;background:var(--line);flex:none}.l3-qK>div{background:#000;padding:6px 10px;min-width:0;white-space:nowrap;overflow:hidden}
+.l3-qK span{display:block;font:700 9px var(--fNum);letter-spacing:.1em;color:var(--muted);text-transform:uppercase}.l3-qK b{font:600 17px var(--fNum)}.l3-qK small{font-size:10.5px;margin-left:5px}
+.l3-qK>div[data-accion]{cursor:pointer}.l3-qK>div[data-accion]:hover{background:var(--l3hov)}.l3-qK>div[data-accion] span{color:var(--acc)}.l3-qK>div[data-accion]:hover span{color:#fff}
+.l3-qBt{display:flex;gap:1px;background:var(--line);border-top:1px solid var(--line);flex:none;margin-top:auto}
+.l3-qBt span{flex:1;height:24px;display:grid;place-items:center;background:var(--panel2);font:700 10.5px var(--fNum);letter-spacing:.06em;color:var(--acc);cursor:pointer;white-space:nowrap;text-transform:uppercase}
+.l3-qBt span:hover{background:var(--l3hov);color:#fff}.l3-qBt span.l3-p{background:var(--acc);color:#000}.l3-qBt span.l3-p:hover{background:#FFB95A;color:#000}.l3-qBt span.l3-g{color:var(--good)}.l3-qBt span.l3-g:hover{background:var(--good);color:#000}
+.l3-qBt span.l3-off{color:var(--muted);cursor:default;pointer-events:none}
+.l3-qL{display:grid;grid-template-columns:58px minmax(0,1fr) auto;gap:8px;align-items:center;min-height:30px;flex:none;padding:0 9px;border-bottom:1px solid var(--line2);font-size:11.5px}
+.l3-qL>i{font-style:normal;color:var(--ink);font-weight:600;white-space:nowrap}.l3-qL>div{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.l3-qL small{display:block;color:var(--muted);font-size:10.5px;overflow:hidden;text-overflow:ellipsis}
+.l3-qL u{text-decoration:none;color:var(--acc);font-weight:600;cursor:pointer;text-transform:uppercase;font-size:10.5px}.l3-qL u:hover{color:#fff;background:var(--l3hov)}
+.l3-qL.l3-ur>i{color:var(--warn)}
+.l3-bt{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:26px;padding:0 12px;background:#0A0D12;border:1px solid #333B48;font:600 11px var(--fNum);letter-spacing:.04em;color:var(--acc);cursor:pointer;white-space:nowrap;text-transform:uppercase}
+.l3-bt:hover{background:var(--l3hov);border-color:var(--l3azul);color:#fff}.l3-bt.l3-p{background:var(--acc);border-color:var(--acc);color:#000}.l3-bt.l3-g{border-color:var(--good);color:var(--good)}.l3-bt.l3-g:hover{background:var(--good);color:#000}
+.l3-xN{flex:1;display:grid;place-items:center;place-content:center;gap:10px;color:var(--muted);font-size:12px;text-align:center;padding:20px;line-height:1.6}.l3-xN b{color:#fff;font-size:13px}
+.l3-esc{position:relative;height:11px;width:100%;min-width:230px;background:linear-gradient(90deg,rgba(51,209,122,.55) 0 25%,rgba(255,210,63,.30) 25% 62%,rgba(124,120,104,.28) 62% 85%,rgba(255,90,82,.45) 85% 100%)}
+.l3-esc u{position:absolute;top:-3px;bottom:-3px;width:1px;background:#000}.l3-esc i{position:absolute;top:-4px;width:9px;height:19px;margin-left:-4px;background:#fff;box-shadow:0 0 0 1px #000;display:block}
+.l3-escH{position:relative;height:100%;min-width:230px}.l3-escH span{position:absolute;top:0;line-height:20px;transform:translateX(-50%);white-space:nowrap}
+
+/* ===== desplegables (perfil, avisos, pestañas de más, buscador) ===== */
+.l3-capa{zoom:var(--i2z,1);position:fixed;inset:0;z-index:64;pointer-events:none;font:12px/1.3 var(--fNum);color:var(--ink)}
+.l3-capa>*{pointer-events:auto}
+.l3-aV{position:absolute;inset:40px 0 0 0;background:rgba(0,0,0,.62)}
+.l3-aD{position:absolute;z-index:2;background:#06080B;border:1px solid var(--acc);box-shadow:0 24px 60px -10px #000;max-width:calc(100% - 8px);max-height:calc(100% - 50px);display:flex;flex-direction:column;overflow:hidden}
+.l3-aD .l3-r{display:grid;grid-template-columns:132px minmax(0,1fr) auto;gap:10px;align-items:center;min-height:27px;flex:none;padding:0 10px;border-bottom:1px solid var(--line2);font-size:11.5px;cursor:pointer;white-space:nowrap}
+.l3-aD .l3-r>b{color:var(--acc);font-weight:600;overflow:hidden;text-overflow:ellipsis}.l3-aD .l3-r small{color:var(--muted)}.l3-aD .l3-r>span{overflow:hidden;text-overflow:ellipsis}
+.l3-aD .l3-r:hover,.l3-aD .l3-r.l3-on{background:var(--l3hov)}.l3-aD .l3-r:hover b,.l3-aD .l3-r.l3-on b,.l3-aD .l3-r:hover small,.l3-aD .l3-r.l3-on small{color:#fff}
+.l3-aD .l3-r.l3-fijo{cursor:default}.l3-aD .l3-r.l3-fijo:hover{background:none}.l3-aD .l3-r u{text-decoration:none;color:var(--acc);cursor:pointer;padding:0 5px}.l3-aD .l3-r u:hover{background:#C2352F;color:#fff}
+.l3-aD .l3-in{display:flex;align-items:center;gap:10px;height:44px;flex:none;padding:0 12px;border-bottom:1px solid var(--acc)}.l3-aD .l3-in em{font-style:normal;color:var(--acc);font-size:15px}
+.l3-aD input.l3-palIn{flex:1;min-width:0;background:none;border:0;outline:0;color:var(--warn);font:600 16px var(--fNum);caret-color:var(--acc);text-transform:uppercase}
+.l3-aD input.l3-palIn::placeholder{color:var(--muted);text-transform:none;font-weight:500;font-size:13px}
+.l3-aD .l3-qF{height:24px;flex:none;display:flex;align-items:center;gap:14px;padding:0 10px;font-size:10.5px;color:var(--muted);white-space:nowrap}.l3-aD .l3-qF b{color:var(--acc);font-weight:600}
+.l3-palRes{overflow:auto;min-height:0}
+/* la ventana de la app y el aviso, en el mismo tono */
+html[data-l3] .toast{border-radius:0;background:var(--good,#33D17A);color:#000;border:0;font:700 12px 'IBM Plex Mono',Consolas,monospace;bottom:40px}
+html[data-l3] .toast button{background:#000;color:#33D17A;border:0;font:700 11px 'IBM Plex Mono',Consolas,monospace;padding:3px 9px;cursor:pointer}
+html[data-l3] .menu{border-radius:0;border-color:#FFA028;background:#06080B;font-family:'IBM Plex Mono',Consolas,monospace}
+html[data-l3] .menu button{color:#FFA028}html[data-l3] .menu button:hover{background:#0F3A75;color:#fff}
+/* ===== Mapa: panel fijo de 300 px (VISTA | FILTROS) + mapa, escalera o tabla ===== */
+html[data-l3] #inicio.i2{padding:0;gap:0;font:12px/1.3 var(--fNum);background:#000}
+html[data-l3] #inicio.i2>.i2-banda{margin:6px 8px}
+.l3-qM{flex:1;min-height:0;display:flex}
+.l3-zI{width:300px;flex:none;display:flex;flex-direction:column;min-height:0;background:#05070A;border-right:1px solid var(--line)}
+.l3-zT{display:grid;grid-template-columns:1fr 1fr;flex:none;border-bottom:1px solid var(--acc)}
+.l3-zT span{height:28px;display:flex;align-items:center;justify-content:center;gap:7px;font:600 11.5px var(--fNum);letter-spacing:.1em;color:var(--acc);background:#0A0D12;border-right:1px solid var(--line);cursor:pointer}
+.l3-zT span:hover{background:var(--l3hov);color:#fff}.l3-zT span.l3-on{background:var(--acc);color:#000;cursor:default;font-weight:700}
+.l3-zT span b{background:var(--warn);color:#000;font-size:10px;padding:0 5px}.l3-zT span.l3-on b{background:#000;color:var(--acc)}
+.l3-zC{flex:1;min-height:0;overflow:hidden;padding:2px 8px 8px;display:flex;flex-direction:column}.l3-zC>*{flex:none}
+.l3-zC h6{margin:9px 0 4px;display:flex;align-items:center;gap:7px;font:600 9.5px var(--fNum);letter-spacing:.1em;text-transform:uppercase;color:#fff}
+.l3-zC h6:before{content:'▸';color:var(--acc)}.l3-zC h6:after{content:'';flex:1;height:1px;background:var(--line2)}.l3-zC h6 small{color:var(--muted);font-weight:500;letter-spacing:0;text-transform:none}
+.l3-zb{display:flex;align-items:center;justify-content:center;gap:6px;min-height:24px;padding:0 8px;font:500 11px var(--fNum);letter-spacing:.02em;color:var(--acc);background:#0A0D12;border:1px solid #262C36;cursor:pointer;white-space:nowrap;user-select:none;min-width:0;overflow:hidden}
+.l3-zb:hover{background:var(--l3hov);border-color:var(--l3azul);color:#fff}.l3-zb:active{background:#1552A6}
+.l3-zb.l3-on{background:var(--acc);border-color:var(--acc);color:#000;font-weight:700}
+.l3-zg{display:grid;gap:0;grid-auto-rows:min-content}.l3-zg.l3-c2{grid-template-columns:1fr 1fr}.l3-zg.l3-c3{grid-template-columns:repeat(3,1fr)}.l3-zg.l3-c5{grid-template-columns:repeat(5,1fr)}
+.l3-zg>.l3-zb{margin:0 -1px -1px 0}.l3-zg>.l3-zb.l3-on,.l3-zg>.l3-zb:hover{position:relative;z-index:1}
+.l3-zb.l3-gr{min-height:30px;font-size:11.5px;letter-spacing:.08em}
+.l3-zb.l3-iz{justify-content:flex-start}.l3-zb.l3-iz:before{content:'○';font-size:11px;color:inherit}.l3-zb.l3-iz.l3-on:before{content:'●'}
+.l3-zz{display:grid;grid-template-columns:12px 1fr auto;align-items:center;gap:8px;min-height:27px;padding:0 9px;justify-content:stretch}
+.l3-zz i{width:12px;height:12px;display:block;box-shadow:0 0 0 1px #000}.l3-zz em{font-style:normal;font-weight:700}.l3-zz>span{text-align:left;overflow:hidden;text-overflow:ellipsis}
+.l3-zv{justify-content:flex-start;gap:8px}.l3-zv b{color:#fff;font-weight:500;flex:none}.l3-zv b:after{content:')'}.l3-zv.l3-on b{color:#000}.l3-zv>span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;text-align:left}
+.l3-zv u{text-decoration:none;flex:none;margin-left:auto;display:grid;place-items:center;width:17px;height:17px;color:var(--muted)}.l3-zv u:hover{background:#C2352F;color:#fff}
+.l3-zvs{max-height:126px;overflow:auto;flex:0 1 auto!important}.l3-zvs::-webkit-scrollbar{width:6px}.l3-zvs::-webkit-scrollbar-thumb{background:#2B323D}
+.l3-zP{margin-top:auto;padding-top:8px;font-size:11px;color:var(--ink2);border-top:1px solid var(--line);display:flex;align-items:baseline;gap:6px;white-space:nowrap}.l3-zP b{font:600 19px var(--fNum);color:var(--acc)}.l3-zP b.l3-zPc{font-size:14px;color:var(--good)}
+.l3-zs{margin-left:auto;min-height:20px;align-self:center}
+/* filtros que se entienden */
+.l3-yF{flex:1;min-height:0;display:flex;flex-direction:column;overflow:hidden;padding:8px 8px 0}.l3-yF>*{flex:none}
+.l3-yF h5{margin:0 0 5px;font:600 10px var(--fNum);letter-spacing:.1em;color:#fff;text-transform:uppercase;white-space:nowrap}.l3-yF h5 small{color:var(--muted);font-weight:500;letter-spacing:0;text-transform:none}
+.l3-yRe{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-bottom:10px}
+.l3-yRe span{display:grid;gap:1px;padding:6px 8px;background:#0A0D12;border:1px solid #262C36;cursor:pointer;line-height:1.2;min-width:0}.l3-yRe span b{font:600 11px var(--fNum);color:var(--acc)}.l3-yRe span small{font-size:9.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.l3-yRe span:hover{background:var(--l3hov);border-color:var(--l3azul)}.l3-yRe span:hover b,.l3-yRe span:hover small{color:#fff}
+.l3-yRe span.l3-on{background:var(--acc);border-color:var(--acc)}.l3-yRe span.l3-on b{color:#000}.l3-yRe span.l3-on small{color:#4A3408}
+.l3-yAc{border:1px solid #6B5320;background:#120E04;padding:6px 8px;margin-bottom:10px;display:grid;gap:3px;max-height:104px;overflow:auto}
+.l3-yAc .l3-v{font-size:10.5px;color:var(--muted);line-height:1.4}
+.l3-yAc .l3-f{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--warn);cursor:pointer;min-width:0}.l3-yAc .l3-f:before{content:'✓';color:var(--good);font-weight:700}
+.l3-yAc .l3-f>span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.l3-yAc .l3-f b{color:#fff;font-weight:600}
+.l3-yAc .l3-f u{margin-left:auto;flex:none;text-decoration:none;display:grid;place-items:center;width:17px;height:17px;border:1px solid #6B5320;color:var(--warn);font-weight:700}.l3-yAc .l3-f:hover u{background:#C2352F;border-color:#C2352F;color:#fff}
+.l3-yCg{display:grid;grid-template-columns:repeat(3,1fr)}
+.l3-yCg span{display:flex;align-items:center;justify-content:center;gap:5px;height:26px;margin:0 -1px -1px 0;background:#0A0D12;border:1px solid #333B48;font:600 10.5px var(--fNum);color:var(--acc);cursor:pointer}
+.l3-yCg span:hover{background:var(--l3hov);border-color:var(--l3azul);color:#fff;position:relative}
+.l3-yCg span.l3-on{background:var(--acc);border-color:var(--acc);color:#000;position:relative;z-index:1}
+.l3-yCg span b{background:var(--warn);color:#000;font-size:9.5px;padding:0 4px}.l3-yCg span.l3-on b{background:#000;color:var(--acc)}
+.l3-yCt{border:1px solid #6B5320;border-top:0;margin:1px 0 3px;background:#06080B;flex:0 1 auto!important;min-height:0;overflow:auto}
+.l3-yCt::-webkit-scrollbar{width:6px}.l3-yCt::-webkit-scrollbar-thumb{background:#2B323D}
+.l3-yCr{padding:5px 8px 6px;border-top:1px solid var(--line2)}.l3-yCr:first-child{border-top:0}
+.l3-yCr label{display:flex;font-size:11px;color:var(--ink);margin-bottom:4px;white-space:nowrap}.l3-yCr label small{margin-left:auto;color:var(--muted);font-size:10px}
+.l3-ySg{display:flex}
+.l3-ySg span{flex:1;min-width:0;display:flex;align-items:center;justify-content:center;gap:5px;height:25px;margin-right:-1px;background:#0A0D12;border:1px solid #333B48;font:600 11px var(--fNum);color:var(--acc);cursor:pointer;white-space:nowrap;overflow:hidden}
+.l3-ySg span small{font-size:9.5px;font-weight:500;color:var(--muted)}
+.l3-ySg span:hover{background:var(--l3hov);border-color:var(--l3azul);color:#fff;position:relative;z-index:1}.l3-ySg span:hover small{color:#BFD9FF}
+.l3-ySg span.l3-on{background:var(--acc);border-color:var(--acc);color:#000;position:relative;z-index:1}.l3-ySg span.l3-on small{color:#4A3408}
+.l3-ySg.l3-y5 span{font-size:9.5px;gap:3px;letter-spacing:-.02em}.l3-ySg.l3-y5 span small{font-size:8.5px}
+.l3-ySg span.l3-no{color:#4A4F5A;cursor:default;pointer-events:none}
+.l3-yPi{margin-top:auto;border-top:1px solid var(--acc);padding:7px 0 8px;display:grid;gap:5px}
+.l3-yPi .l3-n{display:flex;align-items:baseline;gap:6px;font-size:11px;color:var(--ink2)}.l3-yPi .l3-n b{font:600 20px var(--fNum);color:var(--acc)}
+.l3-yPi .l3-ba{height:5px;background:#1A1F27}.l3-yPi .l3-ba i{display:block;height:100%;background:var(--acc)}
+.l3-yPi .l3-bt2,.l3-yPi .l3-yNo{display:grid;grid-template-columns:1fr 1fr;gap:4px}.l3-yPi .l3-yNo{grid-template-columns:1fr auto}
+.l3-yPi .l3-bt2 span,.l3-yPi .l3-yNo span{height:25px;display:grid;place-items:center;padding:0 10px;border:1px solid #333B48;background:#0A0D12;font:600 10.5px var(--fNum);color:var(--acc);cursor:pointer}
+.l3-yPi .l3-bt2 span:hover,.l3-yPi .l3-yNo span:hover{background:var(--l3hov);color:#fff;border-color:var(--l3azul)}.l3-yPi .l3-bt2 span.l3-no{color:#4A4F5A;pointer-events:none}
+.l3-yIn{height:25px;min-width:0;background:#120E04;border:1px solid #6B5320;color:var(--warn);font:600 11px var(--fNum);padding:0 7px;outline:0}
+/* el mapa: cuadros a todo el ancho, ficha con borde ámbar */
+html[data-l3] .i2-s-scr .l3-fzm{flex:1;min-width:0;min-height:0;height:auto;border:0;background:#000}
+html[data-l3] .i2-fzt{box-shadow:inset 0 0 0 1px #000;font-family:var(--fNum)}
+html[data-l3] .i2-fzg h6{font:700 10px var(--fNum);letter-spacing:.06em;color:var(--acc);background:#000;text-transform:uppercase}html[data-l3] .i2-fzg h6 em{color:var(--muted)}
+html[data-l3] .i2-fc6{border-radius:0;border-color:var(--acc);background:#06080B;font-family:var(--fNum)}
+html[data-l3] .i2-fzv{color:var(--muted)}
+/* escalera y tabla */
+.l3-xV{flex:1;min-width:0;min-height:0;display:flex;flex-direction:column;background:#000}
+@media(max-width:899px){.l3-qM{flex-direction:column}.l3-zI{width:auto;max-height:46vh;border-right:0;border-bottom:1px solid var(--line)}.l3-zC,.l3-yF{overflow:auto}html[data-l3] .i2-s-scr .l3-fzm{min-height:420px}}
+/* ===== Archivero ===== */
+.l3-arch{flex:1;min-height:0}
+.l3-arF{padding:8px 9px;font-size:11px;color:var(--ink2);line-height:1.6;word-break:break-all;flex:none}.l3-arF span{color:var(--muted);word-break:normal}
+.l3-arch .l3-qN{background:#000}
+.l3-arch .l3-qt td,.l3-arch .l3-qt th{padding:0 6px;max-width:150px}
+
+/* ===== Perfil: números clave + menú a la izquierda + la sección ===== */
+.l3-pf{flex:1;min-height:0;min-width:0;display:flex}.l3-pfm{flex:1;min-width:0;min-height:0;display:flex;flex-direction:column;background:#000}
+.l3-pfK{grid-template-columns:1.5fr repeat(6,1fr);border-bottom:1px solid var(--line)}.l3-pfK b.l3-g{font-size:22px}
+.l3-pfb{flex:1;min-height:0;display:grid;grid-template-columns:206px minmax(0,1fr);gap:1px;background:var(--line)}
+.l3-pfn{background:#000;min-height:0;display:flex;flex-direction:column}.l3-pfn>*{flex:none}
+.l3-pfps{display:grid;gap:5px;padding:6px}
+.l3-pfc{min-width:0;min-height:0;display:flex;flex-direction:column;gap:9px;padding:10px 12px;overflow:hidden;background:#000;font-size:12px;line-height:1.4}
+.l3-pfc.l3-pfc-pf{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:1px;padding:0;background:var(--line)}
+.l3-pfc-pf>div{background:#000;display:flex;flex-direction:column;min-height:0;min-width:0;overflow:hidden}
+.l3-pfg{flex:1;min-height:70px;padding:6px 8px;display:flex}.l3-pfg svg{flex:1}
+.l3-qt .l3-grA{font-weight:500;letter-spacing:0;color:var(--muted)!important;text-align:right}.l3-qt .l3-grA u{text-decoration:none;color:var(--acc);cursor:pointer}.l3-qt .l3-grA u:hover{color:#fff;background:var(--l3hov)}
+@media(max-width:1100px){.l3-pfb{grid-template-columns:170px minmax(0,1fr)}.l3-pfc.l3-pfc-pf{grid-template-columns:minmax(0,1fr) 300px}.l3-pfK{grid-template-columns:1.5fr repeat(4,1fr)}.l3-pfK>div:nth-child(n+6){display:none}}
+@media(max-width:899px){.l3-pfb{grid-template-columns:1fr;overflow:auto}.l3-pfn{display:none}.l3-pfc{overflow:auto}.l3-pfc.l3-pfc-pf{grid-template-columns:1fr}}
+
+/* tarjetas de cuenta (las de la sección Cuentas, con su color arriba) */
+.l3-tcs{display:grid;gap:8px;padding:8px;flex:none;overflow-x:auto}
+html[data-l3] .i2-bc.l3-tc{position:relative;background:#06080B;border:1px solid #2B323D;border-top:4px solid var(--cc,#FFA028);border-radius:0;padding:9px 11px 0;gap:4px;cursor:pointer;min-width:0}
+html[data-l3] .i2-bc.l3-tc:hover{border-color:var(--l3azul);border-top-color:var(--cc,#FFA028);background:#0A0F18}
+html[data-l3] .i2-bc.l3-tc.i2-on{border-color:var(--acc);border-top-color:var(--cc,#FFA028);background:#120E04;box-shadow:0 0 0 1px var(--acc)}
+html[data-l3] .l3-tc .i2-h b{font:700 12.5px var(--fNum);color:#fff;letter-spacing:0}html[data-l3] .l3-tc .i2-h small{color:var(--muted);font-size:10px}
+html[data-l3] .l3-tc .i2-v{font:600 22px var(--fNum);color:#fff}html[data-l3] .l3-tc .i2-v small{font-size:10.5px;color:var(--muted);font-weight:500}
+.l3-tba{position:relative;height:15px;background:#12161D;margin-bottom:2px;overflow:hidden}.l3-tba i{position:absolute;inset:0 auto 0 0;background:var(--cc,#FFA028);opacity:.55}.l3-tba span{position:relative;font-size:9.5px;line-height:15px;padding-left:6px;color:#fff;white-space:nowrap}
+html[data-l3] .l3-tc .i2-r{font-size:11px;color:var(--ink2)}html[data-l3] .l3-tc .i2-r b{font-weight:600;color:var(--ink)}
+html[data-l3] .l3-tc .i2-r b.i2-ca-ef{color:var(--warn);background:#120E04;border:1px solid #6B5320;padding:0 6px}
+html[data-l3] .l3-tc .i2-bt{display:grid;grid-template-columns:1.15fr 1fr 1.15fr 28px;gap:0;margin:5px -11px 0;border-top:1px solid #2B323D;padding:0}
+html[data-l3] .l3-tc .i2-bt:has(.i2-k:nth-child(2):last-child){grid-template-columns:1fr 28px}
+html[data-l3] .l3-tc .i2-bt .i2-k.i2-ven{color:var(--acc)}
+html[data-l3] .l3-tc .i2-r{white-space:nowrap;gap:6px}html[data-l3] .l3-tc .i2-r span{overflow:hidden;text-overflow:ellipsis;min-width:0}
+html[data-l3] .l3-tc .i2-bt .i2-k{height:26px;border:0!important;border-right:1px solid #2B323D!important;background:none;font:700 10px var(--fNum);letter-spacing:.02em;color:var(--acc);padding:0 2px;margin:0;min-width:0;overflow:hidden}
+html[data-l3] .l3-tc .i2-bt .i2-k:last-child{border-right:0!important;font-size:13px}html[data-l3] .l3-tc .i2-bt .i2-k:hover{background:var(--l3hov);color:#fff}
+html[data-l3] .l3-tc .i2-bt .i2-k.i2-com{color:var(--good)}html[data-l3] .l3-tc .i2-bt .i2-k.i2-com:hover{background:var(--good);color:#000}
+html[data-l3] .i2-bc.l3-tcmas,html[data-l3] .i2-bc.i2-mas{border:1px dashed #3A4250;display:grid;place-items:center;align-content:center;text-align:center;color:var(--acc);font:600 12px var(--fNum);padding:10px;gap:4px;background:#06080B;cursor:pointer}
+html[data-l3] .l3-tcmas b{font-size:26px;font-weight:500;line-height:1}html[data-l3] .l3-tcmas small,html[data-l3] .i2-bc.i2-mas small{color:var(--muted);font-size:10.5px;font-weight:500}
+html[data-l3] .i2-bc.l3-tcmas:hover,html[data-l3] .i2-bc.i2-mas:hover{background:var(--l3hov);border-color:var(--l3azul);color:#fff}
+/* tarjetas de perfil */
+.l3-tps{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:8px;flex:none}
+.l3-tp{background:#06080B;border:1px solid #2B323D;border-left:4px solid var(--cc);padding:9px 10px;display:grid;gap:6px;cursor:pointer;min-width:0}.l3-tp:hover{border-color:var(--l3azul);border-left-color:var(--cc);background:#0A0F18}
+.l3-tp.l3-on{border-color:var(--cc);background:linear-gradient(90deg,#1A1408,#06080B)}
+.l3-tp .l3-h{display:flex;align-items:center;gap:9px;min-width:0}.l3-tp .l3-h i{font-style:normal;flex:none;width:30px;height:30px;display:grid;place-items:center;background:var(--cc);color:#000;font:700 11.5px var(--fNum)}
+.l3-tp .l3-h div{min-width:0;display:grid}.l3-tp .l3-h b{font:700 12px var(--fNum);letter-spacing:.06em;color:#fff}.l3-tp .l3-h small{font-size:9.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.l3-tp .l3-v{font:600 19px var(--fNum);color:#fff}.l3-tp .l3-v small{font-size:10px;color:var(--muted);margin-left:5px;font-weight:500}.l3-tp .l3-e{font:700 9.5px var(--fNum);letter-spacing:.08em;color:var(--cc)}
+.l3-tp.l3-ch{padding:6px 8px;gap:2px;grid-template-columns:1fr auto;align-items:center}.l3-tp.l3-ch .l3-h i{width:22px;height:22px;font-size:9.5px}.l3-tp.l3-ch .l3-h small{display:none}.l3-tp.l3-ch .l3-v{font-size:12px}.l3-tp.l3-ch .l3-v small{display:none}.l3-tp.l3-ch .l3-e{display:none}
+.l3-tp.l3-mas{border:1px dashed #3A4250;place-items:center;align-content:center;text-align:center;color:var(--muted);font:600 12px var(--fNum);padding:10px;gap:4px;cursor:default}.l3-tp.l3-mas b{font-size:26px;font-weight:500;line-height:1}.l3-tp.l3-mas small{color:var(--muted);font-size:10px;font-weight:500}
+.l3-tp.l3-mas:hover{background:#06080B;border-color:#3A4250}
+/* mosaicos y mini cuentas del menú */
+.l3-tls{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);flex:none}
+.l3-tlo{background:#000;padding:8px 10px;display:grid;gap:1px;cursor:pointer;min-width:0}.l3-tlo span{font:700 9.5px var(--fNum);letter-spacing:.1em;color:var(--acc)}.l3-tlo b{font:600 19px var(--fNum);color:#fff}
+.l3-tlo small{font-size:10px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.l3-tlo:hover{background:var(--l3hov)}.l3-tlo:hover span,.l3-tlo:hover small{color:#fff}
+.l3-tms{display:grid;gap:8px;padding:8px;flex:none}
+.l3-tmn{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:3px 8px;padding:7px 9px;background:#06080B;border:1px solid #2B323D;border-top:3px solid var(--cc,#3A4250);cursor:pointer;min-width:0}
+.l3-tmn b{font:600 15px var(--fNum);color:#fff}.l3-tmn small{font-size:10.5px}.l3-tmn em{grid-column:1/-1;font-style:normal;font-size:10px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.l3-tmn:hover{border-color:var(--l3azul);border-top-color:var(--cc,#3A4250);background:#0A0F18}.l3-tmn.l3-tmv{grid-column:1/-1;color:var(--acc);font-weight:600;display:block;text-align:center;border-style:dashed}
+.l3-capa .i2-bk{display:inline-flex;align-items:center;justify-content:center;min-width:34px;height:17px;padding:0 5px;font:700 9.5px var(--fNum);color:#fff;letter-spacing:.03em}
+.l3-pal{left:50%;top:70px;width:700px;transform:translateX(-50%)}
+/* ===== una empresa abierta: encabezado y fila de pestañas nuevos (el interior de cada pantalla queda como estaba) ===== */
+html[data-l3] .col>.top{height:44px;background:#000;border-bottom:1px solid var(--line);font-family:var(--fNum);align-items:center;gap:0;padding:0 2px 0 0}
+html[data-l3] .top .nav{display:none}
+html[data-l3] .top .emp{display:flex;align-items:center;gap:12px;padding:0 12px;border:0;cursor:pointer;height:100%}
+html[data-l3] .top .emp:hover{background:var(--l3hov)}
+html[data-l3] .top .emp .tk{font:700 15px var(--fNum);background:var(--acc);color:#000;padding:2px 9px;letter-spacing:0}
+html[data-l3] .top .emp .nm{font:600 17px var(--fNum);color:#fff;letter-spacing:0;text-transform:none}
+html[data-l3] .top .emp small{color:var(--muted);font:11px var(--fNum)}
+html[data-l3] .top .vivo{font-family:var(--fNum);height:100%;display:flex;align-items:center}
+html[data-l3] .top .acts{gap:6px;padding:0 10px}
+html[data-l3] .top .acts .k{height:26px;padding:0 12px;background:#0A0D12;border:1px solid #333B48;border-radius:0;font:600 11px var(--fNum);letter-spacing:.04em;color:var(--acc);text-transform:uppercase;box-shadow:none}
+html[data-l3] .top .acts .k:hover{background:var(--l3hov);border-color:var(--l3azul);color:#fff}
+html[data-l3] .top .acts .k.on{background:var(--acc);border-color:var(--acc);color:#000}html[data-l3] .top .acts .k.on:hover{background:#FFB95A;color:#000}
+html[data-l3] .top .acts .k.l3-com{border-color:var(--good);color:var(--good)}html[data-l3] .top .acts .k.l3-com:hover{background:var(--good);color:#000}
+@media(max-width:1500px){html[data-l3] .top .acts .k{padding:0 9px}}
+.l3-partes{zoom:var(--i2z,1);flex:none;display:grid;grid-template-columns:repeat(5,1fr) auto;height:38px;border-bottom:1px solid var(--acc);background:#000;font:12px/1.3 var(--fNum);user-select:none}
+.l3-partes:empty{display:none}
+body[data-secc]:not([data-secc=""]) .l3-partes{display:none}
+.l3-partes a{display:grid;grid-template-columns:auto minmax(0,1fr) auto;column-gap:9px;align-items:center;padding:0 12px;border-right:1px solid var(--line);cursor:pointer;min-width:0;text-decoration:none}
+.l3-partes a i{font-style:normal;font:700 10px var(--fNum);background:#333B48;color:#000;padding:0 5px;grid-row:1/3}
+.l3-partes a b{font:700 11.5px var(--fNum);letter-spacing:.1em;color:var(--acc);align-self:end}
+.l3-partes a span{grid-column:2;font-size:10.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;align-self:start}
+.l3-partes a em{grid-row:1/3;grid-column:3;font-style:normal;font:600 11px var(--fNum)}
+.l3-partes a:hover{background:var(--l3hov)}.l3-partes a:hover b,.l3-partes a:hover span{color:#fff}
+.l3-partes a.l3-on{background:var(--acc)}.l3-partes a.l3-on b,.l3-partes a.l3-on span,.l3-partes a.l3-on em{color:#000!important}.l3-partes a.l3-on i{background:#000;color:var(--acc)}
+.l3-partes a.l3-pa2{display:flex;align-items:center;padding:0 14px;border-right:0}.l3-partes a.l3-pa2 b{align-self:center;font-size:10.5px}
+@media(max-width:1000px){.l3-partes a span{display:none}.l3-partes a b{align-self:center;grid-row:1/3}}
+
+/* ===== las secciones que ya existían (Cuentas, Impuestos, Documentos, Rendimiento, Ajustes) y sus ventanas, en tono terminal ===== */
+html[data-l3] .i2 .pos,html[data-l3] .mcaja.i2 .pos{color:var(--good)!important}html[data-l3] .i2 .neg,html[data-l3] .mcaja.i2 .neg{color:var(--bad)!important}html[data-l3] .i2 .mid,html[data-l3] .mcaja.i2 .mid{color:var(--warn)!important}
+html[data-l3] .i2-tit h2{font:700 14px var(--fNum);letter-spacing:.1em;color:#fff}html[data-l3] .i2-tit small{color:var(--muted);font-size:11px}
+html[data-l3] .i2-tit{align-items:center;gap:10px;min-height:26px}
+html[data-l3] .i2-p{background:#000;border-color:var(--line)}
+html[data-l3] .i2-ph{background:var(--head);border-left:0;color:#fff;height:24px}html[data-l3] .i2-ph h4{font:700 10.5px var(--fNum);letter-spacing:.1em;color:#fff}
+html[data-l3] .i2 .i2-k,html[data-l3] .mcaja.i2 .i2-k{background:#0A0D12;border:1px solid #333B48;border-radius:0;color:var(--acc);font:600 10.5px var(--fNum);letter-spacing:.04em}
+html[data-l3] .i2 .i2-k:hover,html[data-l3] .mcaja.i2 .i2-k:hover{background:var(--l3hov);border-color:var(--l3azul);color:#fff}
+html[data-l3] .i2 .i2-k.i2-pri,html[data-l3] .mcaja.i2 .i2-k.i2-pri{background:var(--acc);border-color:var(--acc);color:#000}html[data-l3] .i2 .i2-k.i2-pri:hover,html[data-l3] .mcaja.i2 .i2-k.i2-pri:hover{background:#FFB95A;color:#000;filter:none}
+html[data-l3] .i2 .i2-k.i2-com,html[data-l3] .mcaja.i2 .i2-k.i2-com{border-color:var(--good);color:var(--good)}html[data-l3] .i2 .i2-k.i2-com:hover,html[data-l3] .mcaja.i2 .i2-k.i2-com:hover{background:var(--good);color:#000}
+html[data-l3] .i2 .i2-k.i2-ven,html[data-l3] .mcaja.i2 .i2-k.i2-ven{border-color:var(--bad);color:var(--bad)}html[data-l3] .i2 .i2-k.i2-ven:hover,html[data-l3] .mcaja.i2 .i2-k.i2-ven:hover{background:var(--bad);color:#000}
+html[data-l3] .i2-sub span,html[data-l3] .i2-tabs span{font:600 11px var(--fNum);letter-spacing:.04em;color:var(--acc);border-right:1px solid var(--line);border-bottom:0!important;padding:0 14px;height:26px;display:flex;align-items:center;white-space:nowrap;margin:0}
+html[data-l3] .i2-sub span[data-accion]:hover,html[data-l3] .i2-tabs span[data-accion]:hover{background:var(--l3hov);color:#fff}
+html[data-l3] .i2-sub span.i2-on,html[data-l3] .i2-tabs span.i2-on{background:var(--acc);color:#000}html[data-l3] .i2-sub span.i2-on:after,html[data-l3] .i2-tabs span.i2-on:after{display:none}
+html[data-l3] .i2-sub span.i2-sp,html[data-l3] .i2-tabs span.i2-ca-cual{border:0;background:none;color:var(--ink2)}
+html[data-l3] .i2 table th{font-family:var(--fNum);letter-spacing:.06em}html[data-l3] .i2 table td{font-family:var(--fNum)}
+html[data-l3] .i2 .i2-tk{color:var(--acc)}
+html[data-l3] .i2-seg span{font-family:var(--fNum);color:var(--acc)}html[data-l3] .i2-seg span.i2-on{background:var(--acc);color:#000}
+html[data-l3] .i2-ed{border-radius:0;background:#120E04;border-color:#6B5320;color:var(--warn);font-family:var(--fNum)}
+html[data-l3] .i2-banda{background:#2A2408;border-color:var(--warn)}
+/* ventanas (comprar, broker, aviso…): borde ámbar, cabecera azul marino */
+html[data-l3] .modal{background:rgba(0,0,0,.62)}
+html[data-l3] .mcaja.i2.i2-dlg{background:#06080B;border:1px solid var(--acc);border-radius:0;box-shadow:0 30px 80px -10px #000;font-family:var(--fNum);color:var(--ink)}
+html[data-l3] .mcaja.i2 .i2-md{background:#06080B;border:0;box-shadow:none}
+html[data-l3] .mcaja.i2 .i2-mh{background:var(--head);font:700 12px var(--fNum);letter-spacing:.08em;color:#fff}html[data-l3] .mcaja.i2 .i2-mh small{color:#9DB6DA;letter-spacing:0;text-transform:none;font-weight:500}
+html[data-l3] .mcaja.i2 .i2-sec{color:var(--acc);font:700 10.5px var(--fNum);letter-spacing:.1em}
+html[data-l3] .mcaja.i2 .i2-bc{background:#000;border:1px solid #2B323D;border-left:4px solid var(--cc,#FFA028);border-radius:0;cursor:pointer}
+html[data-l3] .mcaja.i2 .i2-bc:hover{border-color:var(--l3azul);border-left-color:var(--cc,#FFA028)}
+html[data-l3] .mcaja.i2 .i2-bc.i2-on{border-color:var(--acc);border-left-color:var(--cc,#FFA028);background:#120E04;box-shadow:none}
+html[data-l3] .mcaja.i2 .i2-bc .i2-h b{font:700 12.5px var(--fNum);color:#fff}html[data-l3] .mcaja.i2 .i2-bc .i2-r b{color:var(--acc)}
+html[data-l3] .mcaja.i2 .i2-ops span{border:1px solid #333B48;background:#0A0D12;border-radius:0;font:600 11px var(--fNum);color:var(--acc);cursor:pointer}
+html[data-l3] .mcaja.i2 .i2-ops span:hover{background:var(--l3hov);color:#fff;border-color:var(--l3azul)}html[data-l3] .mcaja.i2 .i2-ops span.i2-on{background:var(--acc);border-color:var(--acc);color:#000}
+html[data-l3] .mcaja.i2 .i2-stp span{border:1px solid #333B48;background:#0A0D12;color:var(--acc);border-radius:0;cursor:pointer}html[data-l3] .mcaja.i2 .i2-stp span:hover{background:var(--l3hov);color:#fff;border-color:var(--l3azul)}
+html[data-l3] .mcaja.i2 .i2-stp b,html[data-l3] .mcaja.i2 .i2-stp input{background:#120E04;border:1px solid #6B5320;color:var(--warn);font-family:var(--fNum);border-radius:0}
+html[data-l3] .mcaja.i2 .i2-dqando{border:1px solid var(--line);background:#000}
+html[data-l3] .mcaja.i2 .i2-res{background:var(--line);border:1px solid var(--line)}html[data-l3] .mcaja.i2 .i2-res div{background:#000}html[data-l3] .mcaja.i2 .i2-res b{color:#fff;font-family:var(--fNum)}
+html[data-l3] .mcaja.i2 .i2-res b.pos{color:var(--good)}html[data-l3] .mcaja.i2 .i2-res b.neg{color:var(--bad)}
+html[data-l3] .mcaja.i2 .i2-opT span{font-family:var(--fNum);color:var(--acc)}html[data-l3] .mcaja.i2 .i2-opT span:hover{background:var(--l3hov);color:#fff}html[data-l3] .mcaja.i2 .i2-opT span.i2-on{background:var(--acc);color:#000}
+html[data-l3] .mcaja.i2 .i2-cx{color:var(--acc);cursor:pointer}html[data-l3] .mcaja.i2 .i2-cx:hover{background:#C2352F;color:#fff}
+</style>
+<style id="l3-v22">
+/* ---------- v17: acento naranja + barra uniforme ---------- */
+html[data-l3] .l3-bar,html[data-l3] .col>.top,html[data-l3] .l3-pie,html[data-l3] .l3-capa,html[data-l3] .l3-partes,html[data-l3] #inicio.i2,html[data-l3] .mcaja.i2{
+  --acc:#DD4F12;--accInk:#000;--accSoft:rgba(221,79,18,.16);--keyInk:#DD4F12;--editBd:#6B3A1E;--editBg:#140A04}
+html[data-l3][data-modo="oscuro"]{--acc:#DD4F12;--accDeep:#8A2E08;--accInk:#000;--accSoft:rgba(221,79,18,.16);--headInk:#DD4F12;--iv:#DD4F12;--hbar:#DD4F12}
+html[data-l3] .menu{border-color:#DD4F12}html[data-l3] .menu button{color:#DD4F12}
+html[data-l3] .l3-tp{--cc:#DD4F12 !important}
+html[data-l3] svg [stroke="#FFA028"]{stroke:#DD4F12}html[data-l3] svg [fill="rgba(255,160,40,.13)"]{fill:rgba(221,79,18,.16)}
+html[data-l3] .i2-bc.l3-tc.i2-on,html[data-l3] .mcaja.i2 .i2-bc.i2-on{background:#140A04}
+/* barra: todo son cajas iguales de 28 de alto, con el mismo contorno y la misma separación */
+.l3-bar{height:40px;align-items:center;gap:6px;padding:0 8px;border-bottom:1px solid #2B323D}
+.l3-bar .l3-wK,.l3-bar .l3-wT,.l3-bar .l3-wB,.l3-bar .l3-wA,.l3-bar .l3-wP{box-sizing:border-box;height:28px;align-self:center;border:1px solid #2B323D;background:#0A0D12;margin:0;box-shadow:none}
+.l3-bar .l3-wK{padding:0 14px;font:600 12px var(--fNum);letter-spacing:.08em;color:var(--acc)}
+.l3-bar .l3-wK.l3-on{background:var(--acc);border-color:var(--acc);color:#000}
+.l3-bar .l3-wK:hover:not(.l3-on),.l3-bar .l3-wT:hover,.l3-bar .l3-wA:hover,.l3-bar .l3-wP:hover,.l3-bar .l3-wA.l3-on,.l3-bar .l3-wP.l3-on{background:var(--l3hov);border-color:var(--l3azul);color:#fff}
+.l3-bar .l3-wTs{align-items:center;gap:6px;padding:0 0 0 6px;border-left:1px solid #2B323D;margin-left:2px;height:28px}
+.l3-bar .l3-wT{padding:0 4px 0 9px}.l3-bar .l3-wT.l3-ac{background:#11233F;border-color:var(--acc);box-shadow:inset 0 2px 0 var(--acc)}
+.l3-bar .l3-wT.l3-mas{width:28px;padding:0;border-style:dashed}.l3-bar .l3-wT.l3-mn{padding:0 10px}
+.l3-bar .l3-wB{padding:0 8px 0 10px}.l3-bar .l3-wB:hover{border-color:var(--acc)}
+.l3-bar .l3-wA{padding:0 10px;gap:6px}
+.l3-bar .l3-wP{padding:0 10px 0 3px;gap:8px}.l3-bar .l3-wP i{width:20px;height:20px;font-size:9.5px}
+.l3-bar .l3-wP div{display:flex;align-items:baseline;gap:8px}.l3-bar .l3-wP span{font-size:10px}
+</style>
 </head>
 <body>
 <div class="app">
+  <header class="l3-bar" id="l3Bar"></header>
   <header class="barra1">
     <div class="brand"><i></i>Meisterwerk</div>
     <button class="mbtn" data-accion="menu" id="mArchivo">Archivo</button>
@@ -1568,12 +1905,15 @@ button.ts-tg{cursor:pointer}.ts-tg.ts-v{color:var(--good)}.ts-tg.ts-r{color:var(
     <div class="vivo" id="vivo"></div>
     <nav class="nav" id="nav"><button class="ts-cuanti" data-ts-cuanti title="Volver al análisis cuantitativo">Cuantitativo<small>▾</small></button><span class="ts-sub"><button data-p="dash">Dashboard</button><button data-p="est">Estados</button><button data-p="ana">Análisis</button><button data-p="hist">Historial</button></span><button data-p="tesis" title="Tu tesis de inversión: evidencia a la izquierda, tu texto a la derecha">Tesis</button></nav>
     <span class="sp"></span>
-    <div class="acts"><button class="k calcK" data-calc="abrir" title="Calculadora (F2)">Calculadora</button><button class="k" data-accion="version" title="Guarda una foto de la valuación de hoy">Guardar versión</button><button class="k" data-accion="excel" title="Descarga este análisis en un Excel con el mismo diseño, para compartirlo">↓ Excel</button><button class="k on" data-accion="datos">Actualizar datos</button></div>
+    <div class="acts"><button class="k l3-com" data-accion="l3-comprar" title="Registrar una compra de esta empresa">Comprar</button><button class="k calcK" data-calc="abrir" title="Calculadora (F2)">Calculadora</button><button class="k" data-accion="version" title="Guarda una foto de la valuación de hoy">Guardar versión</button><button class="k" data-accion="excel" title="Descarga este análisis en un Excel con el mismo diseño, para compartirlo">↓ Excel</button><button class="k on" data-accion="datos">Actualizar datos</button></div>
   </header>
+  <nav class="l3-partes" id="l3Partes" aria-label="Pestañas de la empresa"></nav>
   <div class="areasNav" id="areasNav"></div>
   <div class="pant" id="pant"></div>
   </div></div>
+  <footer class="l3-pie" id="l3Pie"></footer>
 </div>
+<div class="l3-capa" id="l3Capa"></div>
 <div class="menu" id="menu">
   <button data-accion="nuevo"><span>Nuevo análisis…</span><kbd>Ctrl N</kbd></button>
   <button data-accion="abrir"><span>Abrir biblioteca…</span><kbd>Ctrl O</kbd></button>
@@ -6479,6 +6819,511 @@ El programa es ${mw} (Python 3.9 o más nuevo, sin dependencias; en Mac o Linux 
   I2.campos['aj-margen'] = async (t, ev) => { if (ev.type !== 'change') return; const n = numF(t.value); if (!ok(n) || n < 0) { toast('Escribe un porcentaje, por ejemplo 15'); pintarInicio(); return; } const c = copia(IN.cart); c.ajustes.margen_venta = n / 100; await guardarCartera(c); toast('Guardado'); };
   ACC['i2-aju-quitar'] = async (b) => { const c = copia(IN.cart), q = c.cuentas.find((x) => x.id === b.dataset.id); if (!q || c.operaciones.some((o) => o.cuenta === q.id)) return; c.cuentas = c.cuentas.filter((x) => x.id !== q.id); await guardarCartera(c); toast('Cuenta «' + q.nombre + '» quitada'); };
 
+  // ---------- v16: layout v3 (barra única · Mapa · Archivero · Perfil · estilo terminal) ----------
+  // Piezas en src/layout_v3/ (se arman con armar_layout_v3.py). Clases CSS con prefijo l3-; nombres JS con l3 / L3.
+  // No cambia lo que ya existía: las secciones del Inicio v2 (I2.vistas) siguen siendo las mismas y aquí solo se
+  // les pone la piel nueva: la barra de arriba, el panel del mapa, el Archivero y el Perfil que las envuelve.
+  //   lugar «mapa» = sección scr · «arch» = sección arch (nueva) · «perfil» = pf (nueva), car, imp, docs, inicio, aju · «emp» = una empresa abierta
+  const L3 = { menu: null, pal: false, palQ: '', palI: 0, orden: '', desc: false, arch: { nueva: false, mover: false, ren: false, papelera: null, verPap: false }, bib: null, bibT: 0, pidio: false, temaListo: false };
+  if (!I2.ui.l3 || typeof I2.ui.l3 !== 'object') I2.ui.l3 = {};
+  const l3ui = I2.ui.l3; // lo que se recuerda entre sesiones: orden de la escalera, tema de filtros, carpeta del archivero
+  const L3_PERFIL = 'Personal'; // el único perfil que existe hoy (la cartera de la biblioteca)
+  const L3_PF = [['pf', 'Todo junto'], ['car', 'Cuentas'], ['imp', 'Impuestos'], ['docs', 'Documentos'], ['inicio', 'Rendimiento']];
+  // las pestañas de una empresa son las pantallas que ya existían, con su nombre (la valuación vive dentro del Dashboard)
+  const L3_PARTES = [['DASHBOARD', 'dash', 'precio, valuación y resultados'], ['ESTADOS', 'est', 'income · balance · cash flow'], ['ANÁLISIS', 'ana', '9 áreas con sus métricas'], ['HISTORIAL', 'hist', 'versiones guardadas'], ['TESIS', 'tesis', 'evidencia y escritura · 14 pasos']];
+  const L3_LST = 'meisterwerk.tema.l3'; // el modo elegido con el diseño nuevo (la preferencia del diseño anterior no se toca)
+  const L3_COL = { compra: '#33D17A', casi: '#B98A14', todavia_no: '#C2352F', venta: '#FF5A52' }, L3_GRIS = '#3A3F48';
+  const L3_SV = { lupa: '<circle cx="6" cy="6" r="4"/><path d="M9 9l4 4"/>', camp: '<path d="M3.5 11V7a4 4 0 018 0v4l1 1.5h-10zM6 14h3"/>' };
+  const l3Sv = (k, w = 15) => `<svg viewBox="0 0 ${w} ${w}">${L3_SV[k]}</svg>`;
+  const l3Lugar = () => (!secc ? 'emp' : secc === 'scr' ? 'mapa' : secc === 'arch' ? 'arch' : 'perfil');
+  const l3Fila = (id) => IN.filas.find((x) => x.id === id) || null;
+  const l3ColEst = (f) => (f && L3_COL[f.estado]) || L3_GRIS;
+  const l3PalEst = (f) => (!f ? 'sin datos' : { compra: 'en tu compra', casi: 'casi en tu compra', todavia_no: 'todavía lejos', venta: 'ya en tu precio de venta', sin_precio: 'sin precio', revisar: 'por revisar' }[f.estado] || 'sin valuar');
+  const l3Etq = (f) => { const e = f && f.estado; return e === 'compra' ? '<span class="l3-et l3-co">COMPRA</span>' : e === 'casi' ? '<span class="l3-et l3-ca">CASI</span>' : e === 'venta' ? '<span class="l3-et l3-ve">VENTA</span>' : e === 'todavia_no' ? '<span class="l3-et l3-no">LEJOS</span>' : e === 'revisar' ? '<span class="l3-et l3-ca">REVISAR</span>' : e === 'sin_precio' ? '<span class="l3-et l3-sv">SIN PRECIO</span>' : '<span class="l3-et l3-sv">SIN VALUAR</span>'; };
+  const l3Mil = (v) => (ok(v) && v > 0 ? (v >= 1000 ? iN(v / 1000, 0) + ' mil' : iN(v, 0)) : '<span class="l3-mu">–</span>');
+  const l3Pc = (v, d = 0) => (ok(v) ? iP(v, d) : '<span class="l3-mu">–</span>');
+  // pinta un contenedor corrigiendo solo lo que cambió (sin parpadeo y sin perder el foco de un campo)
+  function l3Poner(el, html) { if (!el || el.l3h === html) return; el.l3h = html; const n = el.cloneNode(false); n.innerHTML = html; i2morph(el, n); }
+
+  // ----- la barra: MAPA | ARCHIVERO · pestañas · buscador · avisos · perfil
+  function l3Barra() {
+    const el = $('#l3Bar'); if (!el) return;
+    const lugar = l3Lugar(), z = I2.z || 1, caja = el.querySelector('.l3-wTs'), ancho = caja ? caja.clientWidth : Math.max(120, window.innerWidth / z - 770);
+    const n = abiertos.length, todas = Math.floor((ancho - 18 - 34) / 77), cabe = n <= todas ? n : Math.max(1, Math.floor((ancho - 18 - 34 - 82) / 77));
+    const vis = abiertos.slice(0, cabe); if (n > cabe && tabAct && !secc && !vis.includes(tabAct)) vis[cabe - 1] = tabAct;
+    L3.resto = abiertos.filter((t) => !vis.includes(t));
+    const tabs = vis.map((t) => { const f = l3Fila(t.id); return `<span class="l3-wT${lugar === 'emp' && t === tabAct ? ' l3-ac' : ''}" data-accion="l3-tab" data-id="${esc(t.id)}" title="${esc(t.emp.nombre)} · ${l3PalEst(f)}${t.emp.carpeta ? ' · ' + esc(t.emp.carpeta) : ''}"><s style="background:${l3ColEst(f)}"></s><b>${esc(t.emp.ticker || '—')}</b><span>${esc(t.emp.nombre)}</span>${t.sucio ? '<i title="Guardando…"></i>' : ''}<u data-accion="l3-cerrar" data-id="${esc(t.id)}" title="Cerrar">×</u></span>`; }).join('');
+    const av = l3Avisos(), pat = IN.res && IN.res.patrimonio, ini = L3_PERFIL.slice(0, 2).toUpperCase();
+    l3Poner(el, `<a class="l3-wK${lugar === 'mapa' ? ' l3-on' : ''}" data-accion="l3-go" data-s="scr" title="Todas tus empresas de un vistazo">MAPA</a><a class="l3-wK${lugar === 'arch' ? ' l3-on' : ''}" data-accion="l3-go" data-s="arch" title="Tus análisis como archivos, por carpeta">ARCHIVERO</a>
+      <div class="l3-wTs">${tabs}${L3.resto.length ? `<span class="l3-wT l3-mn${L3.menu === 'mas' ? ' l3-ac' : ''}" data-accion="l3-menu" data-m="mas" title="Las demás empresas abiertas"><b>${L3.resto.length}</b>más ▾</span>` : ''}<span class="l3-wT l3-mas" data-accion="l3-pal" title="Abrir otra empresa">+</span></div>
+      <div class="l3-wB" data-accion="l3-pal" title="Buscar una empresa, ir a una parte, registrar una compra o agregar una empresa nueva">${l3Sv('lupa', 14)}Buscar, abrir o agregar…<kbd>Ctrl K</kbd></div>
+      <a class="l3-wA${L3.menu === 'av' ? ' l3-on' : ''}" data-accion="l3-menu" data-m="av" title="${av.length ? av.length + (av.length === 1 ? ' aviso' : ' avisos') : 'Sin avisos'}">${l3Sv('camp', 16)}${av.length ? `<b>${av.length}</b>` : ''}</a>
+      <a class="l3-wP${L3.menu === 'pf' || lugar === 'perfil' ? ' l3-on' : ''}" data-accion="l3-menu" data-m="pf" title="Tu perfil: cuentas, impuestos, documentos, rendimiento y ajustes"><i>${ini}</i><div><b>${pat && ok(pat.total_local) ? iN(pat.total_local) : '–'}</b><span>${esc(L3_PERFIL.toUpperCase())} ▾</span></div></a>`);
+    if (!caja) requestAnimationFrame(() => { if (el.querySelector('.l3-wTs') && abiertos.length) l3Barra(); }); // ya hay caja: se mide de verdad cuántas pestañas caben
+  }
+  // ----- el pie: una línea de ayuda según el lugar
+  function l3Pie() {
+    const el = $('#l3Pie'); if (!el) return;
+    if (!el.firstChild) { el.innerHTML = '<span id="l3PieT" style="display:flex;gap:14px;align-items:center;min-width:0;overflow:hidden"></span><span class="l3-sp"></span><span id="l3PieD" style="display:flex;gap:14px;align-items:center"></span>'; const g = $('#guardado'); if (g) el.appendChild(g); }
+    const lugar = l3Lugar(), k = (t, que) => `<span><b>${t}</b> ${que}</span>`; let iz = '';
+    if (lugar === 'mapa') iz = MS.modo === 'mapa' ? l3Leyenda() + `<span>● la tienes</span>${k('clic', 'fijar')}${k('doble clic', 'abrir')}`
+      : `<span>${MS.modo === 'esc' ? 'marca blanca = precio de hoy · verde: bajo tu compra · amarillo: hasta tu valor · gris: hasta tu venta · rojo: sobre tu venta' : 'verde = a favor · rojo = en contra · clic en un encabezado ordena'}</span>${k('clic', 'abrir')}`;
+    else if (lugar === 'arch') iz = '<span>clic selecciona · doble clic abre · las carpetas son carpetas reales en tu disco</span>';
+    else if (lugar === 'emp') iz = emp ? `<span>${esc(emp.ticker || emp.nombre)} · ${L3_PARTES[l3ParteAct()][0].toLowerCase()}</span>${k('1 a 5', 'cambian de pestaña')}${k('F2', 'calculadora')}` : '';
+    else iz = `<span>perfil ${esc(L3_PERFIL.toLowerCase())} · ${esc(((L3_PF.find((x) => x[0] === secc) || [0, secc === 'aju' ? 'Ajustes' : ''])[1]).toLowerCase())} · estimado para organizarte, no sustituye a tu contador</span>`;
+    const vivo = conV2() && IN.filas.some((f) => f.mercado === 'abierto' && f.fresco);
+    const der = k('Ctrl K', 'buscar') + k('Esc', 'cerrar') + (!conInicio() ? '<span title="Abre el programa de Meisterwerk para tener precios en vivo">sin el programa: precios guardados</span>' : vivo ? '<span class="pos">● precios en vivo</span>' : '<span>mercados cerrados · último cierre</span>');
+    const a = $('#l3PieT'), b = $('#l3PieD'); if (a.l3h !== iz) { a.l3h = iz; a.innerHTML = iz; } if (b.l3h !== der) { b.l3h = der; b.innerHTML = der; }
+  }
+  function l3Pintar() {
+    document.documentElement.dataset.l3lugar = l3Lugar();
+    l3Barra(); l3Pie(); l3Partes(); l3Capa();
+    if (!IN.cart && !IN.cargando && !L3.pidio) { L3.pidio = true; setTimeout(() => cargarInicio(true), 0); } // la barra necesita la cartera aunque se arranque dentro de una empresa
+  }
+  // ganchos: cada vez que la app repinta, se repinta la piel nueva
+  const l3Riel0 = pintarRiel; pintarRiel = function () { l3Riel0(); l3Pintar(); };
+  const l3Docs0 = pintarDocs; pintarDocs = function () { l3Docs0(); l3Barra(); };
+  // tema: el diseño nuevo arranca en el modo OSCURO que ya existía (con el acento en ámbar). El modo claro sigue funcionando
+  // dentro de una empresa (Perfil › Ajustes › Apariencia); la barra, el mapa, el archivero y el perfil son siempre de terminal.
+  // La primera llamada es la del arranque (trae la preferencia del diseño anterior): ahí manda la del diseño nuevo, oscuro si no hay.
+  const l3Tema0 = aplicarTema; aplicarTema = function (m) {
+    let viejo = null, mio = null; try { viejo = localStorage.getItem('meisterwerk.tema'); mio = localStorage.getItem(L3_LST); } catch (e) { /* sin acceso */ }
+    const modo = L3.temaListo ? (m === 'claro' ? 'claro' : 'oscuro') : (mio === 'claro' ? 'claro' : 'oscuro');
+    l3Tema0(modo); document.documentElement.dataset.l3 = '1';
+    try { if (viejo === null) localStorage.removeItem('meisterwerk.tema'); else localStorage.setItem('meisterwerk.tema', viejo); if (L3.temaListo) localStorage.setItem(L3_LST, modo); } catch (e) { /* sin espacio */ }
+    L3.temaListo = true;
+  };
+  ACC.abrir = () => { cerrarMenu(); irSeccion('arch'); };
+
+  // ----- ir a un lugar, abrir una empresa en una parte
+  function l3Cerrar() { const habia = L3.menu || L3.pal; L3.menu = null; L3.pal = false; if (habia) l3Pintar(); return !!habia; }
+  function l3ParteAct() { if (!emp) return 0; const i = L3_PARTES.findIndex((p) => p[1] === st.pant); return i < 0 ? 0 : i; }
+  // cambia de pestaña igual que los botones de siempre (se toca el botón original: así la Tesis y lo demás hacen lo suyo)
+  function l3Parte(i) {
+    if (!emp || !L3_PARTES[i]) return;
+    if ($('#modal').classList.contains('on')) cerrarModal();
+    const b = document.querySelector('#nav button[data-p="' + L3_PARTES[i][1] + '"]'); if (b) b.click(); else { st.pant = L3_PARTES[i][1]; render(); }
+  }
+  async function l3Abre(id, parte) {
+    try { await abrirAnalisis(id, parte === undefined || parte === null ? undefined : L3_PARTES[parte][1]); if (parte !== undefined && parte !== null) l3Parte(parte); }
+    catch (e) { toast('No pude abrirlo: ' + e.message); }
+  }
+  Object.assign(ACC, {
+    'l3-go': (b) => { l3Cerrar(); irSeccion(b.dataset.s, b.dataset.tab); },
+    'l3-tab': (b) => { const t = abiertos.find((x) => x.id === b.dataset.id); l3Cerrar(); if (t && (t !== tabAct || secc)) activar(t); },
+    'l3-cerrar': (b) => { const t = abiertos.find((x) => x.id === b.dataset.id); if (t) cerrarTab(t); if (L3.menu === 'mas' && abiertos.length <= 2) L3.menu = null; },
+    'l3-menu': (b) => { const m = b.dataset.m; L3.pal = false; L3.menu = L3.menu === m ? null : m; l3Pintar(); },
+    'l3-fuera': () => { l3Cerrar(); },
+    'l3-abre': (b) => { l3Cerrar(); return l3Abre(b.dataset.id, b.dataset.p === undefined ? undefined : +b.dataset.p); },
+    'l3-parte': (b) => l3Parte(+b.dataset.p),
+    'l3-comprar': () => { if (emp) abrirOperacion({ tipo: 'compra', id: emp.id, tk: emp.ticker }); },
+    'l3-archivo': (b) => { const m = $('#menu'), r = b.getBoundingClientRect(), abierto = m.classList.contains('on'); cerrarMenu(); if (abierto) return; m.classList.add('on'); m.style.left = Math.max(4, Math.min(r.left, window.innerWidth - m.offsetWidth - 6)) + 'px'; m.style.top = r.bottom + 'px'; },
+    'l3-nada': () => {},
+  });
+  // el menú Archivo se abre desde la tira de la empresa: el clic que lo abre no debe cerrarlo (la app lo cierra con cualquier clic fuera de #mArchivo)
+  document.addEventListener('click', (ev) => { const b = ev.target.closest && ev.target.closest('[data-accion="l3-archivo"]'); if (b) { ev.stopPropagation(); ev.preventDefault(); ACC['l3-archivo'](b); } }, true);
+  // un clic en una opción de un desplegable hace lo suyo y cierra el desplegable
+  document.addEventListener('click', (ev) => {
+    const t = ev.target; if (!t.closest || !t.closest('.l3-aD')) return; const a = t.closest('[data-accion]'); if (!a) return;
+    const k = a.dataset.accion; if (k === 'l3-nada' || k === 'l3-menu' || k === 'l3-fuera' || k === 'l3-go' || k === 'l3-abre' || k === 'l3-tab' || k === 'l3-pal-ir' || a.dataset.l3queda !== undefined) return;
+    setTimeout(() => { if (k === 'l3-cerrar' && L3.menu === 'mas' && L3.resto && L3.resto.length) { l3Pintar(); return; } l3Cerrar(); }, 0);
+  }, true);
+  window.addEventListener('resize', () => { clearTimeout(L3.tRz); L3.tRz = setTimeout(() => { const el = $('#l3Bar'); if (el) { el.l3h = ''; } l3Pintar(); }, 160); });
+
+  // ----- Mapa: es la primera pantalla. El motor del mapa (cuadros, ficha, filtros, vistas, avisos) es el del Inicio v2;
+  // aquí cambia lo que lo rodea: el panel fijo de la izquierda (VISTA | FILTROS), la Escalera y la Tabla.
+  MS.col = 'dist'; // al entrar: el precio contra mi valuación
+  if (MS.modo === 'lista') MS.modo = 'tab'; if (!['mapa', 'esc', 'tab'].includes(MS.modo)) MS.modo = 'mapa';
+  const L3_ZON = [['En o bajo mi compra', L3_COL.compra, 0], ['A menos de 15 %', L3_COL.casi, 1], ['Todavía lejos', L3_COL.todavia_no, 2], ['Sin valuar', L3_GRIS, 4]]; // el número es la opción del filtro «Estado»
+  const L3_NC = { roe: 'ROE', crec: 'Crecimiento', mar: 'Margen', pe: 'P/E', de: 'Deuda', cal: 'Calificación' };
+  const L3_NG = { industria: 'Industria', carpeta: 'Mi carpeta', pais: 'País', est: 'Mi estado', cta: 'Cuenta' }, L3_NT = { cap: 'Empresa', igual: 'Iguales', pos: 'Mi posición', pot: 'Potencial' };
+  const L3_FRASE = { est: ['Contra mi precio de compra', ''], pot: ['Puede subir a mi valor, al menos', ''], cal: ['Mi calificación, al menos', 'de 10'], tes: ['¿Ya le escribí tesis?', ''], roe: ['Rentabilidad (ROE) mayor a', 'más alto = mejor'], crec: ['Ventas creciendo más de', 'al año'],
+    mar: ['Margen neto mayor a', ''], de: ['Deuda sobre capital menor a', 'más bajo = mejor'], fcf: ['Flujo de efectivo libre', ''], div: ['¿Paga dividendo?', ''], pe: ['P/E menor a', 'más bajo = más barata'], pfcf: ['P/FCF menor a', ''], pf: ['Su precio en el periodo', ''],
+    max: ['Contra su precio máximo', 'de 52 semanas'], pais: ['País', ''], tamE: ['Tamaño de la empresa', ''], ten: ['¿La tengo?', ''], peso: ['Peso en mi cartera mayor a', ''] };
+  const L3_RECETAS = [['En mi precio de compra', 'lo que ya puedo comprar', { est: 0 }], ['Casi en mi compra', 'a menos de 15 %', { est: 1 }], ['Buenas y baratas', 'ROE alto, poca deuda, potencial', { roe: 1, de: 1, pot: 1 }], ['Las que tengo', 'solo mi cartera', { ten: 0 }]];
+  const L3_CATC = { 'Desempeño financiero': 'Finanzas', 'Valuación de mercado': 'Valuación' };
+  const L3_CORTO = { 'En compra': 'Compra', 'Todavía no': 'Lejos', 'En venta': 'Venta', 'Sin valuar': 'Sin val.', 'Con tesis': 'Con', 'Sin tesis': 'Sin', 'Creciendo': 'Crece', 'Cayó > 30 %': 'Cayó 30 %' };
+  const l3Limp = (t) => L3_CORTO[t] || String(t).replace(/^[<>≥≤]\s*/, '');
+  const l3Igual = (a, b) => Object.keys(a).length === Object.keys(b).length && Object.keys(a).every((k) => a[k] === b[k]);
+  const l3EnVal = () => MS.col === 'dist' || MS.col === 'pot';
+  // cuántas empresas quedarían si además se prende (o se cambia) esta condición
+  const l3Cnt = (k, i) => { const f = Object.assign({}, MS.f, { [k]: i }); return IN.filas.filter((x) => Object.keys(f).every((kk) => MAPA_FD[kk] && MAPA_FD[kk][1][f[kk]] && MAPA_FD[kk][1][f[kk]][1](x))).length; };
+  // color «mi valuación»: verde en o bajo mi compra, ámbar casi, rojo cada vez más fuerte mientras más lejos (el tono de la maqueta aprobada)
+  const l3ColDist = (v) => { if (!ok(v)) return '#2A2E36'; if (v <= 0) { const k = Math.min(1, -v / 40); return `rgb(${Math.round(30 - 8 * k)},${Math.round(120 + 80 * k)},${Math.round(78 + 30 * k)})`; } if (v <= 15) return '#B98A14'; const k = Math.min(1, (v - 15) / 150); return `rgb(${Math.round(120 + 90 * k)},${Math.round(52 - 10 * k)},${Math.round(50 - 6 * k)})`; };
+  const l3Color0 = mapaColor; mapaColor = function (f) { return MS.col === 'dist' ? l3ColDist(f.tuya ? f.dist : null) : l3Color0(f); };
+  const l3Ficha0 = mapaFichaHtml; mapaFichaHtml = function (f) { return l3Ficha0(f).replace('Cuantitativo ↗', 'Abrir ↗'); };
+  function l3Leyenda() {
+    if (MS.col !== 'dist') return mapaLeyenda();
+    return '<span>precio contra tu compra</span>' + [['#16C86C', 'muy abajo'], ['#1E784E', 'en tu compra'], ['#B98A14', 'casi'], ['#78342F', 'lejos'], ['#D22A2C', 'muy lejos'], ['#2A2E36', 'sin valuar']].map(([c, t]) => `<span class="l3-ley"><i style="background:${c}"></i>${t}</span>`).join('');
+  }
+  // orden de la Escalera y la Tabla
+  const l3Nul = (v, alFinal) => (ok(v) ? v : alFinal);
+  const L3_ORD = { dist: ['Más cerca de mi compra', (f) => (f.tuya ? l3Nul(f.dist, 1e18) : 1e18), 1], pot: ['Más potencial', (f) => (f.tuya ? l3Nul(f.potencial, -1e18) : -1e18), -1], dia: ['Más subió hoy', (f) => l3Nul(f.perf['1D'], -1e18), -1], az: ['A–Z', (f) => f.ticker || '', 1] };
+  const L3_ORDX = { precio: (f) => l3Nul(f.precio, -1e18), m1: (f) => l3Nul(f.perf['1M'], -1e18), a1: (f) => l3Nul(f.perf['1A'], -1e18), cal: (f) => l3Nul(f.m.calif, -1e18), roe: (f) => l3Nul(f.m.roe, -1e18), crec: (f) => l3Nul(f.m.crec, -1e18), mar: (f) => l3Nul(f.m.margen, -1e18),
+    pe: (f) => l3Nul(f.m.pe, 1e18), de: (f) => l3Nul(f.m.deuda, 1e18), tengo: (f) => f.posicion_local || 0, ind: (f) => f.industria || '~', nombre: (f) => (f.nombre || '').toLowerCase(), carpeta: (f) => f.carpeta || '~', act: (f) => f.actualizado || '' };
+  const l3OrdK = () => (L3_ORD[l3ui.ord] || L3_ORDX[l3ui.ord] ? l3ui.ord : 'dist');
+  function l3Ordenar(lista) {
+    const k = l3OrdK(), base = L3_ORD[k], fn = base ? base[1] : L3_ORDX[k], sent = (base ? base[2] : (['pe', 'de', 'ind', 'nombre', 'carpeta'].includes(k) ? 1 : -1)) * (l3ui.desc ? -1 : 1);
+    return lista.slice().sort((a, b) => { const x = fn(a), y = fn(b); return (x < y ? -1 : x > y ? 1 : 0) * sent || (a.ticker || '').localeCompare(b.ticker || ''); });
+  }
+  const l3Th = (k, t, cls = 'l3-n') => `<th class="${cls}${l3OrdK() === k ? ' l3-or' + (l3ui.desc ? ' l3-asc' : '') : ''}" data-accion="l3-ord" data-k="${k}" title="Ordenar por esta columna">${t}</th>`;
+  // posición del precio en la barra de la escalera: 25 % = mi compra · 62 % = mi valor · 85 % = mi venta
+  const l3XEsc = (p, c, v, ve) => Math.max(1.5, Math.min(98.5, p <= c ? 25 - (c - p) / c * 55 : p <= v ? 25 + (p - c) / Math.max(1e-9, v - c) * 37 : 62 + (p - v) / Math.max(1e-9, ve - v) * 23));
+  const l3ConEsc = (f) => f.tuya && ok(f.precio) && f.precio > 0 && ok(f.compra) && f.compra > 0 && ok(f.valor) && f.valor > f.compra;
+  const l3EscBarra = (f) => { const ve = ok(f.venta) && f.venta > f.valor ? f.venta : f.valor * 1.2; return `<div class="l3-esc"><u style="left:25%"></u><u style="left:62%"></u><u style="left:85%"></u><i style="left:${l3XEsc(f.precio, f.compra, f.valor, ve).toFixed(1)}%"></i></div>`; };
+  const l3ClsDist = (f) => (!f.tuya || !ok(f.dist) ? 'l3-mu' : f.dist <= 0 ? 'pos' : f.dist <= 15 ? 'mid' : 'neg');
+
+  function l3Escalera(pasan) {
+    const todas = l3Ordenar(pasan), vs = todas.filter(l3ConEsc), fuera = todas.length - vs.length;
+    return `<div class="l3-xV"><div class="l3-qH l3-xH">ESCALERA <small>el precio de hoy sobre tu compra, tu valor y tu venta</small><span class="l3-fijo">${vs.length} valuadas${fuera ? ' · ' + fuera + ' sin valuar o sin precio no aparecen' : ''} · ${(L3_ORD[l3OrdK()] || ['orden propio'])[0].toLowerCase()}</span></div>
+      ${vs.length ? `<div class="l3-desl"><table class="l3-qt"><thead><tr><th>#</th>${l3Th('az', 'Ticker', '')}<th>Empresa</th><th class="l3-n">Precio</th><th class="l3-n">Mi compra</th><th class="l3-n">Mi valor</th><th class="l3-n">Mi venta</th><th style="width:34%"><div class="l3-escH"><span style="left:25%">MI COMPRA</span><span style="left:62%">MI VALOR</span><span style="left:85%">MI VENTA</span></div></th>${l3Th('dist', 'A mi compra')}${l3Th('pot', 'A mi valor')}${l3Th('dia', 'Hoy')}${l3Th('tengo', 'Tengo')}</tr></thead><tbody>
+      ${vs.map((f, i) => `<tr class="l3-cl" data-accion="l3-abre" data-id="${esc(f.id)}" title="${esc(f.nombre)} · clic para abrir"><td class="l3-mu">${i + 1}</td><td class="l3-tk">${esc(f.ticker)}</td><td>${esc(f.nombre)}</td><td class="l3-n"><b>${fX(f.precio, 2)}</b></td><td class="l3-n pos">${fX(f.compra, 2)}</td><td class="l3-n" style="color:var(--acc)">${fX(f.valor, 2)}</td><td class="l3-n l3-mu">${ok(f.venta) ? fX(f.venta, 2) : '–'}</td><td>${l3EscBarra(f)}</td><td class="l3-n ${l3ClsDist(f)}">${l3Pc(f.dist)}</td><td class="l3-n ${clsG(f.potencial)}">${l3Pc(f.potencial)}</td><td class="l3-n ${clsG(f.perf['1D'])}">${l3Pc(f.perf['1D'], 1)}</td><td class="l3-n">${l3Mil(f.posicion_local)}</td></tr>`).join('')}</tbody></table></div>`
+      : `<div class="l3-xN"><b>${pasan.length ? 'Ninguna de estas empresas tiene tu valuación' : 'Ninguna empresa cumple los filtros'}</b>${pasan.length ? 'La escalera compara el precio con tu compra, tu valor y tu venta: abre una empresa y ponle tus supuestos.' : 'Quita alguna condición en FILTROS.'}</div>`}</div>`;
+  }
+  function l3Tabla(pasan) {
+    const fs = l3Ordenar(pasan), n = (v, s2 = '', d = 0) => (ok(v) ? iN(v, d) + s2 : '<span class="l3-mu">–</span>');
+    return `<div class="l3-xV"><div class="l3-qH l3-xH">TABLA <small>todos los datos de cada empresa, uno por columna</small><span class="l3-fijo">${fs.length} empresas · clic en un encabezado para ordenar</span></div>
+      ${fs.length ? `<div class="l3-desl"><table class="l3-qt"><thead><tr><th>#</th>${l3Th('az', 'Ticker', '')}${l3Th('nombre', 'Empresa', '')}${l3Th('ind', 'Industria', '')}${l3Th('precio', 'Precio')}${l3Th('dia', '1D')}${l3Th('m1', '1M')}${l3Th('a1', '1A')}${l3Th('dist', 'A mi compra')}${l3Th('pot', 'Potencial')}<th>Estado</th>${l3Th('cal', 'Calif.')}${l3Th('roe', 'ROE')}${l3Th('crec', 'Crece')}${l3Th('mar', 'Margen')}${l3Th('pe', 'P/E')}${l3Th('de', 'Deuda')}${l3Th('tengo', 'Tengo')}</tr></thead><tbody>
+      ${fs.map((f, i) => `<tr class="l3-cl" data-accion="l3-abre" data-id="${esc(f.id)}" title="${esc(f.nombre)} · clic para abrir"><td class="l3-mu">${i + 1}</td><td class="l3-tk">${esc(f.ticker)}</td><td>${esc(f.nombre)}</td><td class="l3-mu">${esc(f.industria || '–')}</td><td class="l3-n"><b>${ok(f.precio) ? fX(f.precio, 2) : '–'}</b></td><td class="l3-n ${clsG(f.perf['1D'])}">${l3Pc(f.perf['1D'], 1)}</td><td class="l3-n ${clsG(f.perf['1M'])}">${l3Pc(f.perf['1M'])}</td><td class="l3-n ${clsG(f.perf['1A'])}">${l3Pc(f.perf['1A'])}</td><td class="l3-n ${l3ClsDist(f)}">${f.tuya ? l3Pc(f.dist) : '<span class="l3-mu">–</span>'}</td><td class="l3-n">${f.tuya ? l3Pc(f.potencial) : '<span class="l3-mu">–</span>'}</td><td>${l3Etq(f)}</td><td class="l3-n">${n(f.m.calif, '', 1)}</td><td class="l3-n">${n(f.m.roe, ' %')}</td><td class="l3-n">${n(f.m.crec, ' %')}</td><td class="l3-n">${n(f.m.margen, ' %')}</td><td class="l3-n">${n(f.m.pe, 'x')}</td><td class="l3-n">${n(f.m.deuda, 'x', 1)}</td><td class="l3-n">${l3Mil(f.posicion_local)}</td></tr>`).join('')}</tbody></table></div>`
+      : '<div class="l3-xN"><b>Ninguna empresa cumple los filtros</b>Quita alguna condición en FILTROS.</div>'}</div>`;
+  }
+  const l3Zb = (k, v, t, cls = '') => `<span class="l3-zb ${cls}${String(MS[k]) === String(v) ? ' l3-on' : ''}" data-accion="i2-m-set" data-k="${k}" data-v="${v}">${t}</span>`;
+  function l3PanelVista(pasan) {
+    const v = l3EnVal(), m = MS.modo === 'mapa', tot = IN.filas.length, propias = I2.ui.vistas || [], nVen = IN.filas.filter((f) => f.estado === 'venta').length;
+    const zonas = L3_ZON.concat(nVen ? [['Ya en mi precio de venta', L3_COL.venta, 3]] : []);
+    const como = (k, t) => `<span class="l3-zb${MS.modo === k ? ' l3-on' : ''}" data-accion="i2-m-modo" data-v="${k}">${t}</span>`;
+    return `<div class="l3-zC"><h6>Como</h6><div class="l3-zg l3-c3">${como('mapa', 'Mapa')}${como('esc', 'Escalera')}${como('tab', 'Tabla')}</div>
+      ${m ? `<h6>Qué quiero ver</h6><div class="l3-zg l3-c2"><span class="l3-zb l3-gr${v ? ' l3-on' : ''}" data-accion="i2-m-set" data-k="col" data-v="dist" title="El precio contra lo que tú calculaste">MI VALUACIÓN</span><span class="l3-zb l3-gr${v ? '' : ' l3-on'}" data-accion="i2-m-per" data-p="${MS.per}" title="Cómo se mueve el precio, o un dato financiero">MERCADO</span></div>` : ''}
+      ${m && !v ? `<h6>Rendimiento del precio</h6><div class="l3-zg l3-c5">${PERIODOS.map((p) => `<span class="l3-zb${MS.per === p && MS.col === 'perf' ? ' l3-on' : ''}" data-accion="i2-m-per" data-p="${p}">${p}</span>`).join('')}</div><h6>O colorear por</h6><div class="l3-zg l3-c3">${Object.keys(L3_NC).map((k) => l3Zb('col', k, L3_NC[k])).join('')}</div>`
+        : `${m ? `<h6>Medir</h6><div class="l3-zg">${l3Zb('col', 'dist', 'Qué tan lejos de mi compra', 'l3-iz')}${l3Zb('col', 'pot', 'Cuánto puede subir a mi valor', 'l3-iz')}</div>` : ''}
+        <h6>Zonas <small>clic = ver solo esa</small></h6><div class="l3-zg">${zonas.map(([t, c, i]) => { const n = l3Cnt('est', i); return `<span class="l3-zb l3-zz${MS.f.est === i ? ' l3-on' : ''}" data-accion="i2-m-f" data-k="est" data-i="${i}"><i style="background:${c}"></i><span>${t}</span><em>${n}</em></span>`; }).join('')}</div>`}
+      ${m ? `<h6>Agrupar por</h6><div class="l3-zg l3-c3">${Object.keys(L3_NG).map((k) => l3Zb('grp', k, L3_NG[k])).join('')}</div><h6>Tamaño del cuadro</h6><div class="l3-zg l3-c2">${Object.keys(L3_NT).map((k) => l3Zb('tam', k, L3_NT[k])).join('')}</div>`
+        : `<h6>Ordenar por</h6><div class="l3-zg">${Object.keys(L3_ORD).map((k) => `<span class="l3-zb l3-iz${l3OrdK() === k ? ' l3-on' : ''}" data-accion="l3-ord" data-k="${k}" data-fijo1="1">${L3_ORD[k][0]}</span>`).join('')}</div>`}
+      <h6>Mis vistas guardadas</h6><div class="l3-zg l3-zvs">${MAPA_VISTAS.map(([x], i) => `<span class="l3-zb l3-zv" data-accion="i2-m-vista" data-i="${i}"><b>${i + 1}</b>${x}</span>`).join('')}${propias.map((p, i) => `<span class="l3-zb l3-zv" data-accion="i2-m-vista" data-p="${i}" title="Vista que guardaste"><b>${MAPA_VISTAS.length + i + 1}</b><span>${esc(p.n)}</span><u data-accion="i2-m-vista-borrar" data-p="${i}" title="Borrar esta vista">×</u></span>`).join('')}</div>
+      <div class="l3-zP"><b>${pasan.length}</b>de ${tot} empresas ·<b class="l3-zPc">${pasan.filter((f) => f.estado === 'compra').length}</b>en tu compra</div></div>`;
+  }
+  function l3PanelFiltros(pasan) {
+    const ks = Object.keys(MS.f).filter((k) => MAPA_FD[k]), n = pasan.length, tot = IN.filas.length, ci = Math.max(0, Math.min(MAPA_F.length - 1, +l3ui.cat || 0));
+    return `<div class="l3-yF"><h5>Empieza con una receta <small>o arma el tuyo abajo</small></h5><div class="l3-yRe">${L3_RECETAS.map(([t, d, f], i) => `<span data-accion="l3-receta" data-i="${i}" class="${l3Igual(f, MS.f) ? 'l3-on' : ''}"><b>${t}</b><small>${d}</small></span>`).join('')}</div>
+      <h5>Lo que estás pidiendo ${ks.length ? `<small>${ks.length} ${ks.length > 1 ? 'condiciones' : 'condición'}</small>` : ''}</h5><div class="l3-yAc">${ks.length ? ks.map((k) => `<div class="l3-f" data-accion="i2-m-quita" data-k="${k}" title="Quitar esta condición"><span>${(L3_FRASE[k] || [MAPA_FD[k][0]])[0]} <b>${l3Limp(MAPA_FD[k][1][MS.f[k]][0])}</b></span><u>×</u></div>`).join('') : `<div class="l3-v">Nada todavía: estás viendo tus ${tot} empresas. Cada condición que prendas se suma a las demás.</div>`}</div>
+      <h5>Condiciones <small>elige un tema</small></h5>
+      <div class="l3-yCg">${MAPA_F.map(([cat, fs], i) => { const act = fs.filter(([k]) => k in MS.f).length; return `<span class="${ci === i ? 'l3-on' : ''}" data-accion="l3-cat" data-i="${i}">${L3_CATC[cat] || cat}${act ? `<b>${act}</b>` : ''}</span>`; }).join('')}</div>
+      <div class="l3-yCt">${MAPA_F[ci][1].map(([k, l, o]) => { const fr = L3_FRASE[k] || [l, '']; return `<div class="l3-yCr"><label>${fr[0]}<small>${k === 'pf' ? MS.per : fr[1]}</small></label><div class="l3-ySg${o.length > 4 ? ' l3-y5' : ''}">${o.map(([t], i) => { const c = l3Cnt(k, i); return `<span data-accion="i2-m-f" data-k="${k}" data-i="${i}" class="${MS.f[k] === i ? 'l3-on' : c === 0 ? 'l3-no' : ''}" title="${c} ${c === 1 ? 'empresa quedaría' : 'empresas quedarían'}">${l3Limp(t)}<small>${c}</small></span>`; }).join('')}</div></div>`; }).join('')}</div>
+      <div class="l3-yPi"><div class="l3-n"><b>${n}</b>de ${tot} empresas cumplen</div><div class="l3-ba"><i style="width:${tot ? Math.round(n / tot * 100) : 0}%"></i></div>
+        ${MV.nombra ? `<div class="l3-yNo"><input class="l3-yIn" id="i2vistaN" data-i2c="m-vista" data-i2enter="i2-m-guardar-ok" placeholder="Nombre de la vista…" maxlength="28"><span data-accion="i2-m-guardar-ok">Guardar</span></div>` : `<div class="l3-bt2"><span data-accion="i2-m-limpia" class="${ks.length ? '' : 'l3-no'}">Quitar todo</span><span data-accion="i2-m-guardar" title="Guarda estas condiciones y la forma de verlas con un nombre">Guardar como vista</span></div>`}</div></div>`;
+  }
+  I2.vistas.scr.html = function () {
+    if (IN.cargado && !conV2() && !MV.ajusteLocal) { MV.ajusteLocal = true; Object.assign(MS, { grp: 'carpeta', col: 'dist', tam: 'igual' }); } // sin el programa nuevo no hay industria ni tamaño
+    const pasan = mapaPasan(), nf = Object.keys(MS.f).length; MV.topePos = Math.max(1, ...IN.filas.map((f) => f.posicion_local || 0));
+    const fijo = MS.panel ? '' : '';
+    return `<div class="l3 l3-qM"><div class="l3-zI"><div class="l3-zT"><span class="${MS.panel ? '' : 'l3-on'}" ${MS.panel ? 'data-accion="i2-m-panel"' : ''}>VISTA</span><span class="${MS.panel ? 'l3-on' : ''}" ${MS.panel ? '' : 'data-accion="i2-m-panel"'}>FILTROS${nf ? `<b>${nf}</b>` : ''}</span></div>${MS.panel ? l3PanelFiltros(pasan) : l3PanelVista(pasan)}${fijo}</div>
+      ${MS.modo === 'mapa' ? '<div class="i2-fzm l3-fzm" id="i2mapa" data-fijo="mapa"></div>' : MS.modo === 'esc' ? l3Escalera(pasan) : l3Tabla(pasan)}</div>`;
+  };
+  Object.assign(ACC, {
+    'l3-ord': (b) => { const k = b.dataset.k; if (l3OrdK() === k && !b.dataset.fijo1) l3ui.desc = !l3ui.desc; else { l3ui.ord = k; l3ui.desc = false; } recordarUi(); pintarInicio(); },
+    'l3-cat': (b) => { l3ui.cat = +b.dataset.i; recordarUi(); MV.animar = false; pintarInicio(); },
+    'l3-receta': (b) => { const r = L3_RECETAS[+b.dataset.i]; if (!r) return; MS.f = l3Igual(r[2], MS.f) ? {} : copia(r[2]); MV.nombra = false; mapaCambio(); },
+  });
+  // las vistas guardadas con el diseño anterior pueden traer modo «lista»: aquí es la Tabla
+  const l3Modo0 = ACC['i2-m-modo']; ACC['i2-m-modo'] = (b) => { if (b.dataset.v === 'lista') b.dataset.v = 'tab'; return l3Modo0(b); };
+
+  // ----- Archivero: tus análisis como archivos. Carpetas (reales, en disco) y vistas a la izquierda, tabla densa al centro,
+  // ficha de la seleccionada a la derecha con sus acciones. Sustituye a la ventana «Biblioteca» (que sigue viva para varios a la vez).
+  const L3_VIS = [['Las que tengo', (f) => f.tengo > 0], ['En mi precio de compra', (f) => f.estado === 'compra'], ['Sin valuar', (f) => !f.tuya], ['Tesis a medias', (f) => f.tesis === 'borrador']];
+  async function l3CargarBib(forzar) {
+    if (L3.bibP || (!forzar && L3.bib && Date.now() - L3.bibT < 30000)) return;
+    L3.bibP = true;
+    try { L3.bib = await Almacen.biblioteca(); L3.bibT = Date.now(); } catch (e) { if (!L3.bib) L3.bib = { carpetas: [], analisis: [] }; }
+    L3.bibP = false; if (secc === 'arch') pintarInicio();
+  }
+  async function l3Papelera() {
+    try { L3.arch.papelera = Almacen.modo === 'disco' ? ((await api('GET', '/api/papelera')).papelera || []) : Object.values(Almacen.nav().papelera || {}).map((e) => Almacen.resumenDe(e)); }
+    catch (e) { L3.arch.papelera = null; L3.arch.papErr = e.message || String(e); }
+    if (secc === 'arch') pintarInicio();
+  }
+  const l3Carp = () => (typeof l3ui.carp === 'string' || typeof l3ui.carp === 'number' ? l3ui.carp : '*'); // '*' todas · '' sin carpeta · nombre · número = vista
+  // avance: 1 tiene estados · 2 tiene precio · 3 la calificaste · 4 la valuaste · 5 tesis (ámbar = borrador)
+  const l3Avance = (f) => { const p = [f.con_datos || f.anio ? 'ok' : '', ok(f.precio) ? 'ok' : '', ok(f.m.calif) ? 'ok' : '', f.tuya ? 'ok' : '', f.tesis === 'final' ? 'ok' : f.tesis === 'borrador' ? 'me' : ''];
+    return `<span class="l3-av5" title="Estados · Precio · Calificación · Valuación · Tesis">${p.map((x) => `<i class="${x ? 'l3-' + x : ''}"></i>`).join('')}</span>`; };
+  const l3Dia = (iso) => { if (!iso) return '–'; const d = String(iso).slice(0, 10), n = -diasA(d); return n <= 0 ? 'hoy' : n === 1 ? 'ayer' : n < 7 ? 'hace ' + n + ' d' : fechaC(d) + (deIso(d).getFullYear() !== new Date().getFullYear() ? ' ' + String(deIso(d).getFullYear()).slice(2) : ''); };
+  function l3ArchLista() {
+    const c = l3Carp(), f = c === '*' ? () => true : typeof c === 'number' ? (L3_VIS[c] || L3_VIS[0])[1] : (x) => (x.carpeta || '') === c;
+    return l3Ordenar(IN.filas.filter(f));
+  }
+  I2.vistas.arch = {
+    html() {
+      l3CargarBib();
+      const A = L3.arch, c = l3Carp(), bib = L3.bib || { carpetas: [], analisis: [] }, porId = {}; (bib.analisis || []).forEach((a) => { porId[a.id] = a; });
+      const cuenta = {}; IN.filas.forEach((f) => { cuenta[f.carpeta || ''] = (cuenta[f.carpeta || ''] || 0) + 1; });
+      const carpetas = Array.from(new Set([...(bib.carpetas || []), ...Object.keys(cuenta).filter(Boolean)])).sort((a, b) => a.localeCompare(b, 'es'));
+      const lista = A.verPap ? [] : l3ArchLista(), x = lista.find((f) => f.id === l3ui.sel) || lista[0] || null;
+      const tit = A.verPap ? 'PAPELERA' : c === '*' ? 'TODAS' : typeof c === 'number' ? L3_VIS[c][0].toUpperCase() : c === '' ? 'SIN CARPETA' : c.toUpperCase();
+      const esCarp = !A.verPap && typeof c === 'string' && c !== '*' && c !== '', vacia = esCarp && !cuenta[c];
+      const izq = `<div class="l3-qN"><div class="l3-qH">Carpetas</div><a class="${!A.verPap && c === '*' ? 'l3-on' : ''}" data-accion="l3-carp" data-c="*"><b>0)</b><span>Todas</span><em>${IN.filas.length}</em></a>
+        ${carpetas.map((k, i) => (A.ren && c === k ? `<a class="l3-on"><b>${i + 1})</b><input id="l3CarpRen" value="${esc(k)}" data-orig="${esc(k)}" maxlength="60" spellcheck="false"></a>` : `<a class="${!A.verPap && c === k ? 'l3-on' : ''}" data-accion="l3-carp" data-c="${esc(k)}" title="${esc(k)}"><b>${i + 1})</b><span>${esc(k)}</span><em>${cuenta[k] || 0}</em></a>`)).join('')}
+        ${cuenta[''] ? `<a class="${!A.verPap && c === '' ? 'l3-on' : ''}" data-accion="l3-carp" data-c=""><b>–</b><span>Sin carpeta</span><em>${cuenta['']}</em></a>` : ''}
+        ${A.nueva ? '<a><b>+</b><input id="l3CarpNueva" placeholder="Nombre de la carpeta" maxlength="60" spellcheck="false"></a>' : '<a data-accion="l3-carp-nueva"><b>+</b><span>Nueva carpeta</span></a>'}
+        ${esCarp && !A.ren ? `<a data-accion="l3-carp-ren"><b>✎</b><span>Cambiar el nombre de «${esc(c)}»</span></a>${vacia ? `<a data-accion="l3-carp-quitar"><b>×</b><span>Quitar esta carpeta vacía</span></a>` : ''}` : ''}
+        <div class="l3-qH" style="margin-top:8px">Vistas</div>${L3_VIS.map((v, i) => `<a class="${!A.verPap && c === i ? 'l3-on' : ''}" data-accion="l3-carp" data-v="${i}"><b>${'ABCD'[i]})</b><span>${v[0]}</span><em>${IN.filas.filter(v[1]).length}</em></a>`).join('')}
+        <div class="l3-qH" style="margin-top:8px">Archivos</div><a data-accion="nuevo" title="Crea un análisis con su ticker: si cotiza en una bolsa conocida, sus estados se llenan solos"><b>+</b><span>Nueva empresa</span></a><a data-accion="importar"><b>↓</b><span>Importar análisis (.mwk)</span></a><a data-accion="l3-respaldo" title="Descarga un solo archivo .mwk con todos tus análisis"><b>↑</b><span>Respaldar todo</span></a>
+        <a data-accion="abrirCompartir" title="Marca varios análisis para compartirlos, moverlos o mandarlos a la papelera de una vez"><b>☑</b><span>Varios a la vez…</span></a><a class="${A.verPap ? 'l3-on' : ''}" data-accion="l3-papelera"><b>×</b><span>Papelera</span>${A.papelera ? `<em>${A.papelera.length}</em>` : ''}</a>
+        <div class="l3-nt">${Almacen.modo === 'disco' ? 'En disco: ' + esc((Almacen.info && Almacen.info.datos) || '') + ' · una carpeta = una carpeta real' : 'Guardado en este navegador. Con el programa de Meisterwerk cada carpeta es una carpeta real en tu disco.'}</div></div>`;
+      if (A.verPap) {
+        const P = A.papelera;
+        return `<div class="l3 l3-qB l3-arch" style="grid-template-columns:230px minmax(0,1fr)">${izq}<div><div class="l3-qH">PAPELERA <small>lo que mandaste aquí se puede regresar a su carpeta</small><span data-accion="l3-papelera">volver</span></div>
+          ${P && P.length ? `<div class="l3-desl"><table class="l3-qt"><thead><tr><th>Ticker</th><th>Empresa</th><th>Carpeta</th><th>Movido aquí</th><th></th></tr></thead><tbody>${P.map((a) => `<tr><td class="l3-tk">${esc(a.ticker || '—')}</td><td>${esc(a.nombre || '')}</td><td class="l3-mu">${esc(a.carpeta || '–')}</td><td class="l3-mu">${esc(l3Dia(a.borrado || a.actualizado))}</td><td class="l3-n"><span class="l3-bt" style="height:18px" data-accion="l3-restaurar" data-id="${esc(a.id)}">Regresar</span></td></tr>`).join('')}</tbody></table></div>`
+            : `<div class="l3-xN"><b>${P ? 'La papelera está vacía' : 'No pude leer la papelera'}</b>${P ? 'Aquí llega lo que mandes con «Papelera» en la ficha de una empresa.' : esc(A.papErr || '')}</div>`}</div></div>`;
+      }
+      const centro = `<div><div class="l3-qH">${esc(tit)} <small>${lista.length} ${lista.length === 1 ? 'empresa' : 'empresas'} · ${(L3_ORD[l3OrdK()] || ['orden por columna'])[0].toLowerCase()} · clic selecciona, doble clic abre</small></div>
+        ${lista.length ? `<div class="l3-desl"><table class="l3-qt"><thead><tr><th>#</th>${l3Th('az', 'Ticker', '')}${l3Th('nombre', 'Empresa', '')}${l3Th('carpeta', 'Carpeta', '')}${l3Th('precio', 'Precio')}${l3Th('dia', '1D')}${l3Th('dist', 'A mi compra')}${l3Th('pot', 'Potencial')}<th>Estado</th><th>Avance</th>${l3Th('tengo', 'Tengo')}${l3Th('act', 'Cambió', '')}</tr></thead><tbody>
+          ${lista.map((f, i) => `<tr class="l3-cl${x && f.id === x.id ? ' l3-on' : ''}" data-accion="l3-sel" data-id="${esc(f.id)}"><td class="l3-mu">${i + 1}</td><td class="l3-tk">${esc(f.ticker)}</td><td>${esc(f.nombre)}</td><td class="l3-mu">${esc(f.carpeta || '–')}</td><td class="l3-n">${ok(f.precio) ? fX(f.precio, 2) : '–'}</td><td class="l3-n ${clsG(f.perf['1D'])}">${l3Pc(f.perf['1D'], 1)}</td><td class="l3-n ${l3ClsDist(f)}">${f.tuya ? l3Pc(f.dist) : '<span class="l3-mu">–</span>'}</td><td class="l3-n">${f.tuya ? l3Pc(f.potencial) : '<span class="l3-mu">–</span>'}</td><td>${l3Etq(f)}</td><td>${l3Avance(f)}</td><td class="l3-n">${l3Mil(f.posicion_local)}</td><td class="l3-mu">${esc(l3Dia(f.actualizado || (porId[f.id] || {}).actualizado))}</td></tr>`).join('')}</tbody></table></div>`
+          : `<div class="l3-xN"><b>${IN.filas.length ? 'Nada aquí todavía' : 'Aún no hay empresas en tu archivero'}</b>${IN.filas.length ? (esCarp ? 'Esta carpeta está vacía: mueve aquí una empresa con «Mover» en su ficha.' : 'Ninguna empresa cumple esta vista.') : 'Agrega la primera con «+ Nueva empresa» o impórtala de un archivo .mwk.'}</div>`}</div>`;
+      let der = '<div><div class="l3-qH">Ficha</div><div class="l3-xN">Elige una empresa de la tabla.</div></div>';
+      if (x) {
+        const a = porId[x.id] || {}, tes = x.tesis === 'final' ? 'terminada' : x.tesis === 'borrador' ? 'en borrador' : 'sin empezar';
+        const partes = [['Dashboard', x.tuya ? (ok(x.compra) ? 'valuada · tu compra ' + fX(x.compra, 2) : 'con tus supuestos') : 'sin valuar todavía'], ['Estados', x.anio ? 'hasta ' + x.anio : 'sin datos'], ['Análisis', '9 áreas' + (ok(x.m.calif) ? ' · calificación ' + fX(x.m.calif, 1) : ' · sin calificar')], ['Historial', 'versiones guardadas'], ['Tesis', tes]];
+        der = `<div><div class="l3-qH">${esc(x.ticker)} <small>${esc(x.nombre)}</small></div><div class="l3-qK" style="grid-template-columns:1fr 1fr"><div><span>Precio</span><b>${ok(x.precio) ? fX(x.precio, 2) : '–'}</b><small class="${clsG(x.perf['1D'])}">${ok(x.perf['1D']) ? iP(x.perf['1D'], 1) : ''}</small></div><div><span>A tu compra</span><b class="${l3ClsDist(x)}">${x.tuya ? l3Pc(x.dist) : '–'}</b></div><div><span>Potencial</span><b>${x.tuya ? l3Pc(x.potencial) : '–'}</b></div><div><span>Calificación</span><b>${ok(x.m.calif) ? fX(x.m.calif, 1) : '–'}</b></div></div>
+          ${A.mover ? `<div class="l3-qH" style="margin-top:1px">Mover ${esc(x.ticker)} a… <span data-accion="l3-mover">cancelar</span></div><div class="l3-qN l3-desl">${carpetas.filter((k) => k !== (x.carpeta || '')).map((k) => `<a data-accion="l3-mover-a" data-c="${esc(k)}"><b>→</b><span>${esc(k)}</span><em>${cuenta[k] || 0}</em></a>`).join('')}${x.carpeta ? '<a data-accion="l3-mover-a" data-c=""><b>→</b><span>Sin carpeta</span></a>' : ''}<div class="l3-nt">El archivo se cambia de carpeta en tu disco. Si la carpeta no existe, créala primero con «+ Nueva carpeta».</div></div>`
+            : `<div class="l3-qH" style="margin-top:1px">Sus cinco pestañas <small>clic para ir directo</small></div>${partes.map((r, i) => `<div class="l3-qL"><i>${i + 1})</i><div>${r[0]}<small>${esc(r[1])}</small></div><u data-accion="l3-abre" data-id="${esc(x.id)}" data-p="${i}">IR</u></div>`).join('')}
+            <div class="l3-qH" style="margin-top:1px">Archivo</div><div class="l3-arF">${esc((x.carpeta ? x.carpeta + '/' : '') + (a.archivo || (x.ticker || 'analisis') + '.mwk.json'))}<br><span>${x.anio || a.ultimoAnio ? 'estados hasta ' + esc(x.anio || a.ultimoAnio) + ' · ' : ''}cambió ${esc(l3Dia(x.actualizado || a.actualizado))}<br>${esc([x.industria, x.pais, x.moneda].filter(Boolean).join(' · '))}</span></div>`}
+          <div class="l3-qBt"><span class="l3-p" data-accion="l3-abre" data-id="${esc(x.id)}">Abrir</span><span class="l3-g" data-accion="i2-op" data-tipo="compra" data-id="${esc(x.id)}">Comprar</span><span data-accion="l3-excel" data-id="${esc(x.id)}" title="Descarga este análisis en un Excel con el mismo diseño">Excel</span></div>
+          <div class="l3-qBt" style="margin-top:0"><span data-accion="l3-mover" title="Cambiarla de carpeta">Mover</span><span data-accion="l3-compartir" data-id="${esc(x.id)}" title="Descarga su archivo .mwk para mandárselo a alguien">Compartir</span><span data-accion="l3-duplicar" data-id="${esc(x.id)}" title="Crea una copia para probar otros supuestos">Duplicar</span><span data-accion="l3-borrar" data-id="${esc(x.id)}" title="Mandarla a la papelera (se puede regresar)">Papelera</span></div></div>`;
+      }
+      return `<div class="l3 l3-qB l3-arch" style="grid-template-columns:230px minmax(0,1fr) 330px">${izq}${centro}${der}</div>`;
+    },
+    tras(raiz) { const i = raiz.querySelector('#l3CarpNueva, #l3CarpRen'); if (i && document.activeElement !== i) { i.focus(); if (i.id === 'l3CarpRen') i.select(); } },
+  };
+  async function l3TrasCambio(msg) { L3.arch.mover = false; await l3CargarBib(true); await cargarInicio(true); if (msg) toast(msg); }
+  const l3Sel = () => { const l = l3ArchLista(); return l.find((f) => f.id === l3ui.sel) || l[0] || null; };
+  Object.assign(ACC, {
+    'l3-carp': (b) => { const A = L3.arch; A.verPap = false; A.nueva = false; A.ren = false; A.mover = false; l3ui.carp = b.dataset.v !== undefined ? +b.dataset.v : b.dataset.c; recordarUi(); pintarInicio(); },
+    'l3-sel': (b) => { if (l3ui.sel !== b.dataset.id) { l3ui.sel = b.dataset.id; L3.arch.mover = false; pintarInicio(); } },
+    'l3-carp-nueva': () => { L3.arch.nueva = true; L3.arch.ren = false; pintarInicio(); },
+    'l3-carp-ren': () => { L3.arch.ren = true; L3.arch.nueva = false; pintarInicio(); },
+    'l3-carp-quitar': async () => { const c = l3Carp(); if (typeof c !== 'string' || !c || c === '*') return; await Almacen.borrarCarpeta(c); l3ui.carp = '*'; recordarUi(); await l3TrasCambio('Carpeta «' + c + '» quitada'); },
+    'l3-papelera': () => { const A = L3.arch; A.verPap = !A.verPap; A.mover = false; if (A.verPap) l3Papelera(); pintarInicio(); },
+    'l3-restaurar': async (b) => { await Almacen.restaurar(b.dataset.id); await l3Papelera(); await l3TrasCambio('Regresó a tu archivero'); },
+    'l3-respaldo': async () => { const ids = IN.filas.map((f) => f.id); if (!ids.length) { toast('Aún no hay análisis que respaldar'); return; } await exportarIds(ids, 'meisterwerk-respaldo-' + hoyL()); },
+    'l3-excel': (b) => { const f = l3Fila(b.dataset.id); return bajarExcel('/api/excel/analisis/' + encodeURIComponent(b.dataset.id), 'Meisterwerk_' + limpioArch((f && (f.ticker || f.nombre)) || 'analisis') + '.xlsx'); },
+    'l3-compartir': (b) => exportarIds([b.dataset.id]),
+    'l3-mover': () => { L3.arch.mover = !L3.arch.mover; pintarInicio(); },
+    'l3-mover-a': async (b) => { const x = l3Sel(); if (!x) return; const dest = b.dataset.c || '', t = abiertos.find((y) => y.id === x.id); if (t) await guardarYa(t);
+      const e = t ? t.emp : normalizar(await Almacen.leer(x.id)); e.carpeta = dest; await Almacen.guardar(e); if (t) t.guardado = JSON.stringify(e); await l3TrasCambio(x.ticker + ' movida a ' + (dest || 'Sin carpeta')); render(); },
+    'l3-duplicar': async (b) => { const e = normalizar(copia(await Almacen.leer(b.dataset.id))); e.id = slug(e.ticker || e.nombre) + '-' + uid(); e.nombre = (e.nombre || e.ticker || 'Análisis') + ' (copia)'; e.historial.push({ fecha: hoyISO(), nota: 'Duplicado' });
+      await Almacen.guardar(e); l3ui.sel = e.id; recordarUi(); await l3TrasCambio('Copia creada: ' + e.nombre); },
+    'l3-borrar': async (b) => { const f = l3Fila(b.dataset.id); await borrarIds([b.dataset.id]); L3.arch.papelera = null; await l3TrasCambio(); if (f) setTimeout(() => { if (secc === 'arch') pintarInicio(); }, 50); },
+  });
+  // carpeta nueva y cambio de nombre: Enter guarda, Esc cancela
+  document.addEventListener('keydown', async (ev) => {
+    const a = ev.target; if (!a || (a.id !== 'l3CarpNueva' && a.id !== 'l3CarpRen')) return; ev.stopPropagation();
+    if (ev.key === 'Escape') { L3.arch.nueva = false; L3.arch.ren = false; pintarInicio(); return; }
+    if (ev.key !== 'Enter') return; ev.preventDefault(); const n = a.value.trim();
+    try {
+      if (a.id === 'l3CarpNueva') { L3.arch.nueva = false; if (n) { await Almacen.crearCarpeta(n); l3ui.carp = n; recordarUi(); await l3TrasCambio('Carpeta «' + n + '» creada'); } else pintarInicio(); }
+      else { const o = a.dataset.orig; L3.arch.ren = false; if (n && n !== o) { await Almacen.renombrarCarpeta(o, n); abiertos.forEach((t) => { if (t.emp.carpeta === o) { t.emp.carpeta = n; t.guardado = JSON.stringify(t.emp); } }); l3ui.carp = n; recordarUi(); await l3TrasCambio('Carpeta renombrada a «' + n + '»'); } else pintarInicio(); }
+    } catch (e) { toast(e.message); pintarInicio(); }
+  }, true);
+  document.addEventListener('focusout', (ev) => { const a = ev.target; if (a && (a.id === 'l3CarpNueva' || a.id === 'l3CarpRen') && (L3.arch.nueva || L3.arch.ren)) setTimeout(() => { if (document.activeElement !== a && (L3.arch.nueva || L3.arch.ren)) { L3.arch.nueva = false; L3.arch.ren = false; if (secc === 'arch') pintarInicio(); } }, 150); });
+  document.addEventListener('dblclick', (ev) => { if (secc !== 'arch') return; const r = ev.target.closest && ev.target.closest('tr[data-accion="l3-sel"]'); if (r) { ev.preventDefault(); l3Abre(r.dataset.id); } });
+
+  // ----- Perfil: todo lo que NO es análisis. Se abre desde la ficha de la barra. Las secciones (Cuentas, Impuestos,
+  // Documentos, Rendimiento, Ajustes) son las del Inicio v2 tal cual; aquí se les pone el marco (números clave + menú).
+  const l3ImpRuta = () => '/api/impuestos?anio=' + iniAnio();
+  const l3Imp = () => datoV2(l3ImpRuta(), 600);
+  const l3Docs = () => { try { return docDatos(); } catch (e) { return null; } };
+  const l3Pat = () => datoV2('/api/patrimonio?rango=' + iniRango());
+  const l3DocsToca = () => { const D = l3Docs(); return ((D && D.documentos) || []).filter((d) => (d.columna || d.estado) === 'te_toca' || d.estado === 'por_hacer'); };
+  // lo que sigue por fecha: pagos y fechas de impuestos, documentos por hacer o por vencer, planes de venta (todo sale del programa)
+  function l3Agenda() {
+    const its = [], hoy = hoyL(), L = monLocal(), imp = l3Imp(), D = l3Docs(), hayDocs = !!(D && D.documentos && !D.local);
+    ((imp && imp.fechas) || []).forEach((f) => { const d = ok(f.dias) ? f.dias : f.fecha ? diasA(f.fecha) : null; if (d !== null && d < -30 && !f.vencido) return; if (f.tipo === 'documento' && hayDocs) return; if (f.tipo === 'nada') return;
+      its.push({ fecha: f.fecha || null, dias: d, tipo: 'imp', t: f.texto || 'Impuestos', s: d !== null && d <= 60 ? (d < 0 ? 'venció hace ' + (-d) + ' días' : d === 0 ? 'es hoy' : 'faltan ' + d + ' días') : (ok(f.monto) ? 'estimado ' + iN(f.monto) + ' ' + L : ''), ur: !!f.vencido || (d !== null && d <= 31), b: f.tipo === 'pago' ? 'CÓMO' : 'VER', a: 'data-accion="l3-go" data-s="imp" data-tab="fechas"', monto: f.monto }); });
+    ((D && D.documentos) || []).forEach((d) => { const dias = ok(d.dias_para_vencer) ? d.dias_para_vencer : (d.vence ? diasA(d.vence) : null), col = d.columna || d.estado, toca = col === 'te_toca' || col === 'por_hacer';
+      if (/^pago/.test(d.tipo) && ((imp && imp.fechas) || []).some((f) => f.tipo === 'pago')) return;
+      if (!toca && !((col === 'vigentes' || col === 'vigente') && dias !== null && dias <= 90)) return;
+      const nom = d.titulo_completo || d.titulo || d.tipo, cu = cuentaDe(d.cuenta) || (d.cuenta_nombre ? { nombre: d.cuenta_nombre } : null);
+      its.push({ fecha: d.vence || null, dias, tipo: 'doc', t: d.vence ? `${nom}${cu ? ' de ' + cu.nombre : ''} vence` : `${nom}${cu ? ' · ' + (cu.abrev || cu.nombre) : ''}: te toca hacerlo`, s: dias !== null ? (dias < 0 ? 'venció hace ' + (-dias) + ' días' : 'faltan ' + dias + ' días') : (d.motivo || d.nota || ''), ur: toca || (dias !== null && dias <= 31), b: d.tipo === 'w8ben' ? 'RENOVAR' : 'VER', a: `data-accion="i2-doc" data-id="${esc(d.id)}"` }); });
+    ((IN.cart && IN.cart.planes) || []).forEach((p) => { const f = (p.ventas || []).map((v) => v.fecha).filter(Boolean).sort()[0] || null; if (f && f < hoy) return;
+      its.push({ fecha: f, dias: f ? diasA(f) : null, tipo: 'plan', t: p.nombre || 'Plan de ventas', s: (p.ventas || []).map((v) => iC(v.cantidad) + ' ' + v.ticker).join(' · '), ur: false, b: 'VER', a: 'data-accion="l3-go" data-s="imp" data-tab="simular"' }); });
+    its.sort((a, b) => (a.fecha && b.fecha ? (a.fecha < b.fecha ? -1 : a.fecha > b.fecha ? 1 : 0) : a.fecha ? -1 : b.fecha ? 1 : 0));
+    return its;
+  }
+  const l3Cuando = (iso) => (iso ? fechaC(iso).toUpperCase() : '—');
+  const l3AgendaHtml = (max) => { const its = l3Agenda(); return its.length ? its.slice(0, max).map((x) => `<div class="l3-qL${x.ur ? ' l3-ur' : ''}"><i>${l3Cuando(x.fecha)}</i><div title="${esc(x.t)}">${esc(x.t)}<small>${esc(x.s || '')}</small></div><u ${x.a}>${x.b}</u></div>`).join('')
+    : `<div class="l3-xN" style="flex:none;padding:14px">${conV2() ? 'Nada pendiente: aquí salen tus fechas de impuestos y los documentos que vencen.' : 'Con el programa de Meisterwerk aquí salen tus fechas de impuestos y documentos.'}</div>`; };
+
+  // ----- avisos de la campana: solo datos reales (precios que llegaron a tu compra o venta, tus avisos de precio, documentos y fechas de impuestos)
+  function l3Avisos() {
+    const out = [], av = mapaAvisos();
+    IN.filas.filter((f) => f.estado === 'compra').sort((a, b) => a.dist - b.dist).forEach((f) => out.push({ k: f.ticker, t: Math.abs(f.dist) < 0.05 ? 'Está en tu precio de compra' : 'Está ' + iN(-f.dist, 0) + ' % abajo de tu compra', v: fX(f.precio, 2), c: 'pos', a: `data-accion="l3-abre" data-id="${esc(f.id)}"` }));
+    IN.filas.filter((f) => f.estado === 'venta').forEach((f) => out.push({ k: f.ticker, t: 'Llegó a tu precio de venta · tienes ' + iC(f.tengo), v: fX(f.precio, 2), c: 'neg', a: `data-accion="l3-abre" data-id="${esc(f.id)}"` }));
+    Object.keys(av).forEach((id) => { const f = l3Fila(id), a = av[id]; if (f && ok(f.precio) && (a.sentido === 'sube' ? f.precio >= a.precio : f.precio <= a.precio) && f.estado !== 'compra' && f.estado !== 'venta') out.push({ k: f.ticker, t: 'Llegó a tu aviso: ' + (a.sentido === 'sube' ? 'subir' : 'bajar') + ' a ' + iN(a.precio, 2), v: fX(f.precio, 2), c: 'mid', a: `data-accion="l3-abre" data-id="${esc(f.id)}"` }); });
+    l3Agenda().filter((x) => x.ur && x.tipo !== 'plan').forEach((x) => out.push({ k: x.tipo === 'doc' ? 'DOCUMENTO' : 'IMPUESTOS', t: x.t, s: x.s, v: x.fecha ? fechaC(x.fecha) : '', c: 'mid', a: x.a, fecha: true }));
+    return out;
+  }
+  function l3MenuAvisos(der) {
+    const A = l3Avisos(), precios = A.filter((x) => !x.fecha), otros = A.filter((x) => x.fecha), av = mapaAvisos(), ids = Object.keys(av), r = (x) => `<div class="l3-r" style="grid-template-columns:96px minmax(0,1fr) auto" ${x.a}><b>${esc(x.k)}</b><span title="${esc(x.t)}">${esc(x.t)}${x.s ? ` <small>· ${esc(x.s)}</small>` : ''}</span><span class="${x.c}">${esc(x.v || '')}</span></div>`;
+    return `<div class="l3-aD" style="right:${der}px;top:40px;width:460px"><div class="l3-qH">Avisos <small>${A.length ? A.length + (A.length === 1 ? ' pendiente' : ' pendientes') : 'nada pendiente'}</small></div>
+      ${A.length ? '' : '<div class="l3-r l3-fijo" style="grid-template-columns:1fr"><span><small>Ninguna empresa está en tu precio de compra y no hay fechas ni documentos por atender.</small></span></div>'}
+      ${otros.length ? '<div class="l3-qH">Fechas y documentos</div>' + otros.slice(0, 6).map(r).join('') : ''}
+      ${precios.length ? `<div class="l3-qH">Precios <small>llegaron a tu compra, a tu venta o a tu aviso</small></div><div class="l3-palRes" style="max-height:${otros.length ? 196 : 330}px">${precios.map(r).join('')}</div>` : ''}
+      <div class="l3-qH">Tus avisos de precio <small>${ids.length ? 'te aviso aquí cuando lleguen' : 'ninguno puesto'}</small></div>
+      ${ids.map((id) => { const f = l3Fila(id), a = av[id]; return `<div class="l3-r" data-accion="i2-aviso" data-id="${esc(id)}"><b>${esc(f ? f.ticker : id)}</b><span>${a.sentido === 'sube' ? 'sube a' : 'baja a'} ${iN(a.precio, 2)} <small>· hoy ${f && ok(f.precio) ? fX(f.precio, 2) : '–'}</small></span><u data-accion="i2-aviso-quitar" data-id="${esc(id)}" title="Quitar este aviso">quitar</u></div>`; }).join('')}
+      <div class="l3-qF" style="height:auto;white-space:normal;padding:7px 10px;line-height:1.45">Para poner uno: pasa el mouse sobre una empresa en el mapa y toca «Avisarme». Los avisos salen aquí mientras Meisterwerk esté abierto; no mandan correos ni mensajes.</div></div>`;
+  }
+
+  // ----- el marco del perfil: números clave arriba, menú a la izquierda, la sección al centro
+  function l3Kpis() {
+    const R = IN.res || {}, P = R.patrimonio || {}, L = monLocal(), D = l3Pat(), H = (D && D.hoy) || {}, imp = l3Imp(), T = (imp && imp.totales) || {}, toca = l3DocsToca().length, gan = (R.cuentas || []).reduce((a, q) => a + (ok(q.ganancia_local) ? q.ganancia_local : 0), 0), d12 = H.doce_meses || {};
+    const ir = (s) => `data-accion="l3-go" data-s="${s}"`;
+    return `<div class="l3-qK l3-pfK"><div ${ir('pf')}><span>Perfil ${esc(L3_PERFIL)} · patrimonio · ${esc(L)}</span><b class="l3-g">${ok(P.total_local) ? iN(P.total_local) : '–'}</b>${ok(H.dia_pct) ? `<small class="${clsG(H.dia_pct)}">${iP(H.dia_pct, 1)} hoy</small>` : ''}</div>
+      <div ${ir('car')}><span>Invertido</span><b>${ok(P.invertido_local) ? iN(P.invertido_local) : '–'}</b></div><div ${ir('car')}><span>Efectivo</span><b style="color:var(--acc)">${ok(P.efectivo_local) ? iN(P.efectivo_local) : '–'}</b></div>
+      <div ${ir('inicio')}><span>12 meses</span><b class="${clsG(d12.pct)}">${ok(d12.pct) ? iP(d12.pct, 1) : '–'}</b></div><div ${ir('car')}><span>Ganancia sin vender</span><b class="${clsG(gan)}">${(R.cuentas || []).length ? iS(gan) : '–'}</b></div>
+      <div ${ir('imp')}><span>Impuestos por pagar ${iniAnio()}</span><b class="${ok(T.por_pagar) && T.por_pagar > 0.5 ? 'mid' : ''}">${ok(T.por_pagar) ? iN(T.por_pagar) : conV2() ? (imp ? 'por definir' : '…') : '–'}</b></div>
+      <div ${ir('docs')}><span>Documentos</span><b class="${toca ? 'mid' : ''}">${l3Docs() ? (toca ? toca + ' por hacer' : 'al día') : '…'}</b></div></div>`;
+  }
+  const l3TarjPerfil = (chica) => { const P = (IN.res && IN.res.patrimonio) || {}, c = IN.cart || carteraVacia(), n = c.cuentas.length;
+    return `<div class="l3-tp l3-on${chica ? ' l3-ch' : ''}" style="--cc:#FFA028" ${chica ? 'data-accion="l3-go" data-s="pf"' : 'data-accion="l3-go" data-s="pf"'}><div class="l3-h"><i>${L3_PERFIL.slice(0, 2).toUpperCase()}</i><div><b>${esc(L3_PERFIL.toUpperCase())}</b><small>${n} ${n === 1 ? 'cuenta' : 'cuentas'} · ${esc(PAIS_T[c.perfil.residencia] || '')} · ${esc(monLocal())}</small></div></div><div class="l3-v">${ok(P.total_local) ? iN(P.total_local) : '–'}<small>${esc(monLocal())}</small></div><div class="l3-e">● ACTIVO</div></div>`; };
+  const l3TarjNuevo = '<div class="l3-tp l3-mas l3-off" title="Varios perfiles (cada uno con sus cuentas) todavía no existe: llega en una versión siguiente"><b>+</b>Nuevo perfil<small>próximamente · otras cuentas, otro país o un simulador</small></div>';
+  function l3Marco(k, h) {
+    const item = ([s, t], i) => `<a class="${secc === s ? 'l3-on' : ''}" data-accion="l3-go" data-s="${s}"><b>${i})</b><span>${t}</span></a>`;
+    return `<div class="l3 l3-pf"><div class="l3-pfm">${l3Kpis()}<div class="l3-pfb"><div class="l3-qN l3-pfn"><div class="l3-qH">Lo tuyo</div>${L3_PF.map(item).join('')}
+      <div class="l3-qH" style="margin-top:8px">Perfiles</div><div class="l3-pfps">${l3TarjPerfil(true)}</div><a class="l3-off" title="Varios perfiles todavía no existe: llega en una versión siguiente"><b>+</b><span>Nuevo perfil</span><em>próximamente</em></a>
+      <div class="l3-qH" style="margin-top:8px">Este perfil</div><a class="${secc === 'aju' ? 'l3-on' : ''}" data-accion="l3-go" data-s="aju"><b>⚙</b><span>Ajustes</span></a><a data-accion="i2-xl-cartera" data-anio="${iniAnio()}" title="Operaciones, posiciones, ganancias, dividendos e impuestos en un Excel"><b>↓</b><span>Excel de mi cartera</span></a>
+      <div class="l3-nt">País fiscal ${esc(PAIS_T[(IN.cart || carteraVacia()).perfil.residencia] || '')} · ${iniAnio()}<br>Estimado, no sustituye a tu contador</div></div>
+      <div class="l3-pfc l3-pfc-${k}">${h}</div></div></div></div>`;
+  }
+  ['inicio', 'car', 'imp', 'docs', 'aju'].forEach((k) => { const V = I2.vistas[k]; if (!V) return; const h0 = V.html.bind(V); V.html = () => l3Marco(k, h0().replace('<h2>Inicio</h2>', '<h2>Rendimiento</h2>').replace('<h2>Cartera</h2>', '<h2>Cuentas</h2>').replace('>Biblioteca</button>', '>Archivero</button>')); });
+  // la tarjeta de cada cuenta lleva su color arriba y cuánto pesa en tu dinero
+  const l3Tarj0 = carTarjeta; carTarjeta = function (q, on) {
+    const rc = resCuenta(q.id) || {}, n = ((IN.res && IN.res.posiciones) || []).filter((p) => p.cuenta === q.id).length, pc = ok(rc.peso) ? Math.round(rc.peso) : null;
+    return l3Tarj0(q, on).replace('>Depósito / retiro<', ' title="Registrar un depósito o un retiro">Depósito<').replace('<span>Ganancia sin vender</span>', '<span>Ganancia</span>').replace('<div class="i2-bc ', `<div style="--cc:${esc(colorDeCta(q))}" class="i2-bc l3-tc `).replace('<div class="i2-r"><span>Invertido</span>', `<div class="l3-tba"><i style="width:${pc || 0}%"></i><span>${pc === null ? '' : pc + ' % de tu dinero · '}${n} ${n === 1 ? 'posición' : 'posiciones'}</span></div><div class="i2-r"><span>Invertido</span>`);
+  };
+
+  // ----- «Todo junto»: cuentas, posiciones, lo que sigue, impuestos por cuenta y patrimonio en una sola pantalla
+  function l3PatSvg() {
+    const D = l3Pat(), ps = ((D && D.puntos) || []).filter((p) => ok(p.valor)); if (ps.length < 2) return `<div class="l3-xN">${conV2() ? (D ? 'Todavía no hay historia suficiente para la gráfica.' : 'Cargando…') : 'La gráfica de patrimonio la calcula el programa de Meisterwerk.'}</div>`;
+    const vs = ps.map((p) => p.valor), as = ps.map((p) => (ok(p.aportado) ? p.aportado : null)), mx = Math.max(...vs, ...as.filter(ok)), mn = Math.min(...vs, ...as.filter(ok)) * 0.97, n = ps.length, X = (i) => (i / (n - 1) * 800).toFixed(1), Y = (v) => (132 - (v - mn) / Math.max(1e-9, mx - mn) * 122).toFixed(1);
+    const pa = vs.map((v, i) => (i ? 'L' : 'M') + X(i) + ' ' + Y(v)).join(' '); let pb = '', ab = false; as.forEach((v, i) => { if (ok(v)) { pb += (ab ? 'L' : 'M') + X(i) + ' ' + Y(v) + ' '; ab = true; } });
+    return `<svg viewBox="0 0 800 140" preserveAspectRatio="none" style="width:100%;height:100%;display:block"><g stroke="#1A1F27"><line x1="0" y1="35" x2="800" y2="35"/><line x1="0" y1="70" x2="800" y2="70"/><line x1="0" y1="105" x2="800" y2="105"/></g><path d="${pa} L800 140 L0 140Z" fill="rgba(255,160,40,.13)"/><path d="${pa}" fill="none" stroke="#FFA028" stroke-width="1.6" vector-effect="non-scaling-stroke"/>${pb ? `<path d="${pb}" fill="none" stroke="#7C7868" stroke-dasharray="4 4" vector-effect="non-scaling-stroke"/>` : ''}</svg>`;
+  }
+  function l3PosTabla(q) {
+    const c = IN.cart, R = IN.res, L = monLocal(), ctas = q ? [q] : c.cuentas;
+    const filas = ctas.map((x) => { const rc = resCuenta(x.id) || {}, ps = R.posiciones.filter((p) => p.cuenta === x.id);
+      return `<tr class="l3-gr"><td colspan="2">${esc(abrevDe(x))} · ${esc(x.nombre)}</td><td class="l3-n" colspan="2">efectivo ${ok(rc.efectivo) ? iN(rc.efectivo, 2) + ' ' + esc(x.moneda) : '–'}</td><td class="l3-n">${ok(rc.total_local) ? iN(rc.total_local) : '–'}</td><td colspan="2" class="l3-grA"><u data-accion="i2-op" data-tipo="compra" data-cta="${esc(x.id)}">comprar</u> · <u data-accion="i2-op" data-tipo="deposito" data-cta="${esc(x.id)}">depositar</u> · <u data-accion="i2-broker" data-id="${esc(x.id)}">configurar</u></td></tr>`
+        + ps.map((p) => { const f = p.fila, g = ok(p.valor_local) && ok(p.costo_local) ? p.valor_local - p.costo_local : null;
+          return `<tr class="${f ? 'l3-cl' : ''}" ${f ? `data-accion="l3-abre" data-id="${esc(f.id)}" title="Abrir el análisis de ${esc(p.ticker)}"` : ''}><td class="l3-tk">${esc(p.ticker)}</td><td>${esc((f && f.nombre) || '')}</td><td class="l3-n">${iC(p.acciones)}</td><td class="l3-n">${iN(p.costo_promedio, 2)}</td><td class="l3-n">${ok(p.valor_local) ? iN(p.valor_local) : '–'}</td><td class="l3-n ${clsG(g)}">${ok(g) ? iS(g) + (p.costo_local > 0 ? ' · ' + iP(g / p.costo_local * 100, 0) : '') : '–'}</td><td>${f ? l3Etq(f) : ''}</td></tr>`; }).join(''); }).join('');
+    return `<table class="l3-qt"><thead><tr><th>Ticker</th><th>Empresa</th><th class="l3-n">Títulos</th><th class="l3-n">Costo</th><th class="l3-n">Valor ${esc(L)}</th><th class="l3-n">Ganancia</th><th>Contra tu análisis</th></tr></thead><tbody>${filas}</tbody></table>`;
+  }
+  function l3ImpTabla() {
+    const I = l3Imp(), pc = (I && I.por_cuenta) || [], T = (I && I.totales) || {}, n = (v) => (ok(v) ? iN(v) : '<span class="mid">por definir</span>');
+    if (!conV2()) return '<div class="l3-xN" style="flex:none;padding:14px">Los impuestos por cuenta los calcula el programa de Meisterwerk.</div>';
+    if (!I) return '<div class="l3-xN" style="flex:none;padding:14px">Calculando…</div>';
+    return `<table class="l3-qt"><thead><tr><th>Cuenta</th><th class="l3-n">Ganaste</th><th class="l3-n">Impuesto</th><th class="l3-n">Retenido</th><th class="l3-n">Por pagar</th></tr></thead><tbody>${pc.map((q) => `<tr class="l3-cl" data-accion="l3-go" data-s="imp"><td class="l3-tk">${esc(q.abrev || abrevDe(cuentaDe(q.cuenta)))}</td><td class="l3-n ${clsG(q.gano)}">${ok(q.gano) ? iS(q.gano) : '–'}</td><td class="l3-n">${n(q.impuesto)}</td><td class="l3-n l3-mu">${ok(q.retenido) ? iN(q.retenido) : '–'}</td><td class="l3-n">${n(q.por_pagar)}</td></tr>`).join('')}<tr class="l3-gr"><td>TOTAL</td><td class="l3-n">${ok((I.resumen || {}).gano) ? iS(I.resumen.gano) : ''}</td><td class="l3-n">${n(T.impuesto)}</td><td class="l3-n">${ok(T.retenido) ? iN(T.retenido) : ''}</td><td class="l3-n">${n(T.por_pagar)}</td></tr></tbody></table>`;
+  }
+  I2.vistas.pf = {
+    html() {
+      const c = IN.cart, q = l3ui.cta ? c.cuentas.find((x) => x.id === l3ui.cta) || null : null;
+      if (!c.cuentas.length) return l3Marco('pf', `<div><div class="l3-qH">Tus cuentas</div><div class="l3-xN"><b>Empieza por tu cuenta</b>Da de alta dónde inviertes (tu casa de bolsa, broker o banco). Con eso cada compra sabe su moneda, su comisión y sus impuestos.<span class="l3-bt l3-p" data-accion="i2-broker" data-id="">+ Agregar cuenta</span></div></div><div><div class="l3-qH">Qué sigue <small>por fecha</small></div>${l3AgendaHtml(6)}</div>`);
+      return l3Marco('pf', `<div><div class="l3-qH">Tus cuentas <small>clic en una tarjeta para ver solo esa cuenta</small>${q ? '<span data-accion="l3-cta" data-id="">ver todas</span>' : ''}</div>
+          <div class="l3-tcs" style="grid-template-columns:repeat(${Math.max(3, c.cuentas.length)},minmax(${c.cuentas.length > 3 ? '250px' : '0'},1fr)) 118px">${c.cuentas.map((x) => carTarjeta(x, q && x.id === q.id).replace('data-accion="i2-ca-cta"', 'data-accion="l3-cta"')).join('')}<div class="i2-bc l3-tc l3-tcmas" data-accion="i2-broker" data-id=""><b>+</b>Agregar cuenta<small>banco o broker · tu IA puede llenar las comisiones</small></div></div>
+          <div class="l3-qH">Posiciones${q ? ' · ' + esc(abrevDe(q)) : ''} <small>clic en una para abrir su análisis</small><span data-accion="l3-go" data-s="car">historial, efectivo y dividendos</span></div><div class="l3-desl">${l3PosTabla(q)}</div>
+          <div class="l3-qBt"><span class="l3-g" data-accion="i2-op" data-tipo="compra" data-cta="${q ? esc(q.id) : ''}">Comprar</span><span data-accion="i2-op" data-tipo="venta" data-cta="${q ? esc(q.id) : ''}">Vender</span><span data-accion="i2-op" data-tipo="dividendo" data-cta="${q ? esc(q.id) : ''}">Dividendo</span><span data-accion="i2-op" data-tipo="deposito" data-cta="${q ? esc(q.id) : ''}">Depósito o retiro</span></div></div>
+        <div><div class="l3-qH">Qué sigue <small>por fecha</small></div>${l3AgendaHtml(4)}
+          <div class="l3-qH" style="margin-top:1px">Impuestos ${iniAnio()} <small>estimado por cuenta</small><span data-accion="l3-go" data-s="imp">abrir</span></div>${l3ImpTabla()}
+          <div class="l3-qH" style="margin-top:1px">Patrimonio <small>${esc((INI_RANGOS.find((r) => r[0] === iniRango()) || [0, 0, ''])[2])} · punteada: lo que has depositado</small><span data-accion="l3-go" data-s="inicio">abrir</span></div><div class="l3-pfg">${l3PatSvg()}</div></div>`);
+    },
+  };
+  ACC['l3-cta'] = (b) => { l3ui.cta = b.dataset.id === l3ui.cta ? '' : b.dataset.id; recordarUi(); pintarInicio(); };
+
+  // ----- el menú del perfil (clic en la ficha de la barra)
+  function l3MenuPerfil() {
+    const c = IN.cart || carteraVacia(), imp = l3Imp(), T = (imp && imp.totales) || {}, toca = l3DocsToca(), D = l3Pat(), d12 = ((D && D.hoy) || {}).doce_meses || {}, ag = l3Agenda();
+    const pago = ag.find((x) => x.tipo === 'imp' && x.fecha && x.fecha >= hoyL()), doc = ag.find((x) => x.tipo === 'doc');
+    const tiles = [['CUENTAS', String(c.cuentas.length), c.cuentas.map((q) => abrevDe(q)).join(' · ') || 'agrega la primera', '', 'car'],
+      ['IMPUESTOS ' + iniAnio(), ok(T.por_pagar) ? iN(T.por_pagar) : conV2() ? (imp ? 'por definir' : '…') : '–', pago ? pago.t : 'por pagar · estimado', ok(T.por_pagar) && T.por_pagar > 0.5 ? 'mid' : '', 'imp'],
+      ['DOCUMENTOS', l3Docs() ? String(toca.length) : '…', doc ? doc.t + (doc.s ? ' · ' + doc.s : '') : toca.length ? 'por hacer' : 'todo al día', toca.length ? 'mid' : '', 'docs'],
+      ['RENDIMIENTO', ok(d12.pct) ? iP(d12.pct, 1) : '–', '12 meses · plan de ventas', clsG(d12.pct), 'inicio']];
+    return `<div class="l3-aD" style="right:0;top:40px;width:700px"><div class="l3-qH">Tus perfiles <small>cada uno con sus cuentas, impuestos y documentos</small></div><div class="l3-tps">${l3TarjPerfil(false)}${l3TarjNuevo}</div>
+      <div class="l3-qH">Lo tuyo en ${esc(L3_PERFIL)}</div><div class="l3-tls">${tiles.map((t) => `<div class="l3-tlo" data-accion="l3-go" data-s="${t[4]}"><span>${t[0]}</span><b class="${t[3]}">${t[1]}</b><small title="${esc(t[2])}">${esc(t[2])}</small></div>`).join('')}</div>
+      <div class="l3-qH">Tus cuentas</div><div class="l3-tms" style="grid-template-columns:repeat(${Math.max(3, Math.min(4, c.cuentas.length || 3))},1fr)">${c.cuentas.map((q) => { const rc = resCuenta(q.id) || {}; return `<div class="l3-tmn" style="--cc:${esc(colorDeCta(q))}" data-accion="l3-cta-ir" data-id="${esc(q.id)}">${bkC(q)}<b>${ok(rc.total_local) ? iN(rc.total_local) : '–'}</b><small class="${clsG(rc.ganancia_local)}">${ok(rc.ganancia_local) && Math.abs(rc.ganancia_local) > 0.5 ? iS(rc.ganancia_local) : ''}</small><em>efectivo ${ok(rc.efectivo) ? iN(rc.efectivo, 2) + ' ' + esc(q.moneda) : '–'}</em></div>`; }).join('') || '<div class="l3-tmn l3-tmv" data-accion="i2-broker" data-id="">+ Agregar tu primera cuenta</div>'}</div>
+      <div class="l3-qBt"><span class="l3-p" data-accion="l3-go" data-s="pf">Ver todo junto</span><span data-accion="i2-xl-cartera" data-anio="${iniAnio()}" title="Operaciones, posiciones, ganancias, dividendos e impuestos en un Excel">Excel de mi cartera</span><span data-accion="l3-go" data-s="aju">Ajustes</span></div></div>`;
+  }
+  ACC['l3-cta-ir'] = (b) => { I2.ui.cta = b.dataset.id; recordarUi(); l3Cerrar(); irSeccion('car'); };
+
+  // ----- buscador (Ctrl K o «/»): abrir una empresa, ir directo a una de sus partes, registrar una compra,
+  // agregar una empresa que no está en el archivero o ir a impuestos / perfil / documentos
+  const L3_IR = [['MAPA', 'Todas tus empresas de un vistazo', 'scr', ''], ['ARCHIVERO', 'Tus análisis por carpeta', 'arch', ''], ['PERFIL', 'Cuentas, impuestos y documentos, todo junto', 'pf', ''], ['CUENTAS', 'Posiciones y efectivo por broker', 'car', ''],
+    ['IMPUESTOS', 'Tu recibo por cuenta', 'imp', 'resumen'], ['SIMULAR', 'Cuánto pagarías si vendes', 'imp', 'simular'], ['FECHAS', 'Fechas y pagos de impuestos', 'imp', 'fechas'], ['DOCUMENTOS', 'W-8BEN, constancias y vencimientos', 'docs', ''],
+    ['RENDIMIENTO', 'Patrimonio, rendimiento y plan de ventas', 'inicio', ''], ['AJUSTES', 'Perfil fiscal, margen de venta y cuentas', 'aju', '']];
+  const l3Norm = (t) => String(t || '').toUpperCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+  function l3PalHtml(q0) {
+    const q = l3Norm(q0).trim(), fs = IN.filas;
+    const ms = q ? fs.filter((f) => l3Norm(f.ticker).startsWith(q) || l3Norm(f.cotiza).startsWith(q)).concat(fs.filter((f) => !l3Norm(f.ticker).startsWith(q) && !l3Norm(f.cotiza).startsWith(q) && l3Norm(f.nombre).includes(q))).slice(0, 6)
+      : abiertos.slice().reverse().map((t) => l3Fila(t.id) || { id: t.id, ticker: t.emp.ticker, nombre: t.emp.nombre, perf: {}, m: {} }).slice(0, 6);
+    const x = q ? ms[0] : null, fun = q ? L3_IR.filter((f) => l3Norm(f[0]).startsWith(q)).concat(L3_IR.filter((f) => !l3Norm(f[0]).startsWith(q) && q.length > 2 && l3Norm(f[1]).includes(q))) : [];
+    const esTk = /^[A-Z0-9][A-Z0-9.\-]{0,11}$/.test(q), exacta = fs.some((f) => l3Norm(f.ticker) === q || l3Norm(f.cotiza) === q);
+    let h = `<div class="l3-qH">${q ? 'Empresas' : 'Abiertas hace poco'}</div>` + (ms.map((f) => `<div class="l3-r" data-accion="l3-abre" data-id="${esc(f.id)}"><b>${esc(f.ticker || '—')}</b><span>${esc(f.nombre || '')} <small>· ${esc(f.industria ? f.industria + ' · ' : '')}${l3PalEst(f.estado ? f : null)}</small></span><span>${ok(f.precio) ? fX(f.precio, 2) : ''}</span></div>`).join('')
+      || `<div class="l3-r l3-fijo"><b></b><span><small>${q ? 'Ninguna en tu archivero con ese nombre' : 'Aún no has abierto ninguna: escribe un ticker o un nombre'}</small></span><span></span></div>`);
+    if (x) h += `<div class="l3-qH">Ir directo a una pestaña de ${esc(x.ticker)}</div>` + L3_PARTES.map((p, i) => `<div class="l3-r" data-accion="l3-abre" data-id="${esc(x.id)}" data-p="${i}"><b>${esc(x.ticker)} ${p[0].slice(0, 3)}</b><span>${i + 1} · ${p[0][0] + p[0].slice(1).toLowerCase()}</span><span></span></div>`).join('')
+      + `<div class="l3-r" data-accion="i2-op" data-tipo="compra" data-id="${esc(x.id)}"><b>${esc(x.ticker)} COMPRAR</b><span>Registrar una compra</span><span></span></div>${x.tengo > 0 ? `<div class="l3-r" data-accion="i2-op" data-tipo="venta" data-id="${esc(x.id)}"><b>${esc(x.ticker)} VENDER</b><span>Registrar una venta <small>· tienes ${iC(x.tengo)}</small></span><span></span></div>` : ''}
+        <div class="l3-r" data-accion="l3-ver-mapa" data-id="${esc(x.id)}"><b>${esc(x.ticker)} MAPA</b><span>Verla en el mapa, con su ficha</span><span></span></div>`;
+    if (fun.length) h += '<div class="l3-qH">Ir a</div>' + fun.map((f) => `<div class="l3-r" data-accion="l3-go" data-s="${f[2]}"${f[3] ? ` data-tab="${f[3]}"` : ''}><b>${f[0]}</b><span>${f[1]}</span><span></span></div>`).join('');
+    if (q && /^(COMPRA|VEND|VENTA|DIVID|DEPOS|RETIR)/.test(q)) { const tp = /^COMPRA/.test(q) ? 'compra' : /^VE/.test(q) ? 'venta' : /^DIVID/.test(q) ? 'dividendo' : 'deposito'; h += `<div class="l3-qH">Registrar</div><div class="l3-r" data-accion="i2-op" data-tipo="${tp}"><b>${tp.toUpperCase()}</b><span>Registrar ${tp === 'compra' ? 'una compra' : tp === 'venta' ? 'una venta' : tp === 'dividendo' ? 'un dividendo' : 'un depósito o retiro'}</span><span></span></div>`; }
+    if (q && esTk && !exacta && !(q.length > 2 && L3_IR.some((f) => l3Norm(f[0]).startsWith(q)))) h += `<div class="l3-qH">No está en tu archivero</div><div class="l3-r" data-accion="l3-agregar" data-tk="${esc(q)}"><b>+ ${esc(q.slice(0, 10))}</b><span>Agregar «${esc(q)}» <small>· si cotiza en una bolsa conocida, sus estados se llenan solos</small></span><span></span></div>`;
+    return h + '<div class="l3-qF"><span>escribe un ticker, un nombre o «impuestos», «perfil», «documentos»…</span><span style="flex:1"></span><span><b>↑↓</b> elegir</span><span><b>Enter</b> abrir</span><span><b>Esc</b> cerrar</span></div>';
+  }
+  function l3PalMarca() { const rs = $$('#l3PalRes .l3-r[data-accion]'); L3.palI = Math.max(0, Math.min(rs.length - 1, L3.palI)); rs.forEach((r, i) => r.classList.toggle('l3-on', i === L3.palI)); const r = rs[L3.palI]; if (r && r.scrollIntoView) r.scrollIntoView({ block: 'nearest' }); }
+  function l3PalAbre() {
+    if ($('#modal').classList.contains('on')) return;
+    L3.pal = true; L3.menu = null; L3.palQ = ''; L3.palI = 0; l3Pintar();
+    const i = $('#l3PalIn'); if (i) { i.value = ''; i.focus(); }
+  }
+  function l3Capa() {
+    const el = $('#l3Capa'); if (!el) return; let h = '';
+    if (L3.pal) h = `<div class="l3-aV" data-accion="l3-fuera"></div><div class="l3-aD l3-pal"><div class="l3-in"><em>▸</em><input class="l3-palIn" id="l3PalIn" placeholder="Escribe un ticker, una empresa o lo que quieres hacer" autocomplete="off" spellcheck="false"></div><div class="l3-palRes" id="l3PalRes">${l3PalHtml(L3.palQ)}</div></div>`;
+    else if (L3.menu) {
+      const z = I2.z || 1, b = $(`#l3Bar [data-m="${L3.menu}"]`), r = b ? b.getBoundingClientRect() : null, der = r ? Math.max(0, Math.round((window.innerWidth - r.right) / z)) : 0;
+      h = '<div class="l3-aV" data-accion="l3-fuera"></div>' + (L3.menu === 'pf' ? l3MenuPerfil() : L3.menu === 'av' ? l3MenuAvisos(Math.max(0, der - 120))
+        : `<div class="l3-aD" style="right:${Math.max(0, der - 120)}px;top:40px;width:340px"><div class="l3-qH">Otras abiertas</div>${(L3.resto || []).map((t) => `<div class="l3-r" style="grid-template-columns:86px minmax(0,1fr) auto" data-accion="l3-tab" data-id="${esc(t.id)}"><b>${esc(t.emp.ticker || '—')}</b><span>${esc(t.emp.nombre)}</span><u data-accion="l3-cerrar" data-id="${esc(t.id)}" title="Cerrar">×</u></div>`).join('')}</div>`);
+    }
+    l3Poner(el, h); if (L3.pal) l3PalMarca();
+  }
+  Object.assign(ACC, {
+    'l3-pal': () => { if (L3.pal) l3Cerrar(); else l3PalAbre(); },
+    'l3-ver-mapa': (b) => { l3Cerrar(); MS.f = {}; MS.modo = 'mapa'; MV.fij = b.dataset.id; MV.animar = false; irSeccion('scr'); },
+    'l3-agregar': async (b) => { l3Cerrar(); await formAnalisis('nuevo'); const i = $('#fTk'); if (i) { i.value = b.dataset.tk || ''; i.dispatchEvent(new Event('input', { bubbles: true })); i.focus(); } },
+  });
+  document.addEventListener('input', (ev) => { if (ev.target.id !== 'l3PalIn') return; ev.stopPropagation(); L3.palQ = ev.target.value; L3.palI = 0; const r = $('#l3PalRes'); if (r) { r.innerHTML = l3PalHtml(L3.palQ); r.scrollTop = 0; } const c = $('#l3Capa'); if (c) c.l3h = null; l3PalMarca(); }, true);
+  // teclado: Ctrl K y «/» abren el buscador · Esc cierra lo que esté abierto · 1 a 5 cambian de pestaña dentro de una empresa
+  I2.alEsc.unshift(() => l3Cerrar());
+  document.addEventListener('keydown', (ev) => {
+    const a = ev.target, k = ev.key, mod = ev.ctrlKey || ev.metaKey, enCampo = a && (/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName || '') || a.isContentEditable);
+    if (mod && !ev.altKey && k.toLowerCase() === 'k') { ev.preventDefault(); ev.stopPropagation(); if (L3.pal) l3Cerrar(); else l3PalAbre(); return; }
+    if (mod && !ev.shiftKey && !ev.altKey && k.toLowerCase() === 'o') { ev.preventDefault(); ev.stopPropagation(); l3Cerrar(); irSeccion('arch'); return; }
+    if (a && a.id === 'l3PalIn') {
+      ev.stopPropagation();
+      if (k === 'Escape') { ev.preventDefault(); l3Cerrar(); }
+      else if (k === 'ArrowDown' || k === 'ArrowUp') { ev.preventDefault(); L3.palI += k === 'ArrowDown' ? 1 : -1; l3PalMarca(); }
+      else if (k === 'Enter') { ev.preventDefault(); const r = $$('#l3PalRes .l3-r[data-accion]')[L3.palI]; if (r) r.click(); }
+      return;
+    }
+    if (k === 'Escape' && (L3.menu || L3.pal)) { ev.preventDefault(); ev.stopPropagation(); l3Cerrar(); return; }
+    if (enCampo || mod || ev.altKey || $('#modal').classList.contains('on')) return;
+    if (k === '/') { ev.preventDefault(); ev.stopPropagation(); l3PalAbre(); return; }
+    if (!secc && emp && !abierta() && '12345'.includes(k) && !(a && a.classList && a.classList.contains('vval'))) { ev.preventDefault(); ev.stopPropagation(); l3Parte(+k - 1); }
+  }, true);
+
+  // ----- dentro de una empresa: la fila de pestañas (1 Dashboard · 2 Estados · 3 Análisis · 4 Historial · 5 Tesis).
+  // Son las pantallas que ya existían, sin tocar nada de su interior; esta fila sustituye a los botones de la barra anterior.
+  function l3Partes() {
+    const el = $('#l3Partes'); if (!el) return;
+    if (secc || !emp) { if (el.l3h !== '') { el.l3h = ''; el.innerHTML = ''; } return; }
+    const act = l3ParteAct(), te = (emp.tesis && emp.tesis.estado) || 'sin';
+    l3Poner(el, L3_PARTES.map((p, i) => `<a class="${act === i ? 'l3-on' : ''}" data-accion="l3-parte" data-p="${i}"><i>${i + 1}</i><b>${p[0]}</b><span>${p[2]}</span>${i === 4 && te !== 'sin' ? `<em class="${te === 'final' ? 'pos' : 'mid'}">${te === 'final' ? '✓' : 'borrador'}</em>` : ''}</a>`).join('')
+      + '<a class="l3-pa2" data-accion="l3-archivo" title="Guardar, guardar como, propiedades, exportar, importar, cerrar pestaña, papelera…"><b>ARCHIVO ▾</b></a>');
+  }
+
   // ---------- arranque ----------
   async function iniciar() {
     let tm = 'claro'; try { tm = localStorage.getItem('meisterwerk.tema') || 'claro'; } catch (e) { /* sin acceso */ }
@@ -6495,7 +7340,7 @@ El programa es ${mw} (Python 3.9 o más nuevo, sin dependencias; en Mac o Linux 
       let s0 = 'inicio'; try { const g = localStorage.getItem(LSS); if (g !== null) s0 = g; } catch (e) { /* sin acceso */ }
       const t0 = abiertos.find((x) => x.id === rec.act) || abiertos[0];
       if (t0 && s0 === '') activar(t0);
-      else { if (t0) { tabAct = t0; emp = t0.emp; st = t0.st; notas = emp.notas = emp.notas || {}; } irSeccion(SECS.some((x) => x[0] === s0) ? s0 : 'inicio'); }
+      else { if (t0) { tabAct = t0; emp = t0.emp; st = t0.st; notas = emp.notas = emp.notas || {}; } irSeccion('scr'); }
     }
   }
   // v10: enlace directo desde la terminal (#abrir=<id>)

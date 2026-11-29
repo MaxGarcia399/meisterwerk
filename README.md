@@ -105,11 +105,10 @@ Versión 1.1 en preparación. Funciona:
 
 - **Cuantitativo:** estados financieros, 9 áreas de análisis, valuación DCF con 3 escenarios y precios en vivo.
 - **Tesis** (en cada empresa): evidencia a la izquierda y tu tesis a la derecha, por pasos, con citas, checklist, reportes de la SEC, expediente y noticias.
-- **Inicio:** tu patrimonio (invertido + efectivo por cuenta), rendimiento y plan de ventas.
-- **Screener:** un mapa de todas tus empresas, con filtros de tu propio análisis y compra desde ahí.
-- **Cartera:** por cuenta, con comisiones configurables, efectivo, depósitos y retiros.
-- **Impuestos:** estimado por cuenta (México, EE. UU. o España), detalle paso a paso y simulador.
-- **Documentos:** W-8BEN y demás papeles por cuenta, con vencimientos y guía.
+- **Mapa** (lo primero que ves): todas tus empresas de un vistazo, coloreadas por qué tan lejos está el precio de tu valuación o por cómo se mueve el mercado. Panel fijo con Vista y Filtros, y dos formas más de ver lo mismo: Escalera y Tabla.
+- **Buscador** (Ctrl K): abre, compra o agrega una empresa, o te lleva a impuestos, documentos o tu perfil.
+- **Archivero:** tus análisis por carpetas, con su avance y sus acciones (abrir, comprar, Excel, mover, compartir, duplicar).
+- **Perfil:** todo lo que no es análisis. Cuentas por broker con sus comisiones y efectivo, impuestos estimados por cuenta (México, EE. UU. o España), documentos con vencimientos y guía, y rendimiento.
 - **Excel:** cada análisis en un libro con el mismo diseño.
 - Screener de terminal y conector para IA.
 

@@ -2,6 +2,15 @@
 
 ## 1.1 (en preparación)
 
+- **Distribución nueva de toda la app,** con estilo de terminal: una sola barra arriba (Mapa, Archivero, tus análisis abiertos como pestañas, buscador, avisos y perfil) en lugar del riel de seis secciones.
+- **El mapa es la pantalla de inicio.** Panel fijo a la izquierda con Vista (qué ver, cómo, zonas, agrupar, tamaño, vistas guardadas) y Filtros (recetas de un clic, condiciones en frases, opciones que dicen cuántas empresas quedarían).
+- **Precio contra tu valuación** como forma principal de ver el mapa, más Escalera (el precio sobre tu compra, tu valor y tu venta) y Tabla.
+- **Buscador con Ctrl K:** abrir, ir directo a una pestaña, comprar, agregar una empresa nueva o ir a impuestos, documentos y perfil.
+- **Archivero:** carpetas, vistas listas, mover, renombrar, duplicar, papelera, respaldar e importar.
+- **Perfil:** cuentas, impuestos, documentos, rendimiento y ajustes en un solo lugar.
+- **Empresa abierta:** Dashboard, Estados, Análisis, Historial y Tesis como pestañas numeradas (teclas 1 a 5). Su contenido no cambió.
+- Arranca en modo oscuro con acento naranja; el modo claro sigue disponible dentro de una empresa.
+
 - **Tesis:** sección nueva en cada empresa, mitad evidencia y mitad escritura, con los pasos del método, citas con un clic, reportes de la SEC, expediente y noticias.
 - **Screener como mapa:** un cuadro por empresa, agrupado por industria; color por rendimiento (de 1 día a 10 años), distancia a tu compra, potencial o cualquier métrica de tu análisis; filtros por categoría, vistas guardadas, y comprar o abrir el análisis desde la ficha.
 - **Cartera por cuenta:** cada broker con sus comisiones, tipo de cambio, retención y efectivo; depósitos y retiros; tu IA puede proponer la configuración con su fuente.
