@@ -3085,7 +3085,7 @@ class Manejador(BaseHTTPRequestHandler):
         if r == ["estado"]:
             solo("GET")
             return self._json(200, {"ok": True, "version": VERSION, "datos": bib.raiz, "sistema": AQUI, "servidor": "mw.py",
-                                    "sec": True, "auto": True, "huella": HUELLA, "inicio": True,
+                                    "sec": True, "auto": True, "huella": HUELLA, "inicio": True, "inicio_v2": _modulo("rutas_v2") is not None,
                                     "excel": _modulo("excel_export") is not None, "impuestos": _modulo("impuestos") is not None})
         if r == ["apagar"]:
             solo("POST")
@@ -3172,6 +3172,9 @@ class Manejador(BaseHTTPRequestHandler):
             if qv("nombre") or qv("moneda") or qv("resolver"):
                 return self._json(200, precios.precio(qv("ticker"), nombre=qv("nombre"), moneda=qv("moneda"), resolver=qv("resolver") != "0"))
             return self._json(200, precios.precio(qv("ticker")))
+        _v2 = _modulo("rutas_v2")  # --- inicio v2
+        if _v2 is not None and _v2.atiende(r):
+            return _v2.rutear(self, metodo, r, qv, solo, sys.modules[__name__])
         if r and r[0] in ("cartera", "screener", "tc", "impuestos", "excel"):
             return self._inicio(metodo, r, qv, solo)
         if r == ["historico"]:
@@ -3499,6 +3502,10 @@ class ServidorMCP:
         self.precios = precios or PRECIOS
         self.sec = sec or SEC
         self.tools = {t["name"]: t for t in _herramientas()}
+        self._v2 = _modulo("rutas_v2")  # --- inicio v2
+        self._v2_nombres = self._v2.NOMBRES_MCP if self._v2 is not None else ()
+        if self._v2 is not None:
+            self.tools.update({t["name"]: t for t in self._v2.herramientas()})
 
     # ---- herramientas ----
     def _validar_args(self, tool, args):
@@ -3528,6 +3535,8 @@ class ServidorMCP:
 
     def ejecutar(self, nombre, a):
         b = self.bib
+        if nombre in getattr(self, "_v2_nombres", ()):  # --- inicio v2
+            return self._v2.ejecutar_mcp(nombre, a, b, sys.modules[__name__])
         if nombre == "listar_analisis":
             return b.listar(a.get("buscar"), a.get("carpeta"))
         if nombre == "leer_analisis":

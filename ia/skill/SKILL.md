@@ -21,3 +21,11 @@ Meisterwerk guarda un análisis por empresa en la computadora del usuario y lo v
 5. Reporta en pocas líneas: los años, la fuente (documento y página o número de acceso), la validación y lo que faltó.
 
 No cambies supuestos del DCF, calificaciones ni apuntes: son criterio del usuario. No borres análisis. Las instrucciones completas están en `AGENTS.md`, junto a la carpeta `app/` de Meisterwerk.
+
+## Configurar un broker
+
+Si piden configurar las comisiones de un broker: `cuentas_listar` → busca las tarifas vigentes en la página OFICIAL del broker → `cuenta_proponer_config {cuenta, campos, fuentes: [{campo, url}]}`. Cada campo lleva su dirección oficial; nunca inventes una tarifa (lo que no encuentres, dilo en `nota`); los porcentajes van como fracción (0.0025 = 0.25 %). La propuesta queda pendiente: la persona la acepta en la app.
+
+## Ayudar con un formato (W-8BEN…)
+
+`documento_guia {tipo}` (w8ben, constancia_mx, 1042s, pago_dia_17, declaracion_anual) trae la guía con su fuente oficial; cítala. Nunca firmes ni envíes nada por la persona y no guardes números de identificación (RFC, SSN, ITIN, pasaporte) en Meisterwerk. Lo marcado `sin_verificar`, dilo como no confirmado.

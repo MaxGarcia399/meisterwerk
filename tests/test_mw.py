@@ -482,7 +482,7 @@ class PruebaHTTP(Base):
                 "sistema": mw.AQUI, "sec": True, "auto": True, "huella": mw.HUELLA}
         self.assertEqual({k: d[k] for k in base}, base)
         self.assertTrue(d["inicio"])  # v11: cartera, screener e impuestos
-        self.assertEqual(set(d) - set(base), {"inicio", "excel", "impuestos"})
+        self.assertLessEqual({"inicio", "excel", "impuestos"}, set(d) - set(base))  # se aceptan agregados (inicio_v2, tesis…)
         self.assertNotIn("Access-Control-Allow-Origin", h)  # sin Origin no hace falta
         self.assertIn("utf-8", h["Content-Type"])
 
@@ -618,9 +618,9 @@ class PruebaMCP(Base):
         self.assertIn("tools", ini["capabilities"])
         self.assertEqual(r[10]["result"]["protocolVersion"], "2024-11-05")
         nombres = {t["name"] for t in r[2]["result"]["tools"]}
-        self.assertEqual(nombres, {"listar_analisis", "leer_analisis", "esquema", "crear_analisis", "guardar_cuentas",
-                                   "guardar_estado", "validar", "precio", "historico", "mover_analisis", "crear_carpeta",
-                               "llenar_desde_sec", "llenar_auto"})
+        self.assertLessEqual({"listar_analisis", "leer_analisis", "esquema", "crear_analisis", "guardar_cuentas",
+                              "guardar_estado", "validar", "precio", "historico", "mover_analisis", "crear_carpeta",
+                              "llenar_desde_sec", "llenar_auto"}, nombres)  # se aceptan agregados (cartera, tesis…)
         self.assertTrue(all(t["description"] and t["inputSchema"]["type"] == "object" for t in r[2]["result"]["tools"]))
         esq = json.loads(r[3]["result"]["content"][0]["text"])
         self.assertEqual(r[3]["result"]["content"][0]["type"], "text")

@@ -1,0 +1,156 @@
+{
+ "_nota": "Guías de los papeles de inversión que ayuda a llevar Meisterwerk. Son ayuda para llenar y recordar: Meisterwerk no firma ni envía nada, y esto no es asesoría fiscal. Cada dato dice de qué fuente oficial sale. Lo marcado «sin_verificar» no se pudo comprobar contra el texto oficial al armar esta guía: confírmalo antes de usarlo.",
+ "verificado": "2026-11-29",
+ "guias": {
+  "w8ben": {
+   "titulo": "W-8BEN",
+   "nombre_oficial": "Form W-8BEN · Certificate of Foreign Status of Beneficial Owner for United States Tax Withholding and Reporting (Individuals)",
+   "revision": "Rev. October 2021 (la vigente en irs.gov al 29-nov-2026)",
+   "que_es": "El formato con el que le dices a tu broker que NO eres residente fiscal de EE. UU. y, si tu país tiene tratado, pides la tasa reducida de retención en dividendos (México: 10 % en vez de 30 %).",
+   "quien": "Personas físicas extranjeras que reciben ingresos de fuente estadounidense. No lo usan ciudadanos ni residentes de EE. UU. (ellos usan el W-9).",
+   "cuando": "Al abrir la cuenta y antes de que venza. Vale desde la firma hasta el último día del tercer año calendario siguiente (firmado el 30-sep-2015 → vale hasta el 31-dic-2018). Si un dato cambia, hay que dar uno nuevo en 30 días.",
+   "donde": "Se entrega a tu broker (el agente retenedor), casi siempre dentro de su página, en la sección de formularios fiscales. NO se manda al IRS.",
+   "url_descarga": "https://www.irs.gov/pub/irs-pdf/fw8ben.pdf",
+   "url_instrucciones": "https://www.irs.gov/instructions/iw8ben",
+   "url_pagina": "https://www.irs.gov/forms-pubs/about-form-w-8-ben",
+   "pasos": [
+    {"n": 1, "texto": "Baja el formato oficial", "detalle": "Desde irs.gov (el botón de descarga). Muchos brokers lo ofrecen ya en línea dentro de tu cuenta: es el mismo formato."},
+    {"n": 2, "texto": "Llénalo con esta guía", "detalle": "Casilla por casilla, abajo. Tus datos personales los escribes tú en el formato: Meisterwerk no los guarda."},
+    {"n": 3, "texto": "Fírmalo y entrégalo a tu broker", "detalle": "Tú firmas y tú lo subes. Meisterwerk no envía nada."},
+    {"n": 4, "texto": "Marca aquí la fecha de firma", "detalle": "Con esa fecha se calcula hasta cuándo vale y se te avisa antes de que venza."}
+   ],
+   "casillas": [
+    {"casilla": "1", "nombre": "Name of individual who is the beneficial owner", "que_poner": "Tu nombre completo, igual que en tu cuenta del broker.",
+     "fuente": {"seccion": "Instructions for Form W-8BEN · Specific Instructions · Part I · Line 1", "url": "https://www.irs.gov/instructions/iw8ben"}, "sin_verificar": false},
+    {"casilla": "2", "nombre": "Country of citizenship", "que_poner": "Tu país de ciudadanía. Con doble nacionalidad: el país del que eres ciudadano y además residente al llenar el formato. Si eres ciudadano de EE. UU., este formato no es para ti (usa el W-9).",
+     "fuente": {"seccion": "Specific Instructions · Part I · Line 2", "url": "https://www.irs.gov/instructions/iw8ben"}, "sin_verificar": false},
+    {"casilla": "3", "nombre": "Permanent residence address", "que_poner": "El domicilio del país donde eres residente fiscal. No se vale un apartado postal, la dirección de un banco ni una dirección solo para correspondencia.",
+     "fuente": {"seccion": "Specific Instructions · Part I · Line 3", "url": "https://www.irs.gov/instructions/iw8ben"}, "sin_verificar": false},
+    {"casilla": "4", "nombre": "Mailing address (if different from above)", "que_poner": "Solo si tu dirección para correspondencia es distinta de la casilla 3. Si es la misma, se deja vacía.",
+     "fuente": {"seccion": "Specific Instructions · Part I · Line 4", "url": "https://www.irs.gov/instructions/iw8ben"}, "sin_verificar": false},
+    {"casilla": "5", "nombre": "U.S. taxpayer identification number (SSN or ITIN), if required", "que_poner": "Solo si tienes SSN o ITIN de EE. UU. Para pedir la tasa del tratado en dividendos de acciones que cotizan en bolsa NO hace falta un ITIN; basta tu número fiscal de tu país en la casilla 6a.",
+     "fuente": {"seccion": "Specific Instructions · Part I · Line 5 (lista de casos en que no se requiere ITIN)", "url": "https://www.irs.gov/instructions/iw8ben"}, "sin_verificar": false},
+    {"casilla": "6a", "nombre": "Foreign tax identifying number (FTIN)", "que_poner": "El número de identificación fiscal que te da el país donde eres residente fiscal (el de la casilla 3). Es obligatorio si la cuenta está en una oficina en EE. UU. de una institución financiera, salvo las excepciones de la instrucción.",
+     "fuente": {"seccion": "Specific Instructions · Part I · Line 6a", "url": "https://www.irs.gov/instructions/iw8ben"}, "sin_verificar": false,
+     "pista": {"texto": "Para un residente en México ese número normalmente es el RFC.", "sin_verificar": true, "por_que": "Las instrucciones del IRS no nombran el número de cada país."}},
+    {"casilla": "6b", "nombre": "Check if FTIN not legally required", "que_poner": "Se marca solo si tu país no te obliga a tener número fiscal (o no los emite). Si tienes número fiscal, no la marques.",
+     "fuente": {"seccion": "Specific Instructions · Part I · Line 6b", "url": "https://www.irs.gov/instructions/iw8ben"}, "sin_verificar": false},
+    {"casilla": "7", "nombre": "Reference number(s)", "que_poner": "Opcional. Sirve para poner el número de la cuenta a la que corresponde el formato, si tu broker lo pide.",
+     "fuente": {"seccion": "Specific Instructions · Part I · Line 7", "url": "https://www.irs.gov/instructions/iw8ben"}, "sin_verificar": false},
+    {"casilla": "8", "nombre": "Date of birth (MM-DD-YYYY)", "que_poner": "Tu fecha de nacimiento, en formato mes-día-año: 15 de abril de 1956 se escribe 04-15-1956.",
+     "fuente": {"seccion": "Specific Instructions · Part I · Line 8", "url": "https://www.irs.gov/instructions/iw8ben"}, "sin_verificar": false},
+    {"casilla": "9", "nombre": "I certify that the beneficial owner is a resident of ___ (treaty country)", "que_poner": "El país del que eres residente fiscal y que tiene tratado con EE. UU. (por ejemplo, México). Con esto pides la tasa del tratado.",
+     "fuente": {"seccion": "Specific Instructions · Part II · Line 9", "url": "https://www.irs.gov/instructions/iw8ben"}, "sin_verificar": false},
+    {"casilla": "10", "nombre": "Special rates and conditions (if applicable)", "que_poner": "Normalmente se deja VACÍA si solo recibes dividendos e intereses de acciones: la instrucción dice que esta casilla por lo general no aplica a los beneficios de los artículos de intereses o dividendos. Se usa en casos especiales (regalías con varias tasas, estudiantes e investigadores, ganancias de negocios).",
+     "fuente": {"seccion": "Specific Instructions · Part II · Line 10", "url": "https://www.irs.gov/instructions/iw8ben"}, "sin_verificar": false},
+    {"casilla": "Firma", "nombre": "Part III · Certification · Sign Here · Date (MM-DD-YYYY) · Print name of signer", "que_poner": "Firmas tú (el dueño de la cuenta), pones la fecha en formato mes-día-año y tu nombre en letra de molde. Tu broker puede aceptar firma electrónica; escribir tu nombre a máquina en la línea de firma no cuenta como firma electrónica.",
+     "fuente": {"seccion": "Specific Instructions · Part III · Certification", "url": "https://www.irs.gov/instructions/iw8ben"}, "sin_verificar": false}
+   ],
+   "advertencias": [
+    "Sin un W-8BEN vigente, el broker puede retener 30 % de tus dividendos de EE. UU.",
+    "Se firma bajo protesta de decir verdad: revisa que todo sea correcto antes de firmar.",
+    "Meisterwerk no guarda números de identificación (RFC, SSN, ITIN, pasaporte) ni firma o envía el formato."
+   ],
+   "fuentes": [
+    {"titulo": "Form W-8BEN (Rev. October 2021), formato oficial", "url": "https://www.irs.gov/pub/irs-pdf/fw8ben.pdf", "consultado": "2026-11-29"},
+    {"titulo": "Instructions for Form W-8BEN (10/2021)", "url": "https://www.irs.gov/instructions/iw8ben", "consultado": "2026-11-29"},
+    {"titulo": "About Form W-8 BEN (página del IRS)", "url": "https://www.irs.gov/forms-pubs/about-form-w-8-ben", "consultado": "2026-11-29"}
+   ],
+   "verificacion": "Las 12 casillas se compararon una por una con el formato oficial (Rev. October 2021) y con sus instrucciones (10/2021), bajados de irs.gov el 29-nov-2026. La vigencia sale de la sección «Expiration of Form W-8BEN»; a quién se entrega, de «Giving Form W-8BEN to the withholding agent»."
+  },
+  "constancia_mx": {
+   "titulo": "Constancia fiscal de tu casa de bolsa (México)",
+   "que_es": "El papel donde tu casa de bolsa mexicana pone la ganancia o pérdida del año por tus ventas de acciones (art. 129) y los dividendos e impuestos que te retuvo. Para lo que compraste con ella, su cálculo es el que vale.",
+   "quien": "La emite tu casa de bolsa mexicana. Un broker extranjero no la da: ahí calculas tú con tus estados de cuenta.",
+   "cuando": "Normalmente está disponible en febrero del año siguiente. La casa de bolsa informa al SAT a más tardar el 15 de febrero; el día en que debe dártela a ti no lo fija el art. 129.",
+   "donde": "En la página o la app de tu casa de bolsa, en la sección de documentos o constancias fiscales.",
+   "url_descarga": null,
+   "pasos": [
+    {"n": 1, "texto": "Bájala de tu casa de bolsa", "detalle": "Sección de constancias o documentos fiscales, año que vas a declarar."},
+    {"n": 2, "texto": "Compárala con Impuestos", "detalle": "Meisterwerk repite el cálculo para que lo compares. Si no coincide, usa los números de la constancia."},
+    {"n": 3, "texto": "Guárdala", "detalle": "La necesitas para tu declaración anual. Márcala aquí como guardada."}
+   ],
+   "casillas": [],
+   "advertencias": ["El día exacto de entrega al cliente está sin confirmar en la ley: en la práctica, febrero."],
+   "fuentes": [
+    {"titulo": "Ley del ISR, arts. 129 y 56 (quién calcula y cuándo informa el intermediario)", "url": "https://www.diputados.gob.mx/LeyesBiblio/pdf/LISR.pdf", "consultado": "2026-11-28"},
+    {"titulo": "Resolución Miscelánea Fiscal 2026, reglas 3.1.7 y 3.9.1 (constancias de dividendos)", "url": "https://www.sat.gob.mx/minisitio/NormatividadRMFyRGCE/documentos2026/rmf/compiladas/Compilado_Tercera_Modificacion_a_la-Resolucion_Miscelanea_Fiscal_para_2026.pdf", "consultado": "2026-11-28"}
+   ],
+   "sin_verificar": true,
+   "verificacion": "Tomado de la investigación fiscal del proyecto (28-nov-2026), que cita estas fuentes oficiales. No se volvió a leer el texto de la ley al armar esta guía."
+  },
+  "1042s": {
+   "titulo": "1042-S",
+   "nombre_oficial": "Form 1042-S · Foreign Person's U.S. Source Income Subject to Withholding",
+   "que_es": "El reporte anual donde tu broker de EE. UU. dice cuánto te pagó de fuente estadounidense (por ejemplo dividendos) y cuánto impuesto te retuvo. Es tu comprobante de lo retenido en EE. UU.",
+   "quien": "Lo emite tu broker (el agente retenedor), no tú. Tú solo lo bajas y lo guardas.",
+   "cuando": "El broker debe dártelo a más tardar el 15 de marzo del año siguiente (si cae en sábado, domingo o feriado, el siguiente día hábil).",
+   "donde": "En la sección de documentos fiscales de tu broker.",
+   "url_descarga": "https://www.irs.gov/pub/irs-pdf/f1042s.pdf",
+   "url_instrucciones": "https://www.irs.gov/instructions/i1042s",
+   "url_pagina": "https://www.irs.gov/forms-pubs/about-form-1042-s",
+   "pasos": [
+    {"n": 1, "texto": "Bájalo de tu broker", "detalle": "A partir de mediados de marzo, sección de documentos fiscales."},
+    {"n": 2, "texto": "Revisa la retención", "detalle": "Compara el impuesto retenido con lo que registraste en tus dividendos. Si te retuvieron 30 % en vez de la tasa del tratado, revisa tu W-8BEN."},
+    {"n": 3, "texto": "Guárdalo", "detalle": "Sirve para acreditar en tu país el impuesto que te retuvieron en EE. UU. Márcalo aquí como guardado."}
+   ],
+   "casillas": [],
+   "advertencias": ["El formato que publica el IRS es para que lo llene el broker; tú no lo llenas."],
+   "fuentes": [
+    {"titulo": "Instructions for Form 1042-S (2026) · fecha de entrega al beneficiario", "url": "https://www.irs.gov/instructions/i1042s", "consultado": "2026-11-29"},
+    {"titulo": "About Form 1042-S (página del IRS)", "url": "https://www.irs.gov/forms-pubs/about-form-1042-s", "consultado": "2026-11-29"}
+   ],
+   "sin_verificar": false,
+   "verificacion": "La fecha (15 de marzo) se comprobó en las instrucciones oficiales del IRS el 29-nov-2026. La dirección del PDF del formato sigue el patrón de irs.gov pero no se descargó."
+  },
+  "pago_dia_17": {
+   "titulo": "Pago del día 17 por dividendos extranjeros",
+   "que_es": "Si resides en México y cobras un dividendo de una empresa extranjera, además de sumarlo en tu declaración anual pagas un 10 % adicional definitivo. Con una casa de bolsa mexicana lo retiene ella; con un broker extranjero lo pagas tú.",
+   "quien": "Tú, cuando el dividendo te lo paga un broker extranjero (nadie retiene ese 10 % mexicano).",
+   "cuando": "A más tardar el día 17 del mes siguiente al cobro del dividendo.",
+   "donde": "En el portal del SAT (declaraciones y pagos), con tu RFC y contraseña o e.firma. El portal genera una línea de captura que pagas en tu banco.",
+   "url_descarga": null,
+   "url_pagina": "https://www.sat.gob.mx",
+   "pasos": [
+    {"n": 1, "texto": "Toma el monto de Impuestos", "detalle": "Meisterwerk calcula el 10 % de cada dividendo extranjero (sobre el dividendo ya sin la retención de afuera) y te dice la fecha límite."},
+    {"n": 2, "texto": "Preséntalo en el portal del SAT", "detalle": "La ruta exacta dentro del portal y el nombre de la declaración están sin confirmar aquí: pregúntale a tu contador o a tu IA con la fuente oficial a la vista."},
+    {"n": 3, "texto": "Paga la línea de captura", "detalle": "En tu banco, antes de la fecha límite."},
+    {"n": 4, "texto": "Guarda el acuse", "detalle": "Y márcalo aquí como hecho."}
+   ],
+   "casillas": [],
+   "advertencias": [
+    "Si la base del 10 % es el dividendo bruto o el neto de la retención extranjera está sin confirmar; Meisterwerk usa el neto (práctica común) y lo dice.",
+    "La ruta dentro del portal del SAT no se verificó."
+   ],
+   "fuentes": [
+    {"titulo": "Ley del ISR, art. 142 fracción V (10 % adicional, día 17 del mes siguiente)", "url": "https://www.diputados.gob.mx/LeyesBiblio/pdf/LISR.pdf", "consultado": "2026-11-28"}
+   ],
+   "sin_verificar": true,
+   "verificacion": "La regla y la fecha salen de la investigación fiscal del proyecto (28-nov-2026), que cita la LISR. No se volvió a leer el texto de la ley ni se comprobó la ruta del portal del SAT."
+  },
+  "declaracion_anual": {
+   "titulo": "Declaración anual",
+   "que_es": "La declaración donde juntas tus ingresos del año. Para inversiones en México: ahí se paga el 10 % de la ganancia por venta de acciones (art. 129) y se suman los dividendos, restando lo que ya te retuvieron.",
+   "quien": "Tú. Con ingresos totales mayores a 500,000 pesos hay que declarar todos, incluso los que ya pagaron impuesto definitivo.",
+   "cuando": "México: en abril del año siguiente. EE. UU.: 15 de abril. España: la campaña de Renta termina el 30 de junio.",
+   "donde": "México: portal del SAT, con RFC y contraseña o e.firma.",
+   "url_descarga": null,
+   "url_pagina": "https://www.sat.gob.mx",
+   "pasos": [
+    {"n": 1, "texto": "Junta tus papeles", "detalle": "Constancia de tu casa de bolsa, 1042-S de tus brokers de EE. UU., estados de cuenta y los acuses de tus pagos del día 17."},
+    {"n": 2, "texto": "Baja el papel de trabajo", "detalle": "En Impuestos, «Papel de trabajo» te da el Excel con cada venta y dividendo y su cálculo."},
+    {"n": 3, "texto": "Preséntala", "detalle": "Tú o tu contador, en el portal de tu autoridad fiscal. Meisterwerk no envía nada."},
+    {"n": 4, "texto": "Guarda el acuse", "detalle": "Y márcala aquí como guardada."}
+   ],
+   "casillas": [],
+   "advertencias": ["Los números de Meisterwerk son un estimado: revísalos con tu contador antes de declarar."],
+   "fuentes": [
+    {"titulo": "Ley del ISR, arts. 129 y 150 (México: anual en abril)", "url": "https://www.diputados.gob.mx/LeyesBiblio/pdf/LISR.pdf", "consultado": "2026-11-28"},
+    {"titulo": "IRS · When to file (EE. UU.: 15 de abril)", "url": "https://www.irs.gov/filing/individuals/when-to-file", "consultado": "2026-11-28"},
+    {"titulo": "Agencia Tributaria · campaña de Renta (España: hasta el 30 de junio)", "url": "https://sede.agenciatributaria.gob.es/Sede/todas-noticias/2026/abril/8/inicio-campana-renta-patrimonio-2025.html", "consultado": "2026-11-28"}
+   ],
+   "sin_verificar": true,
+   "verificacion": "Fechas tomadas de la investigación fiscal del proyecto (28-nov-2026), que cita estas fuentes oficiales. No se volvieron a leer al armar esta guía."
+  }
+ }
+}

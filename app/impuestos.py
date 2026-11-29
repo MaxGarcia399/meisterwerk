@@ -33,6 +33,7 @@ NOTA = ("Estimado con fines informativos. No es asesoría fiscal: revisa los nú
 
 MONEDAS = {"MX": "MXN", "US": "USD", "ES": "EUR"}
 TIPOS_OPERACION = ("compra", "venta", "dividendo")
+TIPOS_EFECTIVO = ("deposito", "retiro")  # movimientos de efectivo de la cartera: el motor los ignora
 EPS = 1e-9  # tolerancia para cantidades de acciones (hay acciones fraccionadas)
 
 _AQUI = os.path.dirname(os.path.abspath(__file__))
@@ -202,6 +203,8 @@ class _Contexto(object):
         ident = o.get("id") if o.get("id") is not None else "#%d" % (i + 1)
         f = _fecha(o.get("fecha"))
         tipo = o.get("tipo")
+        if tipo in TIPOS_EFECTIVO:
+            return None  # mover efectivo no causa impuesto: ni se calcula ni se avisa
         cant = _num(o.get("cantidad"))
         if f is None or tipo not in TIPOS_OPERACION or cant <= 0 or not o.get("ticker"):
             _avisar(self.avisos, "La operación %s tiene datos incompletos (fecha, tipo, ticker o "
@@ -1493,6 +1496,441 @@ def calcular(cartera, anio, tablas=None):
               "avisos": ctx.avisos, "pendientes": pendientes, "totales": totales, "nota": NOTA}
     salida.update(extra)
     return salida
+
+
+# ───────────────────────── Inicio v2: por cuenta, fechas y simulador ─────────────────────────
+# Todo lo de aquí se arma con el detalle que ya calculó el motor de arriba: no repite ninguna regla fiscal.
+
+_MESES = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"]
+_PAIS_NOMBRE = {"MX": "México", "US": "EE. UU.", "ES": "España"}
+_REGLA_CORTA = {
+    "mx_129_casa_bolsa": "10 % · la constancia de tu casa de bolsa es la que vale",
+    "mx_129_broker_ext_sic": "10 % · costo con inflación y tipo de cambio de cada día",
+    "mx_general_no_sic": "no está en el SIC: paga con tarifa (hasta 35 %)",
+    "mx_dividendos_nacionales": "10 % que retiene la empresa",
+    "mx_dividendos_extranjeros_10": "10 % adicional de México",
+    "mx_dividendos_extranjeros_anual": "se suma en tu declaración anual y se resta lo retenido afuera",
+}
+# Regímenes que repiten operaciones ya contadas en otro (el mismo dividendo, visto para la anual).
+_REGIMEN_REPETIDO = ("mx_dividendos_extranjeros_anual",)
+# Mes y día en que se presenta la declaración anual de personas físicas, por país de residencia.
+_ANUAL = {"MX": (4, 30, "LISR art. 150: declaración anual en abril del año siguiente"),
+          "US": (4, 15, "IRS: la declaración individual se presenta el 15 de abril"),
+          "ES": (6, 30, "Agencia Tributaria: la campaña de Renta termina el 30 de junio")}
+
+
+def _dia(f):
+    """'2026-05-21' → '21 may 2026'."""
+    d = _fecha(f)
+    return "" if d is None else "%d %s %d" % (d.day, _MESES[d.month - 1], d.year)
+
+
+def fecha_anual(residencia, anio):
+    """Fecha límite de la declaración anual del ejercicio `anio` (se presenta el año siguiente)."""
+    m, d, _ = _ANUAL.get(residencia, _ANUAL["MX"])
+    return datetime.date(int(anio) + 1, m, d)
+
+
+def resumen_anual(r):
+    """Lo que ganaste en el año según el motor: {ventas, dividendos, gano}. Cada operación se cuenta una vez."""
+    ventas = divs = 0.0
+    for reg in (r or {}).get("regimenes") or []:
+        if reg.get("clave") in _REGIMEN_REPETIDO:
+            continue
+        for f in reg.get("detalle") or []:
+            if f.get("tipo") == "venta":
+                ventas += _num(f.get("ganancia"))
+            elif f.get("tipo") == "dividendo":
+                divs += _num(f.get("bruto"))
+    return {"ventas": _r2(ventas), "dividendos": _r2(divs), "gano": _r2(ventas + divs)}
+
+
+def _repartir(reg):
+    """Reparte el impuesto y lo retenido de un régimen entre sus renglones (en proporción a lo que gravan).
+    Si el renglón ya trae su impuesto (dividendos), se respeta. Devuelve [(renglón, impuesto, retenido)]."""
+    filas = reg.get("detalle") or []
+
+    def peso(f):
+        if f.get("tipo") == "venta":
+            return max(_num(f.get("ganancia")), 0.0)
+        return max(_num(f.get("base") if f.get("base") is not None else f.get("bruto")), 0.0)
+
+    W = sum(peso(f) for f in filas)
+    propio = sum(_num(f.get("retenido")) for f in filas)
+    out = []
+    for f in filas:
+        w = peso(f) / W if W > 0 else 0.0
+        if f.get("impuesto") is not None:
+            imp = _num(f["impuesto"])
+        elif reg.get("impuesto") is None:
+            imp = None
+        else:
+            imp = reg["impuesto"] * w
+        tot_ret = _num(reg.get("retenido"))
+        if abs(propio - tot_ret) <= 0.02:
+            ret = _num(f.get("retenido"))
+        else:  # el motor topó o ajustó lo retenido del régimen: se reparte con el mismo peso
+            ret = tot_ret * (_num(f.get("retenido")) / propio if propio > 0 else w)
+        out.append((f, imp, ret))
+    return out
+
+
+def _pasos(reg, f, imp, ret, op, residencia, anio, local):
+    """El cálculo de un renglón, paso a paso, con los números del propio motor."""
+    pasos = []
+
+    def paso(texto, detalle, valor):
+        pasos.append({"n": len(pasos) + 1, "texto": texto, "detalle": detalle, "valor": _r2(valor) if valor is not None else None})
+
+    mon, tc = f.get("moneda") or local, _num(f.get("tc"), 1.0)
+    cuando = "en tu declaración anual, a más tardar el %s" % _dia(fecha_anual(residencia, anio))
+    if f.get("tipo") == "venta":
+        cant, precio = _num(f.get("cantidad")), _num(f.get("precio"))
+        com = _num((op or {}).get("comision"))
+        total_op = _num((op or {}).get("cantidad")) or cant
+        com = com * cant / total_op if total_op else com
+        d = "%s × %s" % (_fmt_c(cant), _fmt(precio))
+        if com:
+            d += " − %s de comisión" % _fmt(com)
+        d += " = %s %s" % (_fmt(cant * precio - com), mon)
+        if mon != local:
+            d += " × %s (tipo de cambio del día)" % _fmt_tc(tc)
+        paso("Lo que recibiste", d, f.get("producto"))
+        lote = f.get("lote") if isinstance(f.get("lote"), dict) else {}
+        if lote.get("costo_promedio") is not None:       # art. 129: costo promedio actualizado
+            paso("Tu costo promedio", "%s %s por acción × %s acciones (compras con su comisión y el tipo de cambio de cada día)"
+                 % (_fmt(lote["costo_promedio"]), local, _fmt_c(cant)), lote["costo_promedio"] * cant)
+            fac = f.get("factor_inpc")
+            d = "factor de inflación (INPC) %s, de %s a %s" % (_fmt_tc(fac), lote.get("inpc_mes_inicial"), lote.get("inpc_mes_final"))
+            if not f.get("inpc_completo", True):
+                d += " · falta el INPC de algún mes: se usó factor 1"
+            paso("Costo actualizado por inflación", d, f.get("costo"))
+        elif lote.get("compras"):                         # régimen general (art. 22)
+            paso("Tu costo actualizado", "promedio de %d compra(s), cada una con su inflación: %s %s por acción × %s"
+                 % (len(lote["compras"]), _fmt(lote.get("costo_promedio_actualizado") or 0), local, _fmt_c(cant)), f.get("costo"))
+        else:
+            d = "lo que pagaste por esas acciones, con comisión"
+            if lote.get("fecha_compra"):
+                d += " (compradas el %s)" % _dia(lote["fecha_compra"])
+            paso("Lo que te costaron", d, f.get("costo"))
+        paso("Ganancia" if _num(f.get("ganancia")) >= 0 else "Pérdida",
+             "%s − %s" % (_fmt(_num(f.get("producto"))), _fmt(_num(f.get("costo")))), f.get("ganancia"))
+        if f.get("anios_tenencia"):
+            paso("Años que la tuviste", "la ganancia se divide entre estos años para calcular la tasa", f["anios_tenencia"])
+        if imp is None:
+            paso("Impuesto", "faltan datos para calcularlo (mira los avisos)", None)
+        else:
+            g = _num(f.get("ganancia"))
+            d = _REGLA_CORTA.get(reg.get("clave")) or reg.get("titulo") or ""
+            if g > 0:
+                d += " · %s %% de esta ganancia, ya con las pérdidas del año restadas" % _fmt_c(round(100 * imp / g, 2))
+            elif g < 0:
+                d = "una pérdida no paga: se resta de tus otras ganancias del mismo tipo"
+            paso("Impuesto", d, imp)
+        if f.get("pago_provisional_estimado"):
+            paso("Posible pago provisional", "20 %% del monto de la venta, a más tardar el %s (sin confirmar si aplica)"
+                 % _dia(f.get("pago_provisional_limite")), f["pago_provisional_estimado"])
+        paso("Cuándo se paga", cuando, None)
+        return pasos
+    # dividendo
+    cant, precio = _num(f.get("cantidad")), _num(f.get("precio"))
+    d = "%s acciones × %s %s" % (_fmt_c(cant), _fmt_tc(precio), mon)
+    if mon != local:
+        d += " × %s (tipo de cambio del día)" % _fmt_tc(tc)
+    paso("Dividendo que cobraste", d, f.get("bruto"))
+    if f.get("retencion_extranjera"):
+        d = "impuesto que se quedó el país de la empresa"
+        if f.get("tasa_tratado") is not None:
+            d += " · el tratado permite hasta %s %%" % _fmt_c(100 * f["tasa_tratado"])
+        paso("Retenido en el extranjero", d, f["retencion_extranjera"])
+    if f.get("base") is not None and f.get("base") != f.get("bruto"):
+        paso("Base del impuesto", "el dividendo menos lo retenido afuera", f["base"])
+    paso("Impuesto", _REGLA_CORTA.get(reg.get("clave")) or reg.get("titulo") or "", imp)
+    if ret:
+        paso("Ya retenido aquí", "lo que ya te descontaron por este impuesto", ret)
+    if f.get("fecha_limite"):
+        paso("Cuándo se paga", "tú lo pagas a más tardar el %s (día 17 del mes siguiente al cobro)" % _dia(f["fecha_limite"]), None)
+    elif reg.get("clave") in _REGIMEN_REPETIDO:
+        paso("Cuándo se paga", cuando, None)
+    return pasos
+
+
+def _fmt_c(x):
+    """Cantidad sin ceros de más: 8, 0.5, 12.25."""
+    return ("%.4f" % _num(x)).rstrip("0").rstrip(".")
+
+
+def _fmt_tc(x):
+    return "%.4f" % _num(x)
+
+
+def detalle_cuentas(cartera, anio, resultado=None, tablas=None, hoy=None):
+    """Para las pestañas de Impuestos: {por_cuenta: [...], fechas: [...], te_toca: [...], resumen: {...}}.
+
+    por_cuenta: quién calcula, con qué regla, lo que ganaste, el impuesto, lo retenido y lo que falta; y cada
+    renglón con su cálculo paso a paso. El impuesto de un régimen se reparte entre sus renglones en proporción
+    a lo que gravan (el motor calcula por régimen, no por operación): la suma siempre da el total del motor."""
+    cartera = cartera if isinstance(cartera, dict) else {}
+    anio = int(anio)
+    r = resultado or calcular(cartera, anio, tablas)
+    res, local = r.get("residencia"), r.get("moneda") or ""
+    hoy = _fecha(hoy) or datetime.date.today()
+    cuentas = [c for c in cartera.get("cuentas") or [] if isinstance(c, dict) and c.get("id") is not None]
+    ops = {o.get("id"): o for o in cartera.get("operaciones") or [] if isinstance(o, dict)}
+    valores = cartera.get("valores") or {}
+    filas = {}                                    # cuenta → renglones
+    for reg in r.get("regimenes") or []:
+        for f, imp, ret in _repartir(reg):
+            rep = reg.get("clave") in _REGIMEN_REPETIDO
+            que = "Venta de %s %s" % (_fmt_c(f.get("cantidad")), f.get("ticker")) if f.get("tipo") == "venta" else "Dividendo de %s" % f.get("ticker")
+            if rep:
+                que += " · en tu anual"
+            gano = 0.0 if rep else _num(f.get("ganancia") if f.get("tipo") == "venta" else f.get("bruto"))
+            filas.setdefault(f.get("cuenta"), []).append({
+                "op_id": f.get("op_id"), "tipo": f.get("tipo"), "fecha": f.get("fecha"), "ticker": f.get("ticker"),
+                "regimen": reg.get("clave"), "texto": "%s · %s" % (que, _dia(f.get("fecha"))),
+                "nota": _REGLA_CORTA.get(reg.get("clave")) or reg.get("titulo") or "",
+                "gano": _r2(gano), "impuesto": _r2(imp), "retenido": _r2(ret),
+                "por_pagar": None if imp is None else _r2(imp - ret), "fecha_limite": f.get("fecha_limite"),
+                "producto": f.get("producto"), "costo": f.get("costo"),
+                "pasos": _pasos(reg, f, imp, ret, ops.get(f.get("op_id")), res, anio, local)})
+    anual = fecha_anual(res, anio) if res in _ANUAL else None
+    por_cuenta, fechas = [], []
+    ids = [c["id"] for c in cuentas] + [k for k in filas if k not in [c["id"] for c in cuentas]]
+    for cid in ids:
+        c = next((x for x in cuentas if x["id"] == cid), None) or {"id": cid, "nombre": str(cid), "tipo": "broker_extranjero"}
+        rs = sorted(filas.get(cid, []), key=lambda x: (x["fecha"] or "", x["tipo"] != "venta"))
+        nombre = c.get("nombre") or str(cid)
+        casa = c.get("tipo") == "casa_bolsa_mx"
+        constancia = c.get("constancia") if isinstance(c.get("constancia"), bool) else casa
+        dudas = sorted({x["ticker"] for x in rs if x["regimen"] == "mx_129_broker_ext_sic"
+                        and (valores.get(x["ticker"]) or {}).get("sic") is None and (valores.get(x["ticker"]) or {}).get("pais") != "MX"})
+        if res == "MX":
+            quien = ("%s calcula · te da constancia" % nombre) if casa else ("Tú calculas · %s" % ("te da constancia" if constancia else "no da constancia"))
+            if casa:
+                regla = "México · 10 % (art. 129)"
+            elif any(x["regimen"] == "mx_general_no_sic" for x in rs):
+                regla = "México · tarifa: acción que no está en el SIC"
+            elif dudas:
+                regla = "México · 10 % · SIC por confirmar"
+            else:
+                regla = "México · 10 % · acción en el SIC"
+        else:
+            quien = "Tú declaras · tu broker te da el reporte del año"
+            regla = "%s · %s" % (_PAIS_NOMBRE.get(res, res or "?"), "corto y largo plazo" if res == "US" else "base del ahorro" if res == "ES" else "")
+        completo = all(x["impuesto"] is not None for x in rs)
+        imp = sum(x["impuesto"] or 0.0 for x in rs)
+        ret = sum(x["retenido"] or 0.0 for x in rs)
+        toca = []
+        dia17 = 0.0
+        for x in rs:
+            if x.get("fecha_limite") and (x["por_pagar"] or 0) > 0.005:
+                dia17 += x["por_pagar"]
+                toca.append({"tipo": "pago", "fecha": x["fecha_limite"], "monto": x["por_pagar"], "cuenta": cid,
+                             "texto": "Pagar %s %s a más tardar el %s (10 %% del dividendo de %s)" % (_fmt(x["por_pagar"]), local, _dia(x["fecha_limite"]), x["ticker"]),
+                             "vencido": bool(_fecha(x["fecha_limite"]) < hoy)})
+            for p in x["pasos"]:
+                if p["texto"] == "Posible pago provisional":
+                    toca.append({"tipo": "pago", "fecha": None, "monto": p["valor"], "cuenta": cid,
+                                 "texto": "Revisar el pago provisional de la venta de %s: %s" % (x["ticker"], p["detalle"])})
+        for t in dudas:
+            toca.append({"tipo": "confirmar", "fecha": None, "monto": None, "cuenta": cid,
+                         "texto": "Confirmar si %s está en el SIC: si no está, su impuesto se calcula con tarifa y puede subir" % t})
+        if res == "MX" and constancia and rs:
+            # la ley no fija el día en que la casa de bolsa entrega la constancia; en la práctica sale en febrero
+            toca.append({"tipo": "documento", "fecha": "%d-02-15" % (anio + 1), "monto": None, "cuenta": cid, "fecha_aproximada": True,
+                         "texto": "Bajar la constancia fiscal %d de %s (normalmente sale en febrero)" % (anio, nombre)})
+        resto = imp - ret - dia17
+        if anual and resto > 0.005:
+            toca.append({"tipo": "anual", "fecha": anual.isoformat(), "monto": _r2(resto), "cuenta": cid,
+                         "texto": "%s %s van en tu declaración anual (a más tardar el %s)" % (_fmt(resto), local, _dia(anual))})
+        if not toca and rs:
+            toca.append({"tipo": "nada", "fecha": None, "monto": None, "cuenta": cid, "texto": "Nada que pagar por esta cuenta."})
+        fechas += [t for t in toca if t["fecha"] and t["tipo"] in ("pago", "documento")]
+        por_cuenta.append({"cuenta": cid, "nombre": nombre, "abrev": c.get("abrev") or "", "tipo": c.get("tipo"), "quien_calcula": quien, "regla": regla,
+                           "gano": _r2(sum(x["gano"] or 0.0 for x in rs)), "impuesto": _r2(imp), "retenido": _r2(ret),
+                           "por_pagar": _r2(imp - ret), "completo": completo, "renglones": rs, "te_toca": toca})
+    tot = r.get("totales") or {}
+    fechas.append({"tipo": "cierre", "fecha": "%d-12-31" % anio, "monto": None, "cuenta": None,
+                   "texto": "Cierra el año %d: último día para que una venta (con ganancia o con pérdida) cuente en este año" % anio})
+    if anual:
+        dia17 = sum(t["monto"] or 0.0 for t in fechas if t["tipo"] == "pago")
+        resto = max(_num(tot.get("por_pagar")) - dia17, 0.0)
+        fechas.append({"tipo": "anual", "fecha": anual.isoformat(), "monto": _r2(resto), "cuenta": None,
+                       "texto": "Declaración anual %d%s" % (anio, (": %s %s estimados" % (_fmt(resto), local)) if resto > 0.005 else ""),
+                       "completo": bool(tot.get("completo", True))})
+    w8 = r.get("w8ben") or {}
+    vistos = set()
+    for d in cartera.get("documentos") or []:
+        if isinstance(d, dict) and d.get("tipo") == "w8ben" and d.get("vence"):
+            vistos.add(d.get("cuenta"))
+            fechas.append({"tipo": "documento", "fecha": d["vence"], "monto": None, "cuenta": d.get("cuenta"),
+                           "texto": "Vence tu W-8BEN: sin él EE. UU. retiene 30 % de tus dividendos en vez de 10 %"})
+    if w8.get("vence") and not vistos:
+        fechas.append({"tipo": "documento", "fecha": w8["vence"], "monto": None, "cuenta": None,
+                       "texto": "Vence tu W-8BEN: sin él EE. UU. retiene 30 % de tus dividendos en vez de 10 %"})
+    fechas.sort(key=lambda t: t["fecha"])
+    for t in fechas:
+        t["dias"] = (_fecha(t["fecha"]) - hoy).days
+    return {"por_cuenta": por_cuenta, "fechas": fechas, "te_toca": [t for c in por_cuenta for t in c["te_toca"] if t["tipo"] != "nada"],
+            "resumen": resumen_anual(r)}
+
+
+def _venta_op(cartera, v, i, etiqueta, local):
+    """Convierte una venta simulada en una operación para el motor. Necesita precio; y tipo de cambio si no es tu moneda."""
+    if not isinstance(v, dict):
+        raise ValueError("Cada venta debe ser un objeto con ticker, cuenta, cantidad, precio y fecha.")
+    tk = str(v.get("ticker") or "").strip().upper()
+    f = _fecha(v.get("fecha"))
+    cant, precio = _num(v.get("cantidad")), v.get("precio")
+    if not tk or f is None or cant <= 0:
+        raise ValueError("A una venta le falta el ticker, la fecha (AAAA-MM-DD) o la cantidad.")
+    if precio is None or _num(precio) <= 0:
+        raise ValueError("Falta el precio de venta de %s." % tk)
+    moneda = v.get("moneda")
+    if not moneda:
+        for o in cartera.get("operaciones") or []:
+            if isinstance(o, dict) and o.get("ticker") == tk and o.get("cuenta") == v.get("cuenta") and o.get("tipo") == "compra":
+                moneda = o.get("moneda")
+        moneda = moneda or local
+    tc = v.get("tc")
+    if moneda == local:
+        tc = 1.0
+    elif tc is None or _num(tc) <= 0:
+        raise ValueError("Falta el tipo de cambio %s→%s para simular la venta de %s." % (moneda, local, tk))
+    return {"id": "sim-%s-%d" % (etiqueta, i), "fecha": f.isoformat(), "tipo": "venta", "cuenta": v.get("cuenta"), "ticker": tk,
+            "cantidad": cant, "precio": _num(precio), "comision": _num(v.get("comision")), "moneda": moneda, "tc": float(tc),
+            "retencion_ext": 0.0, "retencion_local": 0.0}
+
+
+def _con_ventas(cartera, ops):
+    return dict(cartera, operaciones=list(cartera.get("operaciones") or []) + ops)
+
+
+def _foto(r):
+    t = r.get("totales") or {}
+    return {"anio": r.get("anio"), "ganancia_anio": resumen_anual(r)["gano"], "impuesto_anio": t.get("impuesto"),
+            "retenido": t.get("retenido"), "por_pagar": t.get("por_pagar"), "completo": bool(t.get("completo"))}
+
+
+def _dif_impuesto(a, b):
+    """Impuesto de `b` menos el de `a`, régimen por régimen. Un régimen que no se pudo calcular en ninguno de los
+    dos y que no cambió (misma base) no estorba; si cambió y no se puede calcular, el resultado es None."""
+    ra = {r.get("clave"): r for r in a.get("regimenes") or []}
+    total = 0.0
+    for r in b.get("regimenes") or []:
+        x = ra.get(r.get("clave")) or {}
+        ia, ib = x.get("impuesto"), r.get("impuesto")
+        if ia is None and ib is None:
+            if abs(_num(x.get("base")) - _num(r.get("base"))) > 0.005:
+                return None
+            continue
+        if ia is None or ib is None:
+            return None
+        total += ib - ia
+    return _r2(total)
+
+
+def impuesto_marginal(cartera, ventas, anio=None, tablas=None, base=None):
+    """Cuánto cambia el impuesto del año si además haces estas ventas (negativo = una pérdida que te ahorra impuesto).
+    Devuelve (diferencia o None si falta algún dato, resultado con las ventas). Es un estimado: usa el precio y el
+    tipo de cambio que le des, y la inflación publicada hasta hoy."""
+    local = MONEDAS.get(((cartera or {}).get("perfil") or {}).get("residencia"), "")
+    ops = [_venta_op(cartera, v, i, "m", local) for i, v in enumerate(ventas)]
+    anio = int(anio or _fecha(ops[0]["fecha"]).year)
+    base = base or calcular(cartera, anio, tablas)
+    r = calcular(_con_ventas(cartera, ops), anio, tablas)
+    return _dif_impuesto(base, r), r
+
+
+def simular(cartera, ventas, perdidas=None, hoy=None, tablas=None):
+    """Compara tres caminos sin guardar nada: como está hoy, vender en el año de la fecha que diste, y vender esas
+    mismas acciones en enero del año siguiente. `perdidas` = ventas con pérdida que se suman en el año de la fecha.
+
+    Cada venta: {ticker, cuenta, cantidad, precio, fecha, moneda?, tc?, comision?}. El precio es obligatorio aquí
+    (la ruta de la app pone el de hoy si no lo das). Lanza ValueError con un mensaje claro si falta algo."""
+    cartera = cartera if isinstance(cartera, dict) else {}
+    res = (cartera.get("perfil") or {}).get("residencia")
+    local = MONEDAS.get(res, "")
+    hoy = _fecha(hoy) or datetime.date.today()
+    if not isinstance(ventas, list) or not ventas:
+        raise ValueError("Dime al menos una venta para simular.")
+    ops = [_venta_op(cartera, v, i, "v", local) for i, v in enumerate(ventas)]
+    anios = {_fecha(o["fecha"]).year for o in ops}
+    if len(anios) > 1:
+        raise ValueError("Todas las ventas de una simulación deben caer en el mismo año.")
+    Y = anios.pop()
+    per = []
+    for i, v in enumerate(perdidas or []):
+        v = dict(v, fecha=v.get("fecha") or ops[0]["fecha"])
+        per.append(_venta_op(cartera, v, i, "p", local))
+    # que alcancen las acciones
+    tengo = {(p["cuenta"], p["ticker"]): p["cantidad"] for p in posiciones(cartera)["posiciones"]}
+    pido = {}
+    for o in ops + per:
+        pido[(o["cuenta"], o["ticker"])] = pido.get((o["cuenta"], o["ticker"]), 0.0) + o["cantidad"]
+    for k, n in pido.items():
+        if n > tengo.get(k, 0.0) + EPS:
+            raise ValueError("Quieres vender %s %s y en esa cuenta tienes %s." % (_fmt_c(n), k[1], _fmt_c(tengo.get(k, 0.0))))
+
+    def paga(anio):
+        f = fecha_anual(res, anio) if res in _ANUAL else None
+        return "%04d-%02d" % (f.year, f.month) if f else None
+
+    def recibe(lista):
+        return _r2(sum((o["cantidad"] * o["precio"] - o["comision"]) * o["tc"] for o in lista))
+
+    base_hoy = calcular(cartera, hoy.year, tablas)
+    base_Y = base_hoy if Y == hoy.year else calcular(cartera, Y, tablas)
+    r_fecha = calcular(_con_ventas(cartera, ops + per), Y, tablas)
+    enero = [dict(o, fecha="%d-01-02" % (Y + 1)) for o in ops]
+    c_enero = _con_ventas(cartera, enero + per)
+    r_enero_Y = calcular(c_enero, Y, tablas)
+    r_enero_sig = calcular(c_enero, Y + 1, tablas)
+    base_sig = calcular(_con_ventas(cartera, per), Y + 1, tablas)
+
+    dif = _dif_impuesto
+
+    e_hoy = dict(_foto(base_hoy), nombre="Como está hoy", clave="hoy", efectivo_recibes=None, se_paga=paga(hoy.year), fecha_venta=None)
+    e_fecha = dict(_foto(r_fecha), nombre="Vendes el %s" % _dia(ops[0]["fecha"]) + (" + la pérdida" if per else ""), clave="fecha",
+                   efectivo_recibes=recibe(ops + per), se_paga=paga(Y), fecha_venta=ops[0]["fecha"], impuesto_extra=dif(base_Y, r_fecha))
+    e_enero = dict(_foto(r_enero_Y), nombre="Vendes en enero de %d" % (Y + 1), clave="enero", efectivo_recibes=recibe(enero + per),
+                   se_paga=paga(Y), fecha_venta=enero[0]["fecha"], impuesto_extra=dif(base_Y, r_enero_Y),
+                   anio_siguiente=Y + 1, impuesto_anio_siguiente=dif(base_sig, r_enero_sig), se_paga_siguiente=paga(Y + 1))
+    texto = []
+    m = lambda x: "%s %s" % (_fmt(abs(x)), local)
+    x = e_fecha["impuesto_extra"]
+    if x is None:
+        texto.append("No pude calcular todo el impuesto: faltan datos (mira los avisos).")
+    else:
+        texto.append("Si vendes el %s: tu impuesto de %d %s %s y se paga en %s. Recibes %s."
+                     % (_dia(ops[0]["fecha"]), Y, "sube" if x >= 0 else "baja", m(x), _mes_largo(paga(Y)), m(e_fecha["efectivo_recibes"])))
+    if per and x is not None:
+        solo = dif(base_Y, calcular(_con_ventas(cartera, ops), Y, tablas))
+        if solo is not None:
+            ahorro = solo - x
+            texto.append(("Vender con pérdida te ahorra %s de impuesto en %d." % (m(ahorro), Y)) if ahorro > 0.005
+                         else "La venta con pérdida no baja tu impuesto de %d (no hay ganancia del mismo tipo de donde restarla)." % Y)
+    y = e_enero["impuesto_anio_siguiente"]
+    if y is not None:
+        texto.append("Si esperas a enero de %d: el impuesto de esa venta (%s) pasa al año %d y se paga en %s, un año después."
+                     % (Y + 1, m(y), Y + 1, _mes_largo(paga(Y + 1))))
+    texto.append("Riesgo de esperar: el precio puede moverse de aquí a enero. Este cálculo usa el mismo precio en los dos casos.")
+    texto.append("Es un estimado: usa el precio y el tipo de cambio que diste (o los de hoy) y la inflación publicada hasta hoy. " + NOTA)
+    avisos = []
+    for r in (r_fecha, r_enero_Y, r_enero_sig):
+        for a in r.get("avisos") or []:
+            _avisar(avisos, a)
+    return {"base": _foto(base_hoy), "escenarios": [e_hoy, e_fecha, e_enero], "texto": texto, "avisos": avisos, "moneda": local,
+            "ventas": [{k: o[k] for k in ("ticker", "cuenta", "cantidad", "precio", "fecha", "moneda", "tc")} for o in ops + per],
+            "nota": NOTA}
+
+
+def _mes_largo(aaaa_mm):
+    if not aaaa_mm:
+        return "tu declaración anual"
+    nombres = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"]
+    return "%s de %s" % (nombres[int(aaaa_mm[5:7]) - 1], aaaa_mm[:4])
 
 
 if __name__ == "__main__":
