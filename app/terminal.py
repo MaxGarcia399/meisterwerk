@@ -32,8 +32,8 @@ ok = VAL.ok
 
 # ================================================================== colores
 P = {"bg": "#0A0B0D", "barra": "#16191E", "barra2": "#1F242B", "linea": "#2C323B", "tx": "#E9ECEF", "tx2": "#AEB4BC",
-     "mu": "#7D848E", "amb": "#F0A830", "lat": "#C9A45C", "latO": "#8F7136", "ama": "#F2CF6B", "ver": "#3FC380",
-     "roj": "#F25F5C", "azu": "#5B9BE0", "sel": "#2A2410", "zsub": "#2A8A5C", "zsob": "#C0463F", "fcom": "#0E2618",
+     "mu": "#7D848E", "amb": "#F0703A", "lat": "#DD4F12", "latO": "#8A2E08", "ama": "#F2CF6B", "ver": "#3FC380",
+     "roj": "#F25F5C", "azu": "#5B9BE0", "sel": "#2A1206", "zsub": "#2A8A5C", "zsob": "#C0463F", "fcom": "#0E2618",
      "apag": "#3A414B"}
 _ANSI = re.compile(r"\x1b\[[0-9;?]*[A-Za-z]")
 
