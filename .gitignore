@@ -1,0 +1,10 @@
+# lo que genera cada instalación (nunca va al repo)
+app/instalado.json
+app/analisis/
+app/meisterwerk.ico
+bin/
+dist/
+__pycache__/
+*.pyc
+*.log
+*.respaldo-meisterwerk-*

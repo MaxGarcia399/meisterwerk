@@ -1,0 +1,34 @@
+# Cambios
+
+## 1.1 (en preparación)
+
+- **Inicio en el navegador.** Al abrir la app llegas a un menú con un riel a la izquierda; tus empresas abiertas siguen como pestañas arriba.
+  - **Inicio:** resumen (empresas, valuadas por ti, en compra, en venta, tu cartera, ganado en el año) y tu biblioteca por carpetas, con acceso al análisis cuantitativo de cada empresa (el cualitativo llega después).
+  - **Screener:** precio, tu compra, tu valor y tu venta de cada empresa, con filtros (en compra, cerca de compra, en venta, cerca de venta, las que tengo). El precio de venta es tu valor más un margen (15 % de fábrica) o el que tú pongas. «En venta» solo aparece si tienes acciones.
+  - **Cartera:** registras compras, ventas y dividendos, de hoy o del pasado, por cuenta. El tipo de cambio del día se llena solo (el del DOF para pesos) y lo puedes corregir. Ves posiciones, historial y ganancias, y lo bajas a Excel.
+  - **Impuestos:** un estimado por régimen según dónde resides (México, EE. UU. o España) y el tipo de cuenta, con el detalle de cada venta y avisos de lo que hay que confirmar. No es asesoría fiscal.
+  - **Ajustes:** tu perfil fiscal, tus cuentas y el margen de venta.
+- **«↓ Excel» en cada análisis:** un libro con el mismo diseño y fórmulas vivas (Dashboard, Ver cálculo, los 3 estados, las 9 áreas y Datos) para compartir con quien no tiene Meisterwerk. Desde el Inicio puedes bajar una carpeta completa.
+- **Precios más listos:** si el ticker no trae bolsa (por ejemplo KOFUBL), Meisterwerk encuentra el símbolo correcto; busca en más de una fuente; convierte cuando la acción cotiza en otra moneda que sus estados; y puedes elegir el símbolo o poner el precio a mano con un clic en el precio.
+- **Precios en vivo:** con el mercado abierto, el precio del análisis, su gráfica (con un rango nuevo «1D») y los screeners se actualizan solos cada pocos segundos; con el mercado cerrado lo dice y muestra el último cierre. Las fuentes son gratuitas: puede haber un retraso de algunos minutos según la bolsa.
+- **Análisis de Mercado completo:** capitalización, P/E, P/S, P/B, P/FCF, EV/EBITDA, EV/Ventas y rendimientos, con su historia por año fiscal.
+- Tu cartera se guarda en `cartera.mwc.json`, dentro de tu carpeta de análisis, con sus 20 versiones anteriores.
+
+## 1.0
+
+- Primera versión pública para Windows:
+  - instalador de un solo comando;
+  - screener en la terminal (`meisterwerk`): veredicto por empresa (en compra, subvaluada, precio justo, sobrevaluada, sin valuar), riel de valuación, alertas cuando una empresa entra en zona de compra (también lo que cambió desde tu última visita), filtros y orden, con ratón o teclado;
+  - menú al abrir `meisterwerk` (abrir la app en el navegador, screener, agregar, IA, compartir, configuración: navegador, carpeta, sonido, rango de precio justo, actualizar y desinstalar);
+  - el screener solo da veredicto en las empresas donde pusiste tus supuestos;
+  - «↗ Abrir TICKER en el navegador» abre ese análisis directo en la app;
+  - tus IA guardan en la misma biblioteca que ves (el conector lleva la carpeta y se repara solo si apunta a otra);
+  - `meisterwerk desinstalar` (tus análisis se quedan);
+  - conexión con tus IA (`meisterwerk conectar`);
+  - análisis guardados en Documentos\Meisterwerk.
+- Llenado automático de empresas: SEC (EE.UU. y ADR), ESEF (Europa) y Yahoo como respaldo marcado «agregador».
+- La app incluye:
+  - valuación DCF con 3 escenarios;
+  - «Sugerir» supuestos desde el histórico y «Ver cálculo» año por año;
+  - las variables que no entran en el cálculo se marcan «no aplica»;
+  - texto para IA de chat con «Cargar» la respuesta.

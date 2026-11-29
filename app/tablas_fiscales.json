@@ -1,0 +1,536 @@
+{
+ "_nota": "Tablas de referencia del motor de impuestos de Meisterwerk. Son para ESTIMAR; no es asesoría fiscal. Cada bloque trae su fuente y la fecha de consulta.",
+ "mx_tarifa_152": {
+  "descripcion": "Tarifa anual del ISR de personas físicas (LISR art. 152). Pesos.",
+  "fuente": "Anexo 8 de la RMF 2026 (DOF 28-12-2025), apartado C",
+  "url": "https://www.sat.gob.mx/minisitio/NormatividadRMFyRGCE/documentos2026/rmf/anexos/Anexo-8-RMF-2026_DOF-28122025.pdf",
+  "consultado": "2026-11-28",
+  "como_se_obtuvo": "Valores tomados de la investigación Impuestos_inversiones_v1.md (corte 28-nov-2026), que cita esta fuente oficial.",
+  "2025": [
+   {
+    "limite_inferior": 0.01,
+    "limite_superior": 8952.49,
+    "cuota_fija": 0.0,
+    "porcentaje": 1.92
+   },
+   {
+    "limite_inferior": 8952.5,
+    "limite_superior": 75984.55,
+    "cuota_fija": 171.88,
+    "porcentaje": 6.4
+   },
+   {
+    "limite_inferior": 75984.56,
+    "limite_superior": 133536.07,
+    "cuota_fija": 4461.94,
+    "porcentaje": 10.88
+   },
+   {
+    "limite_inferior": 133536.08,
+    "limite_superior": 155229.8,
+    "cuota_fija": 10723.55,
+    "porcentaje": 16.0
+   },
+   {
+    "limite_inferior": 155229.81,
+    "limite_superior": 185852.57,
+    "cuota_fija": 14194.54,
+    "porcentaje": 17.92
+   },
+   {
+    "limite_inferior": 185852.58,
+    "limite_superior": 374837.88,
+    "cuota_fija": 19682.13,
+    "porcentaje": 21.36
+   },
+   {
+    "limite_inferior": 374837.89,
+    "limite_superior": 590795.99,
+    "cuota_fija": 60049.4,
+    "porcentaje": 23.52
+   },
+   {
+    "limite_inferior": 590796.0,
+    "limite_superior": 1127926.84,
+    "cuota_fija": 110842.74,
+    "porcentaje": 30.0
+   },
+   {
+    "limite_inferior": 1127926.85,
+    "limite_superior": 1503902.46,
+    "cuota_fija": 271981.99,
+    "porcentaje": 32.0
+   },
+   {
+    "limite_inferior": 1503902.47,
+    "limite_superior": 4511707.37,
+    "cuota_fija": 392294.17,
+    "porcentaje": 34.0
+   },
+   {
+    "limite_inferior": 4511707.38,
+    "limite_superior": null,
+    "cuota_fija": 1414947.85,
+    "porcentaje": 35.0
+   }
+  ],
+  "2026": [
+   {
+    "limite_inferior": 0.01,
+    "limite_superior": 10135.11,
+    "cuota_fija": 0.0,
+    "porcentaje": 1.92
+   },
+   {
+    "limite_inferior": 10135.12,
+    "limite_superior": 86022.11,
+    "cuota_fija": 194.59,
+    "porcentaje": 6.4
+   },
+   {
+    "limite_inferior": 86022.12,
+    "limite_superior": 151176.19,
+    "cuota_fija": 5051.37,
+    "porcentaje": 10.88
+   },
+   {
+    "limite_inferior": 151176.2,
+    "limite_superior": 175735.66,
+    "cuota_fija": 12140.13,
+    "porcentaje": 16.0
+   },
+   {
+    "limite_inferior": 175735.67,
+    "limite_superior": 210403.69,
+    "cuota_fija": 16069.64,
+    "porcentaje": 17.92
+   },
+   {
+    "limite_inferior": 210403.7,
+    "limite_superior": 424353.97,
+    "cuota_fija": 22282.14,
+    "porcentaje": 21.36
+   },
+   {
+    "limite_inferior": 424353.98,
+    "limite_superior": 668840.14,
+    "cuota_fija": 67981.92,
+    "porcentaje": 23.52
+   },
+   {
+    "limite_inferior": 668840.15,
+    "limite_superior": 1276925.98,
+    "cuota_fija": 125485.07,
+    "porcentaje": 30.0
+   },
+   {
+    "limite_inferior": 1276925.99,
+    "limite_superior": 1702567.97,
+    "cuota_fija": 307910.81,
+    "porcentaje": 32.0
+   },
+   {
+    "limite_inferior": 1702567.98,
+    "limite_superior": 5107703.92,
+    "cuota_fija": 444116.23,
+    "porcentaje": 34.0
+   },
+   {
+    "limite_inferior": 5107703.93,
+    "limite_superior": null,
+    "cuota_fija": 1601862.46,
+    "porcentaje": 35.0
+   }
+  ]
+ },
+ "mx_tasas": {
+  "descripcion": "Tasas fijas de México que usa el motor.",
+  "fuente": "LISR arts. 129, 126, 140 y 142 fr. V",
+  "url": "https://www.diputados.gob.mx/LeyesBiblio/pdf/LISR.pdf",
+  "consultado": "2026-11-28",
+  "como_se_obtuvo": "Valores tomados de la investigación Impuestos_inversiones_v1.md (corte 28-nov-2026), que cita esta fuente oficial.",
+  "art129": 0.1,
+  "dividendo_adicional": 0.1,
+  "pago_provisional_art126": 0.2,
+  "piramidacion_dividendo": 1.4286,
+  "credito_isr_corporativo": 0.3,
+  "anios_perdidas_art129": 10,
+  "anios_perdidas_general": 3,
+  "tope_tarifa": 0.35
+ },
+ "us_largo_plazo": {
+  "descripcion": "Ganancias de largo plazo y dividendos calificados (EE. UU.). Por año y estado civil: [tope del tramo de 0 %, tope del tramo de 15 %] del ingreso gravable, en dólares. Arriba del segundo tope paga 20 %.",
+  "fuente": {
+   "2025": "Rev. Proc. 2024-40 §3.03",
+   "2026": "Rev. Proc. 2025-32 §4.03",
+   "2027": "Rev. Proc. 2026-35 §3.03"
+  },
+  "url": {
+   "2025": "https://www.irs.gov/pub/irs-drop/rp-24-40.pdf",
+   "2026": "https://www.irs.gov/pub/irs-drop/rp-25-32.pdf",
+   "2027": "https://www.irs.gov/pub/irs-drop/rp-26-35.pdf"
+  },
+  "consultado": "2026-11-28",
+  "como_se_obtuvo": "Valores tomados de la investigación Impuestos_inversiones_v1.md (corte 28-nov-2026), que cita esta fuente oficial.",
+  "tasas": [
+   0.0,
+   0.15,
+   0.2
+  ],
+  "2025": {
+   "soltero": [
+    48350,
+    533400
+   ],
+   "casados": [
+    96700,
+    600050
+   ],
+   "separado": [
+    48350,
+    300000
+   ],
+   "jefe": [
+    64750,
+    566700
+   ]
+  },
+  "2026": {
+   "soltero": [
+    49450,
+    545500
+   ],
+   "casados": [
+    98900,
+    613700
+   ],
+   "separado": [
+    49450,
+    306850
+   ],
+   "jefe": [
+    66200,
+    579600
+   ]
+  },
+  "2027": {
+   "soltero": [
+    51050,
+    563200
+   ],
+   "casados": [
+    102100,
+    633600
+   ],
+   "separado": [
+    51050,
+    316800
+   ],
+   "jefe": [
+    68350,
+    598400
+   ]
+  }
+ },
+ "us_niit": {
+  "descripcion": "Impuesto adicional de 3.8 % sobre el ingreso neto de inversión (NIIT). Umbrales de MAGI en dólares.",
+  "fuente": "IRS, Net Investment Income Tax",
+  "url": "https://www.irs.gov/individuals/net-investment-income-tax",
+  "consultado": "2026-11-28",
+  "como_se_obtuvo": "Valores tomados de la investigación Impuestos_inversiones_v1.md (corte 28-nov-2026), que cita esta fuente oficial.",
+  "tasa": 0.038,
+  "umbrales": {
+   "soltero": 200000,
+   "jefe": 200000,
+   "casados": 250000,
+   "separado": 125000
+  }
+ },
+ "us_perdidas": {
+  "descripcion": "Tope anual de pérdida de capital neta que se resta de otros ingresos (EE. UU.), en dólares. El resto se arrastra sin límite de años.",
+  "fuente": "IRS Pub. 550 (2025), Capital Losses",
+  "url": "https://www.irs.gov/publications/p550",
+  "consultado": "2026-11-28",
+  "como_se_obtuvo": "Valores tomados de la investigación Impuestos_inversiones_v1.md (corte 28-nov-2026), que cita esta fuente oficial.",
+  "limite": {
+   "soltero": 3000,
+   "jefe": 3000,
+   "casados": 3000,
+   "separado": 1500
+  }
+ },
+ "es_escala_ahorro": {
+  "descripcion": "Escala de la base del ahorro en España desde 2025 (estatal + autonómica). Cada tramo: [hasta (euros; null = en adelante), tasa].",
+  "fuente": "LIRPF arts. 66 y 76 (BOE, texto consolidado al 25-11-2026)",
+  "url": "https://www.boe.es/buscar/act.php?id=BOE-A-2006-20764#a66",
+  "consultado": "2026-11-28",
+  "como_se_obtuvo": "Valores tomados de la investigación Impuestos_inversiones_v1.md (corte 28-nov-2026), que cita esta fuente oficial.",
+  "tramos": [
+   [
+    6000,
+    0.19
+   ],
+   [
+    50000,
+    0.21
+   ],
+   [
+    200000,
+    0.23
+   ],
+   [
+    300000,
+    0.27
+   ],
+   [
+    null,
+    0.3
+   ]
+  ],
+  "retencion_dividendos": 0.19,
+  "tope_compensacion": 0.25,
+  "anios_arrastre": 4
+ },
+ "tratados_dividendos": {
+  "descripcion": "Tasa máxima de retención sobre dividendos según tratado. Primero el país de residencia del inversionista y luego el país que paga el dividendo.",
+  "fuente": "IRS Tax Treaty Table 1 (rev. may-2023) y Tratado MX–EUA art. 10(2)(b)",
+  "url": "https://www.irs.gov/pub/irs-lbi/tax-treaty-table-1.pdf",
+  "consultado": "2026-11-28",
+  "como_se_obtuvo": "Valores tomados de la investigación Impuestos_inversiones_v1.md (corte 28-nov-2026), que cita esta fuente oficial.",
+  "sin_tratado_us": 0.3,
+  "MX": {
+   "US": 0.1
+  },
+  "ES": {
+   "US": 0.15
+  }
+ },
+ "inpc": {
+  "descripcion": "Índice Nacional de Precios al Consumidor (INPC), índice general, mensual. Lo elabora el INEGI; aquí se tomó de la serie SP1 del Sistema de Información Económica del Banco de México.",
+  "fuente": "Banco de México, SIE, cuadro CP154 «Principales índices mensuales», serie SP1 (fuente de los datos: INEGI)",
+  "url": "https://www.banxico.org.mx/SieInternet/consultarDirectorioInternetAction.do?sector=8&accion=consultarCuadro&idCuadro=CP154&locale=es",
+  "descarga": "Exportación CSV del mismo cuadro: POST a https://www.banxico.org.mx/SieInternet/consultarDirectorioInternetAction.do?accion=consultarSeries con idCuadro=CP154, sector=8, series=SP1, anoInicial=2009, anoFinal=2026, formatoCSV.x=5",
+  "consultado": "2026-11-28",
+  "base": "Segunda quincena de julio de 2018 = 100",
+  "primer_mes": "2009-01",
+  "ultimo_mes": "2026-10",
+  "nota": "Valores tal como los publica Banxico (sin redondear ni interpolar). Se incluye 2009 porque la regla pide el mes anterior a la compra.",
+  "serie": {
+   "2009-01": 69.456149,
+   "2009-02": 69.609494,
+   "2009-03": 70.00995,
+   "2009-04": 70.25499,
+   "2009-05": 70.050358,
+   "2009-06": 70.179354,
+   "2009-07": 70.370516,
+   "2009-08": 70.538884,
+   "2009-09": 70.892716,
+   "2009-10": 71.107191,
+   "2009-11": 71.476046,
+   "2009-12": 71.771855,
+   "2010-01": 72.552046,
+   "2010-02": 72.971671,
+   "2010-03": 73.489725,
+   "2010-04": 73.255565,
+   "2010-05": 72.793978,
+   "2010-06": 72.771183,
+   "2010-07": 72.92919,
+   "2010-08": 73.13175,
+   "2010-09": 73.51511,
+   "2010-10": 73.968926,
+   "2010-11": 74.561581,
+   "2010-12": 74.930954,
+   "2011-01": 75.295991,
+   "2011-02": 75.57846,
+   "2011-03": 75.723451,
+   "2011-04": 75.717441,
+   "2011-05": 75.159264,
+   "2011-06": 75.155508,
+   "2011-07": 75.516107,
+   "2011-08": 75.635555,
+   "2011-09": 75.821113,
+   "2011-10": 76.332712,
+   "2011-11": 77.158333,
+   "2011-12": 77.792385,
+   "2012-01": 78.343049,
+   "2012-02": 78.502314,
+   "2012-03": 78.547389,
+   "2012-04": 78.30098,
+   "2012-05": 78.053819,
+   "2012-06": 78.413667,
+   "2012-07": 78.853897,
+   "2012-08": 79.09054,
+   "2012-09": 79.439119,
+   "2012-10": 79.841036,
+   "2012-11": 80.383437,
+   "2012-12": 80.568243,
+   "2013-01": 80.892782,
+   "2013-02": 81.290943,
+   "2013-03": 81.887433,
+   "2013-04": 81.941523,
+   "2013-05": 81.66882,
+   "2013-06": 81.619238,
+   "2013-07": 81.592193,
+   "2013-08": 81.824328,
+   "2013-09": 82.13234,
+   "2013-10": 82.522988,
+   "2013-11": 83.292265,
+   "2013-12": 83.770058,
+   "2014-01": 84.519052,
+   "2014-02": 84.733157,
+   "2014-03": 84.965292,
+   "2014-04": 84.806779,
+   "2014-05": 84.535579,
+   "2014-06": 84.682072,
+   "2014-07": 84.914959,
+   "2014-08": 85.219965,
+   "2014-09": 85.59634,
+   "2014-10": 86.069626,
+   "2014-11": 86.763778,
+   "2014-12": 87.188984,
+   "2015-01": 87.110103,
+   "2015-02": 87.275377,
+   "2015-03": 87.630717,
+   "2015-04": 87.40384,
+   "2015-05": 86.967366,
+   "2015-06": 87.113108,
+   "2015-07": 87.24082,
+   "2015-08": 87.424875,
+   "2015-09": 87.752419,
+   "2015-10": 88.203919,
+   "2015-11": 88.685468,
+   "2015-12": 89.046818,
+   "2016-01": 89.386381,
+   "2016-02": 89.777781,
+   "2016-03": 89.910001,
+   "2016-04": 89.625278,
+   "2016-05": 89.225615,
+   "2016-06": 89.324028,
+   "2016-07": 89.556914,
+   "2016-08": 89.809333,
+   "2016-09": 90.357744,
+   "2016-10": 90.906154,
+   "2016-11": 91.616834,
+   "2016-12": 92.039035,
+   "2017-01": 93.603882,
+   "2017-02": 94.14478,
+   "2017-03": 94.722489,
+   "2017-04": 94.838933,
+   "2017-05": 94.725494,
+   "2017-06": 94.96364,
+   "2017-07": 95.322736,
+   "2017-08": 95.793768,
+   "2017-09": 96.093515,
+   "2017-10": 96.698269,
+   "2017-11": 97.695174,
+   "2017-12": 98.272883,
+   "2018-01": 98.794999699501,
+   "2018-02": 99.17137448164,
+   "2018-03": 99.492156980588,
+   "2018-04": 99.154847046097,
+   "2018-05": 98.994080173087,
+   "2018-06": 99.376464931787,
+   "2018-07": 99.909099104514,
+   "2018-08": 100.492,
+   "2018-09": 100.917,
+   "2018-10": 101.44,
+   "2018-11": 102.303,
+   "2018-12": 103.02,
+   "2019-01": 103.108,
+   "2019-02": 103.079,
+   "2019-03": 103.476,
+   "2019-04": 103.531,
+   "2019-05": 103.233,
+   "2019-06": 103.299,
+   "2019-07": 103.687,
+   "2019-08": 103.67,
+   "2019-09": 103.942,
+   "2019-10": 104.503,
+   "2019-11": 105.346,
+   "2019-12": 105.934,
+   "2020-01": 106.447,
+   "2020-02": 106.889,
+   "2020-03": 106.838,
+   "2020-04": 105.755,
+   "2020-05": 106.162,
+   "2020-06": 106.743,
+   "2020-07": 107.444,
+   "2020-08": 107.867,
+   "2020-09": 108.114,
+   "2020-10": 108.774,
+   "2020-11": 108.856,
+   "2020-12": 109.271,
+   "2021-01": 110.21,
+   "2021-02": 110.907,
+   "2021-03": 111.824,
+   "2021-04": 112.19,
+   "2021-05": 112.419,
+   "2021-06": 113.018,
+   "2021-07": 113.682,
+   "2021-08": 113.899,
+   "2021-09": 114.601,
+   "2021-10": 115.561,
+   "2021-11": 116.884,
+   "2021-12": 117.308,
+   "2022-01": 118.002,
+   "2022-02": 118.981,
+   "2022-03": 120.159,
+   "2022-04": 120.809,
+   "2022-05": 121.022,
+   "2022-06": 122.044,
+   "2022-07": 122.948,
+   "2022-08": 123.803,
+   "2022-09": 124.571,
+   "2022-10": 125.276,
+   "2022-11": 125.997,
+   "2022-12": 126.478,
+   "2023-01": 127.336,
+   "2023-02": 128.046,
+   "2023-03": 128.389,
+   "2023-04": 128.363,
+   "2023-05": 128.084,
+   "2023-06": 128.214,
+   "2023-07": 128.832,
+   "2023-08": 129.545,
+   "2023-09": 130.12,
+   "2023-10": 130.609,
+   "2023-11": 131.445,
+   "2023-12": 132.373,
+   "2024-01": 133.555,
+   "2024-02": 133.681,
+   "2024-03": 134.065,
+   "2024-04": 134.336,
+   "2024-05": 134.087,
+   "2024-06": 134.594,
+   "2024-07": 136.003,
+   "2024-08": 136.013,
+   "2024-09": 136.08,
+   "2024-10": 136.828,
+   "2024-11": 137.424,
+   "2024-12": 137.949,
+   "2025-01": 138.343,
+   "2025-02": 138.726,
+   "2025-03": 139.161,
+   "2025-04": 139.62,
+   "2025-05": 140.012,
+   "2025-06": 140.405,
+   "2025-07": 140.78,
+   "2025-08": 140.867,
+   "2025-09": 141.197,
+   "2025-10": 141.708,
+   "2025-11": 142.645,
+   "2025-12": 143.042,
+   "2026-01": 143.588,
+   "2026-02": 144.307,
+   "2026-03": 145.544,
+   "2026-04": 145.831,
+   "2026-05": 145.527,
+   "2026-06": 145.131,
+   "2026-07": 145.169,
+   "2026-08": 145.462,
+   "2026-09": 146.075,
+   "2026-10": 147.026
+  }
+ },
+ "inpc_faltantes": []
+}
