@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FilingSummary>
+  <Version>3.25</Version>
+  <ReportFormat>html</ReportFormat>
+  <MyReports>
+    <Report instance="ejem-20260930.htm"><IsDefault>false</IsDefault><HtmlFileName>R1.htm</HtmlFileName><LongName>0000001 - Document - Cover Page</LongName><ReportType>Sheet</ReportType><ShortName>Cover Page</ShortName><MenuCategory>Cover</MenuCategory><Position>1</Position></Report>
+    <Report instance="ejem-20260930.htm"><HtmlFileName>R6.htm</HtmlFileName><LongName>9954471 - Disclosure - Segment Information (Policies)</LongName><ShortName>Segment Information (Policies)</ShortName><MenuCategory>Policies</MenuCategory><Position>6</Position></Report>
+    <Report instance="ejem-20260930.htm"><HtmlFileName>R7.htm</HtmlFileName><LongName>9954472 - Disclosure - Segment Information (Tables)</LongName><ShortName>Segment Information (Tables)</ShortName><MenuCategory>Tables</MenuCategory><Position>7</Position></Report>
+    <Report instance="ejem-20260930.htm"><HtmlFileName>R8.htm</HtmlFileName><LongName>9954473 - Disclosure - Revenue from Contracts with Customers (Narrative) (Details)</LongName><ShortName>Revenue from Contracts with Customers (Narrative) (Details)</ShortName><MenuCategory>Details</MenuCategory><Position>8</Position></Report>
+    <Report instance="ejem-20260930.htm"><HtmlFileName>R2.htm</HtmlFileName><LongName>9954480 - Disclosure - Segment Information (Details)</LongName><ShortName>Segment Information (Details)</ShortName><MenuCategory>Details</MenuCategory><Position>20</Position></Report>
+    <Report instance="ejem-20260930.htm"><HtmlFileName>R3.htm</HtmlFileName><LongName>9954481 - Disclosure - Certain Concentrations (Details)</LongName><ShortName>Certain Concentrations (Details)</ShortName><MenuCategory>Details</MenuCategory><Position>21</Position></Report>
+    <Report instance="ejem-20260930.htm"><HtmlFileName>R4.htm</HtmlFileName><LongName>9954482 - Disclosure - Geographic Information - Revenue (Details)</LongName><ShortName>Geographic Information - Revenue (Details)</ShortName><MenuCategory>Details</MenuCategory><Position>22</Position></Report>
+    <Report instance="ejem-20260930.htm"><HtmlFileName>R5.htm</HtmlFileName><LongName>9954483 - Disclosure - Common Stock Repurchases and Dividends (Details)</LongName><ShortName>Common Stock Repurchases and Dividends (Details)</ShortName><MenuCategory>Details</MenuCategory><Position>23</Position></Report>
+    <Report><LongName>All Reports</LongName><ShortName>All Reports</ShortName><ReportType>Book</ReportType></Report>
+  </MyReports>
+</FilingSummary>

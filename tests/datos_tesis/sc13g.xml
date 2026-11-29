@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8"?><edgarSubmission xmlns="http://www.sec.gov/edgar/schedule13g" xmlns:com="http://www.sec.gov/edgar/common">
+  <schemaVersion>X0202</schemaVersion>
+<headerData>
+    <submissionType>SCHEDULE 13G</submissionType>
+    <filerInfo>
+      <filer>
+        <filerCredentials>
+          <cik>0001888888</cik>
+          <ccc>XXXXXXXX</ccc>
+        </filerCredentials>
+      </filer>
+      <liveTestFlag>LIVE</liveTestFlag>
+    </filerInfo>
+  </headerData>
+  <formData>
+    <coverPageHeader>
+      <securitiesClassTitle>Common Stock</securitiesClassTitle>
+      <eventDateRequiresFilingThisStatement>12/31/2025</eventDateRequiresFilingThisStatement>
+      <issuerInfo>
+        <issuerCik>0000999999</issuerCik>
+        <issuerName>Ejemplo Corp</issuerName>
+        <issuerCusips>
+          <issuerCusipNumber>000000AA0</issuerCusipNumber>
+        </issuerCusips>
+        <issuerPrincipalExecutiveOfficeAddress>
+          <com:street1>1 Calle Inventada</com:street1>
+          <com:city>Ciudad</com:city>
+        </issuerPrincipalExecutiveOfficeAddress>
+      </issuerInfo>
+      <designateRulesPursuantThisScheduleFiled>
+        <designateRulePursuantThisScheduleFiled>Rule 13d-1(b)</designateRulePursuantThisScheduleFiled>
+      </designateRulesPursuantThisScheduleFiled>
+    </coverPageHeader>
+    <coverPageHeaderReportingPersonDetails>
+
+      <reportingPersonName>Fondo Inventado Uno LLC</reportingPersonName>
+      <citizenshipOrOrganization>DE</citizenshipOrOrganization>
+      <reportingPersonBeneficiallyOwnedNumberOfShares>
+        <soleVotingPower>7100000</soleVotingPower>
+        <sharedVotingPower>0</sharedVotingPower>
+        <soleDispositivePower>7200000</soleDispositivePower>
+        <sharedDispositivePower>0</sharedDispositivePower>
+      </reportingPersonBeneficiallyOwnedNumberOfShares>
+      <reportingPersonBeneficiallyOwnedAggregateNumberOfShares>7200000.00</reportingPersonBeneficiallyOwnedAggregateNumberOfShares>
+      <classPercent>7.3</classPercent>
+      <typeOfReportingPerson>IA</typeOfReportingPerson>
+    </coverPageHeaderReportingPersonDetails>
+    <coverPageHeaderReportingPersonDetails>
+      <reportingPersonName>Persona Tres</reportingPersonName>
+      <reportingPersonBeneficiallyOwnedAggregateNumberOfShares>5100000.00</reportingPersonBeneficiallyOwnedAggregateNumberOfShares>
+      <classPercent>5.2</classPercent>
+      <typeOfReportingPerson>IN</typeOfReportingPerson>
+    </coverPageHeaderReportingPersonDetails>
+    <items>
+      <item2>
+        <filingPersonName>Fondo Inventado Uno LLC</filingPersonName>
+      </item2>
+      <item4>
+        <amountBeneficiallyOwned>7,200,000 ** Texto largo de la nota que no es un numero.</amountBeneficiallyOwned>
+        <classPercent>7.3</classPercent>
+      </item4>
+    </items>
+    <signatureInformation>
+      <reportingPersonName>Fondo Inventado Uno LLC</reportingPersonName>
+      <signatureDetails>
+        <signature>Persona Cuatro</signature>
+        <title>Apoderado</title>
+        <date>02/10/2026</date>
+      </signatureDetails>
+    </signatureInformation>
+  </formData>
+</edgarSubmission>

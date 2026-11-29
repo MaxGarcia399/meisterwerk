@@ -3084,7 +3084,7 @@ class Manejador(BaseHTTPRequestHandler):
         r = seg[1:]
         if r == ["estado"]:
             solo("GET")
-            return self._json(200, {"ok": True, "version": VERSION, "datos": bib.raiz, "sistema": AQUI, "servidor": "mw.py",
+            return self._json(200, {"ok": True, "version": VERSION, "datos": bib.raiz, "sistema": AQUI, "servidor": "mw.py", "tesis": _modulo("tesis") is not None,
                                     "sec": True, "auto": True, "huella": HUELLA, "inicio": True, "inicio_v2": _modulo("rutas_v2") is not None,
                                     "excel": _modulo("excel_export") is not None, "impuestos": _modulo("impuestos") is not None})
         if r == ["apagar"]:
@@ -3177,6 +3177,11 @@ class Manejador(BaseHTTPRequestHandler):
             return _v2.rutear(self, metodo, r, qv, solo, sys.modules[__name__])
         if r and r[0] in ("cartera", "screener", "tc", "impuestos", "excel"):
             return self._inicio(metodo, r, qv, solo)
+        if r and r[0] == "tesis":  # --- tesis v1
+            T = _modulo("tesis")
+            if T is None:
+                raise MWError("Falta tesis.py junto a mw.py.", 501)
+            return T.rutas(self, metodo, r, qv, solo)
         if r == ["historico"]:
             solo("GET")
             if qv("intervalo") == "1mo":
@@ -3502,6 +3507,12 @@ class ServidorMCP:
         self.precios = precios or PRECIOS
         self.sec = sec or SEC
         self.tools = {t["name"]: t for t in _herramientas()}
+        self._tesis = _modulo("tesis")  # --- tesis v1
+        self._tesis_nombres = set()
+        if self._tesis is not None:
+            _ht = self._tesis.herramientas_mcp()
+            self._tesis_nombres = {t["name"] for t in _ht}
+            self.tools.update({t["name"]: t for t in _ht})
         self._v2 = _modulo("rutas_v2")  # --- inicio v2
         self._v2_nombres = self._v2.NOMBRES_MCP if self._v2 is not None else ()
         if self._v2 is not None:
@@ -3570,6 +3581,8 @@ class ServidorMCP:
             return b.llenar_sec(a["ticker_o_id"], a.get("carpeta"), a.get("anios") or 10, sec=self.sec)
         if nombre == "crear_carpeta":
             return b.crear_carpeta(a["nombre"])
+        if nombre in getattr(self, "_tesis_nombres", ()):  # --- tesis v1
+            return self._tesis.ejecutar_mcp(self.bib, nombre, a)
         raise ErrorProtocolo(-32602, "Herramienta desconocida: %s" % nombre)
 
     def _llamar(self, params):

@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="ISO-8859-1" ?>
+<feed xmlns="http://www.w3.org/2005/Atom">
+  <author><email>webmaster@ejemplo.invalid</email><name>Webmaster</name></author>
+  <company-info><cik>0000999999</cik><conformed-name>Ejemplo Corp</conformed-name></company-info>
+  <entry>
+    <category label="form type" scheme="https://www.sec.gov/" term="8-K" />
+    <content type="text/xml"><accession-number>0000999999-26-000009</accession-number><filing-date>2026-10-28</filing-date><items-desc>items 2.02 and 9.01</items-desc></content>
+    <id>urn:tag:sec.gov,2008:accession-number=0000999999-26-000009</id>
+    <link href="https://www.sec.gov/Archives/edgar/data/999999/000099999926000009/0000999999-26-000009-index.htm" rel="alternate" type="text/html" />
+    <summary type="html">TEXTO DEL RESUMEN QUE NO SE GUARDA</summary>
+    <title>8-K  - Current report</title>
+    <updated>2026-10-28T16:05:11-04:00</updated>
+  </entry>
+  <entry>
+    <category label="form type" scheme="https://www.sec.gov/" term="8-K" />
+    <id>urn:tag:sec.gov,2008:accession-number=0000999999-26-000005</id>
+    <link href="https://www.sec.gov/Archives/edgar/data/999999/000099999926000005/0000999999-26-000005-index.htm" rel="alternate" type="text/html" />
+    <title>8-K  - Current report</title>
+    <updated>2026-05-11T08:01:00-04:00</updated>
+  </entry>
+  <entry>
+    <link href="javascript:malo()" rel="alternate" />
+    <title>Entrada con enlace malo</title>
+    <updated>2026-05-01T08:01:00-04:00</updated>
+  </entry>
+</feed>

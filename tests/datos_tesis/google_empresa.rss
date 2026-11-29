@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:media="http://search.yahoo.com/mrss/">
+<channel>
+<generator>NFE/5.0</generator>
+<title>"Ejemplo Corp" when:14d - Google News</title>
+<link>https://news.google.com/search?q=%22Ejemplo+Corp%22</link>
+<language>en-US</language>
+<copyright>Copyright © 2026 Google. All rights reserved. This XML feed is made available solely for the purpose of rendering Google News results within a personal feed reader for personal, non-commercial use. Any other use of the feed is expressly prohibited.</copyright>
+<description>Google News</description>
+<item>
+<title>Ejemplo Corp raises full-year outlook after strong widget demand - Diario Inventado</title>
+<link>https://news.google.com/rss/articles/AAA111?oc=5</link>
+<guid isPermaLink="false">AAA111</guid>
+<pubDate>Wed, 25 Nov 2026 14:30:00 GMT</pubDate>
+<description>&lt;a href="https://news.google.com/rss/articles/AAA111"&gt;TEXTO DE LA NOTA QUE NO SE GUARDA&lt;/a&gt;</description>
+<source url="https://diario-inventado.example">Diario Inventado</source>
+</item>
+<item>
+<title>Why Ejemplo Corp shares fell this week - Revista Ficticia</title>
+<link>https://news.google.com/rss/articles/BBB222?oc=5</link>
+<pubDate>Fri, 20 Nov 2026 09:00:00 GMT</pubDate>
+<source url="https://revista-ficticia.example">Revista Ficticia</source>
+</item>
+<item>
+<title>Nota repetida - Revista Ficticia</title>
+<link>https://news.google.com/rss/articles/BBB222?oc=5</link>
+<pubDate>Fri, 20 Nov 2026 09:00:00 GMT</pubDate>
+<source url="https://revista-ficticia.example">Revista Ficticia</source>
+</item>
+<item>
+<title>Nota con enlace malo</title>
+<link>javascript:malo()</link>
+<pubDate>no es fecha</pubDate>
+</item>
+</channel>
+</rss>

@@ -1,0 +1,26 @@
+{
+ "nota": "Qué archivo de esta carpeta responde a cada dirección. Todo es inventado: empresa «Ejemplo Corp», ticker EJEM, CIK 0000999999.",
+ "exactas": {
+  "https://data.sec.gov/submissions/CIK0000999999.json": "submissions.json",
+  "https://data.sec.gov/api/xbrl/companyfacts/CIK0000999999.json": "companyfacts.json",
+  "https://www.sec.gov/Archives/edgar/data/999999/000099999926000010/ejem-20260930.htm": "ejem-20260930.htm",
+  "https://www.sec.gov/Archives/edgar/data/999999/000099999925000010/ejem-20250930.htm": "ejem-20250930.htm",
+  "https://www.sec.gov/Archives/edgar/data/999999/000099999926000007/ejem-20260630.htm": "ejem-20260630.htm",
+  "https://www.sec.gov/Archives/edgar/data/999999/000099999926000009/ejem-8k.htm": "ejem-8k.htm",
+  "https://www.sec.gov/Archives/edgar/data/999999/000099999926000010/FilingSummary.xml": "FilingSummary.xml",
+  "https://www.sec.gov/Archives/edgar/data/999999/000099999926000010/R2.htm": "R2.htm",
+  "https://www.sec.gov/Archives/edgar/data/999999/000099999926000010/R3.htm": "R3.htm",
+  "https://www.sec.gov/Archives/edgar/data/999999/000099999926000010/R4.htm": "R4.htm",
+  "https://www.sec.gov/Archives/edgar/data/999999/000099999926000010/R5.htm": "R5.htm",
+  "https://www.sec.gov/Archives/edgar/data/999999/000199999126000001/form4_compra.xml": "form4_compra.xml",
+  "https://www.sec.gov/Archives/edgar/data/999999/000199999226000002/form4_venta.xml": "form4_venta.xml",
+  "https://www.sec.gov/Archives/edgar/data/999999/000188888826000003/primary_doc.xml": "sc13g.xml",
+  "https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&CIK=0000999999&type=8-K&dateb=&owner=include&count=20&output=atom": "edgar.atom"
+ },
+ "prefijos": [
+  ["https://news.google.com/rss/search?q=%22Ejemplo+Corp%22", "google_empresa.rss"],
+  ["https://news.google.com/rss/search?q=Industrial", "google_sector.rss"],
+  ["https://efts.sec.gov/LATEST/search-index?keysTyped=EJEM", "efts_ejem.json"],
+  ["https://efts.sec.gov/LATEST/search-index?keysTyped=", "efts_vacio.json"]
+ ]
+}
