@@ -2042,14 +2042,19 @@ html[data-l3] .i2-bc.l3-tc.i2-on,html[data-l3] .mcaja.i2 .i2-bc.i2-on{background
 })();
 </script>
 <style id="l3-v27">
-/* ---------- v27: modo claro de la piel nueva ---------- */
-html[data-l3][data-modo="claro"] body{background:#F1EFEA}
-html[data-l3][data-modo="claro"] .l3-bar,html[data-l3][data-modo="claro"] .l3-pie,html[data-l3][data-modo="claro"] .l3-partes,
-html[data-l3][data-modo="claro"] .col>.top,html[data-l3][data-modo="claro"] #inicio.i2,html[data-l3][data-modo="claro"] .mcaja.i2,
-html[data-l3][data-modo="claro"] .l3-capa,html[data-l3][data-modo="claro"] .menu{filter:invert(1) hue-rotate(180deg) saturate(1.35) contrast(.95) brightness(.985)}
+/* ---------- v27 r2: modo claro de la piel nueva ---------- */
+html[data-l3][data-modo="claro"] body{background:#F4F2EE}
+html[data-l3][data-modo="claro"] .l3-bar,html[data-l3][data-modo="claro"] .l3-pie,html[data-l3][data-modo="claro"] .l3-partes,html[data-l3][data-modo="claro"] .col>.top,html[data-l3][data-modo="claro"] #inicio.i2,html[data-l3][data-modo="claro"] .mcaja.i2,html[data-l3][data-modo="claro"] .l3-capa,html[data-l3][data-modo="claro"] .menu{filter:invert(1) hue-rotate(180deg)}
 /* lo que ya vive dentro de una zona invertida no se invierte dos veces */
 html[data-l3][data-modo="claro"] .l3-bar .l3-capa,html[data-l3][data-modo="claro"] #inicio.i2 .l3-capa,html[data-l3][data-modo="claro"] #inicio.i2 .mcaja.i2,
 html[data-l3][data-modo="claro"] .col>.top .l3-partes,html[data-l3][data-modo="claro"] .l3-bar .menu,html[data-l3][data-modo="claro"] .col>.top .menu{filter:none}
+/* se ven con sus colores de siempre (se invierten de vuelta): el mapa de cuadros, las muestras de color y la escalera */
+html[data-l3][data-modo="claro"] #inicio.i2 .i2-fzm,html[data-l3][data-modo="claro"] .l3-pie .l3-ley i,html[data-l3][data-modo="claro"] .l3-pie .i2-gr2,
+html[data-l3][data-modo="claro"] .l3-zz>i,html[data-l3][data-modo="claro"] .l3-esc,html[data-l3][data-modo="claro"] .l3-wT s,html[data-l3][data-modo="claro"] .l3-wP>i,
+html[data-l3][data-modo="claro"] .i2-bk,html[data-l3][data-modo="claro"] .l3-tp .l3-h>i{filter:invert(1) hue-rotate(180deg)}
+html[data-l3][data-modo="claro"] #inicio.i2 .i2-fzm{outline:1px solid #2B323D}
+/* contornos y rayas un punto más marcados sobre papel */
+html[data-l3][data-modo="claro"] .l3-bar{border-bottom-color:#59616E}
 .l3-wM{box-sizing:border-box;height:28px;align-self:center;display:flex;align-items:center;gap:6px;padding:0 10px;border:1px solid #2B323D;background:#0A0D12;font:600 10.5px var(--fNum);letter-spacing:.08em;color:var(--acc);cursor:pointer;flex:none}
 .l3-wM:hover{background:var(--l3hov);border-color:var(--l3azul);color:#fff}.l3-wM i{width:10px;height:10px;border-radius:50%;display:block;border:1.5px solid currentColor;background:linear-gradient(90deg,currentColor 50%,transparent 50%)}
 </style>
@@ -7566,11 +7571,25 @@ El programa es ${mw} (Python 3.9 o más nuevo, sin dependencias; en Mac o Linux 
 </script>
 <script id="l3-v27js">
 (function () {
+  var ZON = 'html[data-l3][data-modo="claro"] .l3-bar,html[data-l3][data-modo="claro"] .l3-pie,html[data-l3][data-modo="claro"] .l3-partes,html[data-l3][data-modo="claro"] .col>.top,html[data-l3][data-modo="claro"] #inicio.i2,html[data-l3][data-modo="claro"] .mcaja.i2,html[data-l3][data-modo="claro"] .l3-capa,html[data-l3][data-modo="claro"] .menu', hoja = document.createElement('style'); hoja.id = 'l3-v27-col';
   function modo() { return document.documentElement.dataset.modo === 'claro' ? 'claro' : 'oscuro'; }
+  function rgb(h) { h = String(h).replace('#', ''); return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)]; }
+  function hex(c) { return '#' + c.map(function (v) { v = Math.max(0, Math.min(255, Math.round(v))); return (v < 16 ? '0' : '') + v.toString(16); }).join(''); }
+  // el color que hay que ESCRIBIR para que, ya invertido por el filtro, se vea como «t»
+  function alReves(t) { var c = rgb(t).map(function (v) { return 255 - v; }); return hex([-0.574 * c[0] + 1.43 * c[1] + 0.144 * c[2], 0.426 * c[0] + 0.43 * c[1] + 0.144 * c[2], 0.426 * c[0] + 1.43 * c[1] - 0.856 * c[2]]); }
+  function luz(c) { var x = c.map(function (v) { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }); return 0.2126 * x[0] + 0.7152 * x[1] + 0.0722 * x[2]; }
+  function firme(a) { var c = rgb(a), k = 0; while ((1.05) / (luz(c) + 0.05) < 4.8 && k < 40) { c = c.map(function (v) { return v * 0.94; }); k++; } return hex(c); }
+  function colores() { var a = '#DD4F12'; try { var t = window.MWTemas && window.MWTemas.actual && window.MWTemas.actual(); if (t && /^#[0-9a-f]{6}$/i.test(t.acento)) a = t.acento; } catch (e) { /* sin registro: naranja */ }
+    var T = firme(a), tc = rgb(T), suave = 'rgba(' + rgb(alReves(T)).join(',') + ',.16)';
+    hoja.textContent = ZON + '{--acc:' + alReves(T) + ';--keyInk:' + alReves(T) + ';--accInk:#000;--accSoft:' + suave + ';--ink:' + alReves('#15181D') + ';--ink2:' + alReves('#343A45') + ';--muted:' + alReves('#5B6270')
+      + ';--good:' + alReves('#0B7A4B') + ';--bad:' + alReves('#B3261E') + ';--warn:' + alReves('#8A5A00') + ';--edit:' + alReves('#7A4E00') + ';--l3azul:' + alReves('#1F5FB0') + ';--l3hov:' + alReves('#DCE8FA') + ';--hover:' + alReves('#DCE8FA')
+      + ';--head:' + alReves(hex([tc[0] * .10 + 222, tc[1] * .10 + 218, tc[2] * .10 + 210])) + ';--line:' + alReves('#C9C4BA') + ';--line2:' + alReves('#DEDAD2') + '}'; }
   function pon() { var b = document.querySelector('.l3-bar'); if (!b) return; var x = b.querySelector('.l3-wM'), t = modo() === 'claro' ? 'OSCURO' : 'CLARO';
     if (!x) { x = document.createElement('a'); x.className = 'l3-wM'; x.setAttribute('data-l3modo', '1'); x.setAttribute('data-accion', 'tema'); x.title = 'Cambiar entre modo claro y oscuro'; var c = b.querySelector('.l3-wA'); if (c) b.insertBefore(x, c); else b.appendChild(x); }
     if (x.getAttribute('data-t') !== t) { x.setAttribute('data-t', t); x.innerHTML = '<i></i>' + t; } }
-  function listo() { pon(); new MutationObserver(pon).observe(document.body, { childList: true, subtree: true }); new MutationObserver(pon).observe(document.documentElement, { attributes: true, attributeFilter: ['data-modo'] }); }
+  function listo() { document.head.appendChild(hoja); colores(); pon(); new MutationObserver(pon).observe(document.body, { childList: true, subtree: true });
+    new MutationObserver(function () { colores(); pon(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-modo'] });
+    try { if (window.MWTemas && window.MWTemas.alCambiar) window.MWTemas.alCambiar(function () { colores(); }); } catch (e) { /* sin registro */ } }
   if (document.body) listo(); else document.addEventListener('DOMContentLoaded', listo);
 })();
 </script>
