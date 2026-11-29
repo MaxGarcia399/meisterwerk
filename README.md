@@ -101,13 +101,14 @@ python -I test_excel.py
 
 ## Estado
 
-Versión 1.2. Funciona:
+Versión 1.3. Funciona:
 
 - **Cuantitativo:** estados financieros, 9 áreas de análisis, valuación DCF con 3 escenarios y precios en vivo.
 - **Tesis** (en cada empresa): evidencia a la izquierda y tu tesis a la derecha, por pasos, con citas, checklist, reportes de la SEC, expediente y noticias.
 - **Mapa** (lo primero que ves): todas tus empresas de un vistazo, coloreadas por qué tan lejos está el precio de tu valuación o por cómo se mueve el mercado. Panel fijo con Vista y Filtros, y dos formas más de ver lo mismo: Escalera y Tabla.
 - **Buscador** (Ctrl K): abre, compra o agrega una empresa, o te lleva a impuestos, documentos o tu perfil.
 - **Archivero:** tus análisis por carpetas, con su avance y sus acciones (abrir, comprar, Excel, mover, compartir, duplicar).
+- **Perfiles:** varios en la misma instalación, cada uno con sus empresas y su dinero; se comparten o actualizan pasando un archivo.
 - **Perfil:** todo lo que no es análisis. Cuentas por broker con sus comisiones y efectivo, impuestos estimados por cuenta (México, EE. UU. o España), documentos con vencimientos y guía, y rendimiento.
 - **Excel:** cada análisis en un libro con el mismo diseño.
 - Screener de terminal y conector para IA.

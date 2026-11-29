@@ -345,11 +345,19 @@ def bibliotecas_de_ias():
     return out
 
 
+def _raiz_instalacion(datos):  # --- perfiles v1
+    """Los conectores apuntan a la biblioteca de la instalación (el programa elige solo el perfil activo), nunca a la carpeta de un perfil."""
+    r = os.path.abspath(str(datos))
+    papa = os.path.dirname(r)
+    return os.path.dirname(papa) if os.path.basename(papa) == ".perfiles" else r
+
+
 def revisar_conectores(datos):
     """Las IA conectadas que no usan esta biblioteca se reconectan a ella (con respaldo de su configuración).
     Devuelve [{id, nombre, ok, detalle}] de las que se arreglaron."""
     if os.environ.get("MEISTERWERK_NO_TOCAR_IA"):
         return []
+    datos = _raiz_instalacion(datos)
     objetivo = os.path.normcase(os.path.abspath(datos))
     malas = [b["id"] for b in bibliotecas_de_ias()
              if not b["datos"] or os.path.normcase(os.path.abspath(b["datos"])) != objetivo]
@@ -358,6 +366,7 @@ def revisar_conectores(datos):
 
 def conectar(ids, quitar=False, datos=None):
     """Conecta (o desconecta) las IA con esos ids, apuntando a la biblioteca `datos`. Devuelve [{id, nombre, ok, detalle}]."""
+    datos = _raiz_instalacion(datos) if datos else datos
     res = []
     for c in clientes():
         if c.id not in ids:

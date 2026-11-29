@@ -2041,6 +2041,59 @@ html[data-l3] .i2-bc.l3-tc.i2-on,html[data-l3] .mcaja.i2 .i2-bc.i2-on{background
   else poner(DEF, { silencio: true, origen: 'servidor' });
 })();
 </script>
+<style id="mwp-css">
+/* ---------- v21: perfiles (tarjetas, diálogos, práctica) ---------- */
+/* Prefijo mwp-. Los colores salen de las variables del tema (--panel, --line, --ink, --acc…): un modo claro las cubre. */
+.mwp-velo{position:fixed;inset:0;z-index:200;display:grid;place-items:center;background:var(--bg);color:var(--ink2);font:600 13px/1.4 'IBM Plex Mono',Consolas,monospace;letter-spacing:.06em;text-transform:uppercase}
+/* tarjetas */
+.l3-tps.mwp-tps{grid-template-columns:repeat(3,1fr);max-height:236px;overflow:auto;align-content:start}
+.l3-tp.mwp-tp{align-content:start;border-left-color:var(--mwpc,var(--cc))}.l3-tp.mwp-tp:hover{border-left-color:var(--mwpc,var(--cc))}.l3-tp.mwp-tp.l3-on{border-color:var(--mwpc,var(--cc))}
+.mwp-tp .l3-h i{background:var(--mwpc,var(--cc))}.mwp-tp .l3-e{color:var(--mwpc,var(--cc))}
+.l3-tp.l3-ch .mwp-pr{display:none}
+.mwp-tp .l3-e{display:flex;align-items:center;gap:8px;min-width:0}.mwp-tp .l3-e span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mwp-tp .l3-e u{text-decoration:none;font:600 9.5px var(--fNum);letter-spacing:.04em;color:var(--muted);text-transform:uppercase;cursor:pointer;padding:1px 4px}.mwp-tp .l3-e u:hover{color:var(--ink);background:var(--l3hov)}
+.mwp-tp:not(.l3-on) .l3-e span{color:var(--ink2)}.mwp-tp:not(.l3-on):hover .l3-e span{color:var(--mwpc,var(--cc))}
+.mwp-pr{font:700 8.5px var(--fNum);font-style:normal;letter-spacing:.08em;color:var(--warn);border:1px solid var(--warn);padding:0 4px;white-space:nowrap}
+.l3-tp.mwp-tp.l3-ch .l3-h b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.l3-tp.l3-mas.mwp-nv{cursor:pointer;color:var(--acc)}.l3-tp.l3-mas.mwp-nv:hover{background:var(--l3hov);border-color:var(--l3azul);color:var(--ink)}
+.mwp-mas{display:block;padding:3px 8px;font:600 10px var(--fNum);color:var(--acc);cursor:pointer}
+.l3-pfps{max-height:156px;overflow:auto}
+.mwp-ops{display:flex;flex-wrap:wrap;gap:1px;background:var(--line);border-top:1px solid var(--line);flex:none}
+.mwp-ops span{flex:1 1 auto;height:24px;display:grid;place-items:center;padding:0 10px;background:var(--panel2);font:700 10.5px var(--fNum);letter-spacing:.04em;color:var(--acc);cursor:pointer;white-space:nowrap;text-transform:uppercase}
+.mwp-ops span:hover{background:var(--l3hov);color:var(--ink)}.mwp-ops span.mwp-des{color:var(--warn)}
+/* práctica y sin montos */
+.mwp-banda{flex:none;padding:4px 10px;font:500 11px/1.4 var(--fNum);color:var(--ink2);background:var(--panel2);border-bottom:1px solid var(--line)}
+.mwp-banda b{font-weight:700;letter-spacing:.08em;color:var(--ink);margin-right:8px}
+.mwp-banda.mwp-bp{color:var(--warn);background:var(--warnSoft)}.mwp-banda.mwp-bp b{color:var(--accInk);background:var(--warn);padding:0 6px}
+.mwp-banda.mwp-bd{border:1px solid var(--line);border-bottom:0;background:var(--panel)}
+/* diálogos */
+.i2-md.mwp-md{max-width:96vw;max-height:calc(92vh / var(--i2z,1));overflow:hidden}
+.mwp-md .mwp-mb{overflow:auto;min-height:0;gap:10px;font-size:12px;line-height:1.45;color:var(--ink2)}
+.mwp-g2{display:grid;grid-template-columns:330px minmax(0,1fr);gap:18px}.mwp-g2>div{display:grid;gap:8px;align-content:start;min-width:0}.mwp-g2.mwp-g2i{grid-template-columns:1fr 1fr}
+.mwp-fl{display:grid;gap:4px}.mwp-fl label,.mwp-sub{font:700 9.5px var(--fNum);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.i2-ed.mwp-in{height:30px;font-size:14px;width:100%;box-sizing:border-box}
+.mwp-cols{display:flex;flex-wrap:wrap;gap:5px}
+.mwp-sw{display:inline-flex;align-items:center;gap:5px;height:24px;padding:0 5px;border:1px solid var(--line);cursor:pointer;color:var(--muted);font-size:10px}.mwp-sw i{width:16px;height:16px;background:var(--cc)}
+.mwp-sw:hover{border-color:var(--l3azul)}.mwp-sw.mwp-on{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink);color:var(--ink)}
+.mwp-ck{display:grid;grid-template-columns:18px minmax(0,1fr);gap:6px;align-items:start;padding:5px 7px;border:1px solid var(--line);cursor:pointer;user-select:none}
+.mwp-ck+.mwp-ck{margin-top:-1px}.mwp-ck i{font-style:normal;color:var(--muted);font:14px/1.2 var(--fNum)}.mwp-ck b{display:block;font:600 12px var(--fNum);color:var(--ink)}.mwp-ck small{display:block;font-size:10.5px;color:var(--muted);line-height:1.4}
+.mwp-ck:hover{border-color:var(--l3azul);position:relative}.mwp-ck.mwp-on{border-color:var(--acc);background:var(--accSoft);position:relative}.mwp-ck.mwp-on i{color:var(--acc)}
+.mwp-ck.mwp-off{cursor:default;opacity:.75}.mwp-ck.mwp-off:hover{border-color:var(--acc)}
+.mwp-res{display:grid;gap:5px;padding:8px 10px;border:1px solid var(--line);background:var(--panel2)}
+.mwp-ul{margin:0;padding:0 0 0 16px;display:grid;gap:2px;color:var(--ink)}.mwp-ul.mwp-no{color:var(--muted)}
+.mwp-nt{font-size:10.5px;color:var(--muted);line-height:1.45}.mwp-tx{color:var(--ink2)}.mwp-tx b{color:var(--ink)}
+.mwp-al{padding:6px 9px;border:1px solid var(--warn);color:var(--warn);font-size:11px;background:var(--warnSoft)}
+.i2-k.mwp-no{opacity:.45;cursor:default!important}
+.mwp-drop{display:grid;place-items:center;gap:3px;padding:20px 12px;border:1px dashed var(--muted);cursor:pointer;text-align:center}.mwp-drop input{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
+.mwp-drop b{font:700 12px var(--fNum);letter-spacing:.06em;color:var(--acc);text-transform:uppercase}.mwp-drop small{color:var(--muted);font-size:11px}.mwp-drop:hover,.mwp-drop.mwp-on{border-color:var(--l3azul);background:var(--l3hov)}.mwp-drop:hover b,.mwp-drop:hover small{color:var(--ink)}
+.mwp-pn{display:flex;align-items:center;gap:9px}.mwp-pn i{font-style:normal;flex:none;width:30px;height:30px;display:grid;place-items:center;color:var(--accInk);font:700 11.5px var(--fNum)}.mwp-pn b{display:block;color:var(--ink);font:700 13px var(--fNum)}.mwp-pn small{color:var(--muted);font-size:10.5px}
+.mwp-lst{max-height:150px;overflow:auto;border:1px solid var(--line)}
+.mwp-an{display:grid;grid-template-columns:16px 78px minmax(0,1fr) auto;gap:7px;align-items:center;min-height:23px;padding:0 7px;border-bottom:1px solid var(--line2);font-size:11px;cursor:pointer;white-space:nowrap}
+.mwp-an i{font-style:normal;color:var(--muted)}.mwp-an b{color:var(--ink);overflow:hidden;text-overflow:ellipsis}.mwp-an span{overflow:hidden;text-overflow:ellipsis}.mwp-an small{color:var(--muted);font-size:10px}
+.mwp-an.mwp-on i{color:var(--acc)}.mwp-an:hover{background:var(--l3hov);color:var(--ink)}.mwp-an.mwp-fijo{cursor:default}.mwp-an.mwp-fijo:hover{background:none;color:inherit}
+.mwp-lp .mwp-an{grid-template-columns:8px 34px minmax(0,1fr) auto auto;min-height:28px}.mwp-lp .mwp-an i{width:8px;height:18px}.mwp-an u{text-decoration:none;color:var(--acc);font-weight:700;text-transform:uppercase;font-size:10px;cursor:pointer;padding:2px 6px}.mwp-an u:hover{background:var(--l3hov);color:var(--ink)}
+@media(max-width:899px){.mwp-g2,.mwp-g2.mwp-g2i{grid-template-columns:1fr}}
+</style>
 <style id="l3-v27">
 /* ---------- v27 r2: modo claro de la piel nueva ---------- */
 html[data-l3][data-modo="claro"] body{background:#F4F2EE}
@@ -5283,7 +5336,7 @@ El programa es ${mw} (Python 3.9 o más nuevo, sin dependencias; en Mac o Linux 
   const IN = { cart: null, sello: '', res: null, propuestas: [], filas: [], mapa: { hora: '', siguiente: 60 }, carpetas: [], v2: null, cargado: 0, cargando: false, error: '', op: null, tipos: TIPOS_CTA };
   const I2 = { vistas: {}, campos: {}, cache: {}, rev: 1, ui: {}, alEsc: [], alTecla: [] };
   try { I2.ui = JSON.parse(localStorage.getItem(LSU)) || {}; } catch (e) { I2.ui = {}; }
-  const recordarUi = () => { try { localStorage.setItem(LSU, JSON.stringify(I2.ui)); } catch (e) { /* sin espacio */ } };
+  let recordarUi = () => { try { localStorage.setItem(LSU, JSON.stringify(I2.ui)); } catch (e) { /* sin espacio */ } };
   const conInicio = () => Almacen.modo === 'disco' && !!(Almacen.info && Almacen.info.inicio);
   const conV2 = () => conInicio() && IN.v2 === true;
   const carteraVacia = () => ({ schema: 2, perfil: { residencia: 'MX', us_estado_civil: 'soltero', us_ingreso_gravable: null, us_tasa_ordinaria: null, mx_otros_ingresos: null, w8ben_firma: null }, ajustes: { margen_venta: 0.15 }, cuentas: [], operaciones: [], valores: {}, objetivos: {}, documentos: [], planes: [] });
@@ -7001,7 +7054,7 @@ El programa es ${mw} (Python 3.9 o más nuevo, sin dependencias; en Mac o Linux 
   const L3 = { menu: null, pal: false, palQ: '', palI: 0, orden: '', desc: false, arch: { nueva: false, mover: false, ren: false, papelera: null, verPap: false }, bib: null, bibT: 0, pidio: false, temaListo: false };
   if (!I2.ui.l3 || typeof I2.ui.l3 !== 'object') I2.ui.l3 = {};
   const l3ui = I2.ui.l3; // lo que se recuerda entre sesiones: orden de la escalera, tema de filtros, carpeta del archivero
-  const L3_PERFIL = 'Personal'; // el único perfil que existe hoy (la cartera de la biblioteca)
+  let L3_PERFIL = 'Personal'; // el nombre del perfil activo (lo pone el módulo de perfiles, v21)
   const L3_PF = [['pf', 'Todo junto'], ['car', 'Cuentas'], ['imp', 'Impuestos'], ['docs', 'Documentos'], ['inicio', 'Rendimiento']];
   // las pestañas de una empresa son las pantallas que ya existían, con su nombre (la valuación vive dentro del Dashboard)
   const L3_PARTES = [['DASHBOARD', 'dash', 'precio, valuación y resultados'], ['ESTADOS', 'est', 'income · balance · cash flow'], ['ANÁLISIS', 'ana', '9 áreas con sus métricas'], ['HISTORIAL', 'hist', 'versiones guardadas'], ['TESIS', 'tesis', 'evidencia y escritura · 14 pasos']];
@@ -7032,7 +7085,7 @@ El programa es ${mw} (Python 3.9 o más nuevo, sin dependencias; en Mac o Linux 
       <div class="l3-wTs">${tabs}${L3.resto.length ? `<span class="l3-wT l3-mn${L3.menu === 'mas' ? ' l3-ac' : ''}" data-accion="l3-menu" data-m="mas" title="Las demás empresas abiertas"><b>${L3.resto.length}</b>más ▾</span>` : ''}<span class="l3-wT l3-mas" data-accion="l3-pal" title="Abrir otra empresa">+</span></div>
       <div class="l3-wB" data-accion="l3-pal" title="Buscar una empresa, ir a una parte, registrar una compra o agregar una empresa nueva">${l3Sv('lupa', 14)}Buscar, abrir o agregar…<kbd>Ctrl K</kbd></div>
       <a class="l3-wA${L3.menu === 'av' ? ' l3-on' : ''}" data-accion="l3-menu" data-m="av" title="${av.length ? av.length + (av.length === 1 ? ' aviso' : ' avisos') : 'Sin avisos'}">${l3Sv('camp', 16)}${av.length ? `<b>${av.length}</b>` : ''}</a>
-      <a class="l3-wP${L3.menu === 'pf' || lugar === 'perfil' ? ' l3-on' : ''}" data-accion="l3-menu" data-m="pf" title="Tu perfil: cuentas, impuestos, documentos, rendimiento y ajustes"><i>${ini}</i><div><b>${pat && ok(pat.total_local) ? iN(pat.total_local) : '–'}</b><span>${esc(L3_PERFIL.toUpperCase())} ▾</span></div></a>`);
+      <a class="l3-wP${L3.menu === 'pf' || lugar === 'perfil' ? ' l3-on' : ''}" data-accion="l3-menu" data-m="pf" title="Tu perfil: cuentas, impuestos, documentos, rendimiento y ajustes"><i${mwpIniEstilo(mwpAct())}>${esc(mwpAct().iniciales || ini)}</i><div><b>${pat && ok(pat.total_local) ? iN(pat.total_local) : '–'}</b><span>${esc(L3_PERFIL.toUpperCase())}${mwpAct().tipo === 'practica' ? ' · PRÁCTICA' : ''} ▾</span></div></a>`);
     if (!caja) requestAnimationFrame(() => { if (el.querySelector('.l3-wTs') && abiertos.length) l3Barra(); }); // ya hay caja: se mide de verdad cuántas pestañas caben
   }
   // ----- el pie: una línea de ayuda según el lugar
@@ -7362,7 +7415,7 @@ El programa es ${mw} (Python 3.9 o más nuevo, sin dependencias; en Mac o Linux 
   function l3Marco(k, h) {
     const item = ([s, t], i) => `<a class="${secc === s ? 'l3-on' : ''}" data-accion="l3-go" data-s="${s}"><b>${i})</b><span>${t}</span></a>`;
     return `<div class="l3 l3-pf"><div class="l3-pfm">${l3Kpis()}<div class="l3-pfb"><div class="l3-qN l3-pfn"><div class="l3-qH">Lo tuyo</div>${L3_PF.map(item).join('')}
-      <div class="l3-qH" style="margin-top:8px">Perfiles</div><div class="l3-pfps">${l3TarjPerfil(true)}</div><a class="l3-off" title="Varios perfiles todavía no existe: llega en una versión siguiente"><b>+</b><span>Nuevo perfil</span><em>próximamente</em></a>
+      <div class="l3-qH" style="margin-top:8px">Perfiles</div><div class="l3-pfps">${mwpTarjetas(true)}</div>${mwpMarcoOps()}
       <div class="l3-qH" style="margin-top:8px">Este perfil</div><a class="${secc === 'aju' ? 'l3-on' : ''}" data-accion="l3-go" data-s="aju"><b>⚙</b><span>Ajustes</span></a><a data-accion="i2-xl-cartera" data-anio="${iniAnio()}" title="Operaciones, posiciones, ganancias, dividendos e impuestos en un Excel"><b>↓</b><span>Excel de mi cartera</span></a>
       <div class="l3-nt">País fiscal ${esc(PAIS_T[(IN.cart || carteraVacia()).perfil.residencia] || '')} · ${iniAnio()}<br>Estimado, no sustituye a tu contador</div></div>
       <div class="l3-pfc l3-pfc-${k}">${h}</div></div></div></div>`;
@@ -7418,7 +7471,7 @@ El programa es ${mw} (Python 3.9 o más nuevo, sin dependencias; en Mac o Linux 
       ['IMPUESTOS ' + iniAnio(), ok(T.por_pagar) ? iN(T.por_pagar) : conV2() ? (imp ? 'por definir' : '…') : '–', pago ? pago.t : 'por pagar · estimado', ok(T.por_pagar) && T.por_pagar > 0.5 ? 'mid' : '', 'imp'],
       ['DOCUMENTOS', l3Docs() ? String(toca.length) : '…', doc ? doc.t + (doc.s ? ' · ' + doc.s : '') : toca.length ? 'por hacer' : 'todo al día', toca.length ? 'mid' : '', 'docs'],
       ['RENDIMIENTO', ok(d12.pct) ? iP(d12.pct, 1) : '–', '12 meses · plan de ventas', clsG(d12.pct), 'inicio']];
-    return `<div class="l3-aD" style="right:0;top:40px;width:700px"><div class="l3-qH">Tus perfiles <small>cada uno con sus cuentas, impuestos y documentos</small></div><div class="l3-tps">${l3TarjPerfil(false)}${l3TarjNuevo}</div>
+    return `<div class="l3-aD" style="right:0;top:40px;width:700px"><div class="l3-qH">Tus perfiles <small>cada uno con sus cuentas, impuestos y documentos</small></div>${mwpMenuTarjetas()}
       <div class="l3-qH">Lo tuyo en ${esc(L3_PERFIL)}</div><div class="l3-tls">${tiles.map((t) => `<div class="l3-tlo" data-accion="l3-go" data-s="${t[4]}"><span>${t[0]}</span><b class="${t[3]}">${t[1]}</b><small title="${esc(t[2])}">${esc(t[2])}</small></div>`).join('')}</div>
       <div class="l3-qH">Tus cuentas</div><div class="l3-tms" style="grid-template-columns:repeat(${Math.max(3, Math.min(4, c.cuentas.length || 3))},1fr)">${c.cuentas.map((q) => { const rc = resCuenta(q.id) || {}; return `<div class="l3-tmn" style="--cc:${esc(colorDeCta(q))}" data-accion="l3-cta-ir" data-id="${esc(q.id)}">${bkC(q)}<b>${ok(rc.total_local) ? iN(rc.total_local) : '–'}</b><small class="${clsG(rc.ganancia_local)}">${ok(rc.ganancia_local) && Math.abs(rc.ganancia_local) > 0.5 ? iS(rc.ganancia_local) : ''}</small><em>efectivo ${ok(rc.efectivo) ? iN(rc.efectivo, 2) + ' ' + esc(q.moneda) : '–'}</em></div>`; }).join('') || '<div class="l3-tmn l3-tmv" data-accion="i2-broker" data-id="">+ Agregar tu primera cuenta</div>'}</div>
       <div class="l3-qBt"><span class="l3-p" data-accion="l3-go" data-s="pf">Ver todo junto</span><span data-accion="i2-xl-cartera" data-anio="${iniAnio()}" title="Operaciones, posiciones, ganancias, dividendos e impuestos en un Excel">Excel de mi cartera</span><span data-accion="l3-go" data-s="aju">Ajustes</span></div></div>`;
@@ -7543,6 +7596,327 @@ El programa es ${mw} (Python 3.9 o más nuevo, sin dependencias; en Mac o Linux 
   }
   const l3tmIni0 = Almacen.iniciar;
   Almacen.iniciar = async function () { const r = await l3tmIni0.apply(this, arguments); l3tmTraer(); return r; };
+
+  // ---------- v21: perfiles (varias bibliotecas, compartir e importar) ----------
+  // Cada perfil es una biblioteca completa en el programa (sus empresas, cuentas, documentos…). Aquí va lo que se ve:
+  // las tarjetas de perfil (menú de la barra y página del perfil), los diálogos «Nuevo perfil», «Editar», «Compartir» e
+  // «Importar», y el cambio de perfil. Al cambiar se guarda lo pendiente, se cubre la pantalla y la app se vuelve a
+  // cargar con el otro perfil: así nunca queda en pantalla (ni en memoria) un número de otro perfil.
+  // Cada petición lleva el encabezado X-MW-Perfil: si el perfil activo cambió en otra ventana, el programa la rechaza.
+  // Clases CSS con prefijo mwp-; nombres JS con mwp / MWP. Fuente: src/perfiles_v1/. Contrato: src/CONTRATO_perfiles_v1.md.
+  const MWP = { listo: false, activo: '', lista: [], papelera: [], deshacer: null, tipos: {}, exJson: '', exT: 0, exPend: null, form: null, comp: null, imp: null, cambiando: false, nPend: 0, tPend: 0, sinMontos: false, tenencias: [] };
+  const MWP_LS = 'meisterwerk.perfil.ultimo', MWP_SS = 'meisterwerk.perfil.aviso', MWP_MAX = 48 * 1024 * 1024;
+  const mwpCon = () => Almacen.modo === 'disco' && !!(Almacen.info && Almacen.info.perfiles);
+  const mwpAct = () => MWP.lista.find((p) => p.id === MWP.activo) || { id: MWP.activo || 'personal', nombre: L3_PERFIL, iniciales: L3_PERFIL.slice(0, 2).toUpperCase(), color: null, tipo: 'real' };
+  const mwpDe = (id) => MWP.lista.find((p) => p.id === id) || null;
+  const mwpEnc = (x) => encodeURIComponent(x);
+  const mwpN = (n, uno, varios) => n + ' ' + (n === 1 ? uno : varios);
+  // el texto sobre el color del perfil: negro si el color es claro, blanco si es oscuro
+  const mwpTinta = (c) => { const m = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(c || ''); if (!m) return ''; const l = (0.299 * parseInt(m[1], 16) + 0.587 * parseInt(m[2], 16) + 0.114 * parseInt(m[3], 16)) / 255; return l > 0.55 ? '#000' : '#fff'; };
+  const mwpCc = (p) => (p && p.color ? esc(p.color) : 'var(--acc)');
+  const mwpIniEstilo = (p) => (p && p.color ? ` style="background:${esc(p.color)};color:${mwpTinta(p.color)}"` : '');
+  try { const u = JSON.parse(localStorage.getItem(MWP_LS)); if (u && typeof u.id === 'string' && typeof u.nombre === 'string') { MWP.activo = u.id; MWP.lista = [{ id: u.id, nombre: u.nombre.slice(0, 40), iniciales: String(u.iniciales || '').slice(0, 3), color: /^#[0-9a-f]{6}$/i.test(u.color || '') ? u.color : null, tipo: u.tipo === 'practica' ? 'practica' : 'real', activo: true }]; L3_PERFIL = MWP.lista[0].nombre; } } catch (e) { /* primera vez */ }
+
+  // ----- cada petición dice de qué perfil es; si el programa contesta que el activo ya es otro, se vuelve a cargar
+  const mwpFetch0 = window.fetch.bind(window);
+  window.fetch = function (u, o) {
+    if (typeof u !== 'string' || !MWP.listo || !MWP.activo || u.indexOf('/api/') < 0 || /\/api\/(perfiles|estado|tema|apagar)(\/|\?|$)/.test(u)) return mwpFetch0(u, o);
+    // un perfil de práctica no genera impuestos: el simulador no se le pide al programa (contestaría lo mismo, con un error en la consola)
+    if (mwpAct().tipo === 'practica' && u.indexOf('/api/impuestos/simular') >= 0) return Promise.resolve(new Response(JSON.stringify({ ok: false, error: 'Este perfil es de práctica: sus operaciones no generan impuestos, así que no hay nada que simular.' }), { status: 400, headers: { 'Content-Type': 'application/json' } }));
+    o = Object.assign({}, o); o.headers = Object.assign({}, o.headers || {}, { 'X-MW-Perfil': MWP.activo });
+    return mwpFetch0(u, o).then((r) => { if (r.status === 409) r.clone().json().then((j) => { if (j && j.perfil_cambio) mwpOtraVentana(); }, () => {}); return r; });
+  };
+  function mwpVelo(texto) {
+    let v = document.getElementById('mwpVelo');
+    if (!texto) { if (v) v.remove(); return; }
+    if (!v) { v = document.createElement('div'); v.id = 'mwpVelo'; v.className = 'mwp-velo'; document.body.appendChild(v); }
+    v.textContent = texto;
+  }
+  function mwpOtraVentana() { if (MWP.cambiando) return; MWP.cambiando = true; mwpVelo('El perfil activo cambió en otra ventana. Cargando…'); setTimeout(() => location.reload(), 900); }
+  // lo que este navegador recuerda de un perfil (pestañas abiertas) se guarda aparte al salir de él y se recupera al volver
+  function mwpGuardaLocal(de, a) {
+    try {
+      const k = 'meisterwerk.abiertos', v = localStorage.getItem(k);
+      if (de && v !== null) localStorage.setItem('meisterwerk.perfil.' + de + '.abiertos', v);
+      const n = a ? localStorage.getItem('meisterwerk.perfil.' + a + '.abiertos') : null;
+      if (n === null) localStorage.removeItem(k); else localStorage.setItem(k, n);
+      I2.ui.cta = ''; l3ui.cta = ''; l3ui.sel = ''; l3ui.carp = '*'; delete I2.ui.avisos; delete I2.ui.vistas; mwpRec0();
+      localStorage.setItem(LSS, 'scr');
+    } catch (e) { /* sin acceso */ }
+  }
+  function mwpRecordar() { const p = mwpAct(); try { localStorage.setItem(MWP_LS, JSON.stringify({ id: p.id, nombre: p.nombre, iniciales: p.iniciales, color: p.color, tipo: p.tipo })); } catch (e) { /* sin espacio */ } }
+  // volver a cargar la app ya en el perfil `a` (el programa ya lo tiene como activo)
+  function mwpRecargar(a, aviso, deshacer) {
+    MWP.cambiando = true; const p = mwpDe(a); mwpVelo(p ? 'Abriendo «' + p.nombre + '»…' : 'Cargando…');
+    mwpGuardaLocal(MWP.activo, a);
+    try { if (p) localStorage.setItem(MWP_LS, JSON.stringify({ id: p.id, nombre: p.nombre, iniciales: p.iniciales, color: p.color, tipo: p.tipo })); if (aviso) sessionStorage.setItem(MWP_SS, JSON.stringify({ t: aviso, d: !!deshacer })); } catch (e) { /* sin acceso */ }
+    location.reload();
+  }
+  async function mwpCambiar(id) {
+    if (MWP.cambiando || !mwpCon()) return; const p = mwpDe(id); if (!p) return;
+    if (id === MWP.activo) { l3Cerrar(); irSeccion('pf'); return; }
+    MWP.cambiando = true; l3Cerrar(); if ($('#modal').classList.contains('on')) cerrarModal(); mwpVelo('Cambiando a «' + p.nombre + '»…');
+    try {
+      try { await guardarYa(); } catch (e) { /* nada pendiente */ }
+      await mwpSubirExtras();
+      const j = await api('POST', '/api/perfiles/' + mwpEnc(id) + '/activar'); MWP.lista = j.perfiles || MWP.lista;
+      mwpRecargar(id, 'Estás en el perfil «' + p.nombre + '»' + (p.tipo === 'practica' ? ' (práctica: dinero de juguete)' : ''));
+    } catch (e) { MWP.cambiando = false; mwpVelo(''); toast('No pude cambiar de perfil: ' + (e.message || e)); }
+  }
+
+  // ----- lo que dice el programa: la lista, cuál está activo, la papelera y los avisos y vistas del perfil
+  const mwpExJson = () => JSON.stringify({ avisos: I2.ui.avisos || {}, vistas: I2.ui.vistas || [] });
+  function mwpTomar(j, arranque) {
+    if (!j || !Array.isArray(j.perfiles)) return;
+    if (MWP.listo && j.activo !== MWP.activo && !MWP.cambiando) { MWP.lista = j.perfiles; mwpRecargar(j.activo); return; }   // cambió en otra ventana
+    const antes = MWP.activo;
+    MWP.lista = j.perfiles; MWP.papelera = j.papelera || []; MWP.deshacer = j.deshacer || null; MWP.tipos = j.tipos || {}; MWP.activo = j.activo;
+    const ex = j.extras || {}; MWP.sinMontos = !!ex.sin_montos; MWP.tenencias = ex.tenencias || [];
+    L3_PERFIL = mwpAct().nombre;
+    if (!MWP.listo) {
+      MWP.listo = true;
+      if (arranque && antes && antes !== j.activo) mwpGuardaLocal(antes, j.activo);          // el activo cambió mientras esta ventana estaba cerrada
+      const local = (I2.ui.avisos && Object.keys(I2.ui.avisos).length) || (I2.ui.vistas && I2.ui.vistas.length);
+      if (!ex.existe && j.activo === 'personal' && local) MWP.exJson = '';                    // primera vez: lo que tenía este navegador pasa a ser del perfil
+      else { I2.ui.avisos = ex.avisos || {}; I2.ui.vistas = ex.vistas || []; MWP.exJson = mwpExJson(); mwpRec0(); }
+      mwpRecordar();
+      if (MWP.exJson === '') recordarUi();
+    } else mwpRecordar();
+    clearTimeout(MWP.tPend);
+    if (j.pendientes > 0 && MWP.nPend++ < 8) MWP.tPend = setTimeout(() => { if (!document.hidden) mwpTraer(); }, Math.max(2, Math.min(30, +j.siguiente || 5)) * 1000); else MWP.nPend = 0;
+    const b = $('#l3Bar'); if (b) b.l3h = '';
+    try { l3Pintar(); if (secc) pintarInicio(); } catch (e) { /* todavía arrancando */ }
+  }
+  async function mwpTraer(arranque) { if (!mwpCon()) return; try { mwpTomar(await api('GET', '/api/perfiles'), arranque); } catch (e) { if (arranque) console.warn('perfiles: ' + (e.message || e)); } }
+  // los avisos de precio y las vistas del mapa se guardan en el perfil (antes vivían solo en este navegador)
+  async function mwpSubirExtras() {
+    clearTimeout(MWP.exT); const c = MWP.exPend; MWP.exPend = null; if (!c) return;
+    try { await api('PUT', '/api/perfiles/' + mwpEnc(c.id) + '/extras', c.cuerpo); } catch (e) { if (e.status !== 404) toast('No pude guardar tus avisos y vistas: ' + (e.message || e)); }
+  }
+  const mwpRec0 = recordarUi;
+  recordarUi = function () {
+    mwpRec0();
+    if (!mwpCon() || !MWP.listo || MWP.cambiando) return;
+    const s = mwpExJson(); if (s === MWP.exJson) return; MWP.exJson = s;
+    MWP.exPend = { id: MWP.activo, cuerpo: JSON.parse(s) }; clearTimeout(MWP.exT); MWP.exT = setTimeout(mwpSubirExtras, 400);
+  };
+  const mwpIni0 = Almacen.iniciar;
+  Almacen.iniciar = async function () {
+    const r = await mwpIni0.apply(this, arguments);
+    if (mwpCon()) await mwpTraer(true); else if (MWP.lista.length && Almacen.modo !== 'disco') { MWP.lista = []; MWP.activo = ''; L3_PERFIL = 'Personal'; }
+    try { const a = JSON.parse(sessionStorage.getItem(MWP_SS)); sessionStorage.removeItem(MWP_SS); if (a && a.t) setTimeout(() => toast(a.t, a.d && MWP.deshacer ? () => ACC['mwp-deshacer']() : undefined), 500); } catch (e) { /* nada */ }
+    return r;
+  };
+
+  // ----- tarjetas de perfil (franja de color, iniciales, nombre, total, «● activo» / «cambiar a este →»)
+  function mwpTarj(p, chica) {
+    const act = p.id === MWP.activo, pat = act && IN.res && IN.res.patrimonio, tot = pat && ok(pat.total_local) ? pat.total_local : p.total_local, mon = (act && IN.res && monLocal()) || p.moneda || '';
+    const det = [ok(p.empresas) ? mwpN(p.empresas, 'empresa', 'empresas') : '', ok(p.cuentas) ? mwpN(p.cuentas, 'cuenta', 'cuentas') : '', PAIS_T[p.residencia] || ''].filter(Boolean).join(' · ');
+    const pr = p.tipo === 'practica' ? '<em class="mwp-pr" title="Dinero de juguete: no cuenta para impuestos">PRÁCTICA</em>' : '';
+    return `<div class="l3-tp mwp-tp${act ? ' l3-on' : ''}${chica ? ' l3-ch' : ''}" ${p.color ? ` style="--mwpc:${esc(p.color)}"` : ''} data-accion="mwp-ir" data-id="${esc(p.id)}" title="${act ? 'Es el perfil que estás viendo' : 'Cambiar al perfil «' + esc(p.nombre) + '»'}">
+      <div class="l3-h"><i${p.color ? ` style="color:${mwpTinta(p.color)}"` : ''}>${esc(p.iniciales || '··')}</i><div><b>${esc(p.nombre.toUpperCase())}</b><small>${esc(det)}</small></div></div>
+      <div class="l3-v">${ok(tot) ? iN(tot) : p.error ? '!' : '…'}<small>${esc(mon)}</small></div>
+      <div class="l3-e"><span>${act ? '● ACTIVO' : 'CAMBIAR A ESTE →'}</span>${pr}<u data-accion="mwp-editar" data-id="${esc(p.id)}" title="Nombre, color, compartir o borrar">editar</u></div></div>`;
+  }
+  const mwpSolo = () => { const P = (IN.res && IN.res.patrimonio) || {}, c = IN.cart || carteraVacia(), n = c.cuentas.length; return { id: MWP.activo || 'personal', nombre: L3_PERFIL, iniciales: L3_PERFIL.slice(0, 2).toUpperCase(), color: null, tipo: 'real', cuentas: n, residencia: c.perfil.residencia, total_local: P.total_local }; };
+  function mwpTarjetas(chica) {
+    if (!mwpCon() || !MWP.lista.length) { MWP.activo = MWP.activo || 'personal'; return mwpTarj(mwpSolo(), chica).replace(/<u data-accion="mwp-editar"[^>]*>editar<\/u>/, ''); }
+    const l = chica ? MWP.lista.slice().sort((a, b) => (b.id === MWP.activo) - (a.id === MWP.activo)) : MWP.lista, cab = chica ? 4 : 99;
+    return l.slice(0, cab).map((p) => mwpTarj(p, chica)).join('') + (l.length > cab ? `<a class="mwp-mas" data-accion="l3-menu" data-m="pf">${l.length - cab} más…</a>` : '');
+  }
+  const mwpNuevoTarj = () => (mwpCon() ? '<div class="l3-tp l3-mas mwp-nv" data-accion="mwp-nuevo" title="Otro perfil con sus propias empresas y cuentas: otra persona, otro país o una cuenta de práctica"><b>+</b>Nuevo perfil<small>otras cuentas, otro país o práctica</small></div>'
+    : '<div class="l3-tp l3-mas l3-off" title="Para tener varios perfiles abre el programa de Meisterwerk"><b>+</b>Nuevo perfil<small>abre el programa de Meisterwerk para crear otro</small></div>');
+  function mwpOps() {
+    if (!mwpCon()) return '';
+    return `<div class="mwp-ops"><span data-accion="mwp-importar" title="Abrir un perfil que te pasaron en un archivo, o actualizar uno tuyo con ese archivo">↓ Importar perfil</span><span data-accion="mwp-compartir" data-id="${esc(MWP.activo)}" title="Guardar este perfil en un archivo para pasarlo a otra computadora o a otra persona">↑ Compartir «${esc(mwpAct().nombre)}»</span>
+      ${MWP.deshacer ? `<span class="mwp-des" data-accion="mwp-deshacer" title="${esc(MWP.deshacer.texto)}">↶ Deshacer la última importación</span>` : ''}${MWP.papelera.length ? `<span data-accion="mwp-papelera" title="Perfiles que borraste: se pueden restaurar">Papelera de perfiles · ${MWP.papelera.length}</span>` : ''}</div>`;
+  }
+  // el menú de la barra: todas las tarjetas + «Nuevo perfil» + importar, compartir, deshacer y papelera
+  const mwpMenuTarjetas = () => `<div class="l3-tps mwp-tps">${mwpTarjetas(false)}${mwpNuevoTarj()}</div>${mwpOps()}`;
+  // la columna izquierda de la página del perfil
+  const mwpMarcoOps = () => (mwpCon() ? `<a data-accion="mwp-nuevo" title="Otro perfil con sus propias empresas y cuentas"><b>+</b><span>Nuevo perfil</span></a><a data-accion="mwp-importar" title="Abrir un perfil desde un archivo, o actualizar uno tuyo"><b>↓</b><span>Importar perfil</span></a><a data-accion="mwp-compartir" data-id="${esc(MWP.activo)}" title="Guardar este perfil en un archivo"><b>↑</b><span>Compartir perfil</span></a><a data-accion="mwp-editar" data-id="${esc(MWP.activo)}" title="Nombre, color o borrar este perfil"><b>✎</b><span>Editar este perfil</span></a>`
+    : '<a class="l3-off" title="Para tener varios perfiles abre el programa de Meisterwerk"><b>+</b><span>Nuevo perfil</span><em>con el programa</em></a>');
+  // práctica y «sin montos»: se dice en toda pantalla que enseña dinero
+  const mwpBanda = () => { const p = mwpAct(); let h = '';
+    if (p.tipo === 'practica') h += '<div class="mwp-banda mwp-bp"><b>PRÁCTICA</b> «' + esc(p.nombre) + '» es un perfil de práctica: el dinero es de juguete y sus operaciones no cuentan para impuestos.</div>';
+    if (MWP.sinMontos) { const por = {}; MWP.tenencias.forEach((t) => { (por[t.cuenta] = por[t.cuenta] || []).push(t.ticker); }); const txt = Object.keys(por).map((k) => (cuentaDe(k) ? abrevDe(cuentaDe(k)) : k) + ': ' + por[k].join(', ')).join(' · ');
+      h += '<div class="mwp-banda"><b>SIN MONTOS</b> Este perfil llegó solo con su estructura (cuentas y empresas), sin cantidades ni precios.' + (txt ? ' Empresas: ' + esc(txt) + '.' : '') + '</div>'; }
+    return h; };
+  const mwpMarco0 = l3Marco;
+  l3Marco = function (k, h) { const m = mwpMarco0(k, h), b = mwpBanda(); return b ? m.replace('<div class="l3-pfm">', '<div class="l3-pfm">' + b) : m; };
+  const mwpDlg0 = dlg;
+  dlg = function (tipo, html, vivo) { if (mwpAct().tipo === 'practica' && !/^mwp-/.test(tipo)) html = html.replace('<div class="i2-mh">', '<div class="mwp-banda mwp-bp mwp-bd"><b>PRÁCTICA</b> dinero de juguete: no cuenta para impuestos</div><div class="i2-mh">'); return mwpDlg0(tipo, html, vivo); };
+
+  // ----- buscador (Ctrl K): importar, compartir, crear y cambiar de perfil
+  const mwpPal0 = l3PalHtml;
+  l3PalHtml = function (q0) {
+    const h = mwpPal0(q0), q = l3Norm(q0).trim(); if (!q || q.length < 2 || !mwpCon()) return h;
+    const va = (t) => t.split(' ').some((w) => w.startsWith(q)) || (q.length > 3 && t.includes(q));
+    let r = [['IMPORTAR PERFIL', 'Abrir un perfil desde un archivo, o actualizar uno tuyo', 'mwp-importar', ''], ['COMPARTIR PERFIL', 'Guardar «' + esc(mwpAct().nombre) + '» en un archivo', 'mwp-compartir', MWP.activo], ['NUEVO PERFIL', 'Otro perfil con sus propias empresas y cuentas', 'mwp-nuevo', ''], ['EDITAR PERFIL', 'Nombre, color o borrar «' + esc(mwpAct().nombre) + '»', 'mwp-editar', MWP.activo]]
+      .filter((x) => va(x[0]) || va('PERFILES')).map((x) => `<div class="l3-r" data-accion="${x[2]}" data-id="${esc(x[3])}"><b>${x[0]}</b><span>${x[1]}</span><span></span></div>`).join('');
+    r += MWP.lista.filter((p) => p.id !== MWP.activo && (va('CAMBIAR PERFIL') || va(l3Norm(p.nombre)))).map((p) => `<div class="l3-r" data-accion="mwp-ir" data-id="${esc(p.id)}"><b>CAMBIAR A</b><span>${esc(p.nombre)} <small>· ${p.tipo === 'practica' ? 'práctica · ' : ''}${mwpN(p.empresas || 0, 'empresa', 'empresas')}</small></span><span>${ok(p.total_local) ? iN(p.total_local) : ''}</span></div>`).join('');
+    if (!r) return h;
+    return '<div class="l3-qH">Perfiles</div>' + r + h;   // primero: así Enter hace lo del perfil y no «agregar una empresa»
+  };
+
+  // ----- diálogos
+  const mwpCaja = (clave, titulo, sub, cuerpo, pie, ancho) => dlg('mwp-' + clave, `<div class="i2-md mwp-md" style="width:${ancho || 560}px"><div class="i2-mh">${titulo}<span class="i2-sp"></span><small>${sub || ''}</small><span class="i2-cx" data-accion="cerrarModal">×</span></div><div class="i2-mb mwp-mb">${cuerpo}</div><div class="i2-mf">${pie}</div></div>`);
+  const mwpCk = (on, accion, attrs, titulo, sub, off) => `<div class="mwp-ck${on ? ' mwp-on' : ''}${off ? ' mwp-off' : ''}" ${off ? '' : `data-accion="${accion}" ${attrs}`}><i>${on ? '■' : '□'}</i><div><b>${titulo}</b>${sub ? `<small>${sub}</small>` : ''}</div></div>`;
+  const mwpRd = (on, accion, attrs, titulo, sub) => `<div class="mwp-ck mwp-rd${on ? ' mwp-on' : ''}" data-accion="${accion}" ${attrs}><i>${on ? '●' : '○'}</i><div><b>${titulo}</b>${sub ? `<small>${sub}</small>` : ''}</div></div>`;
+  const mwpColores = (sel) => `<div class="mwp-cols">${[''].concat(COLORES_CTA).map((c) => `<span class="mwp-sw${(sel || '') === c ? ' mwp-on' : ''}" data-accion="mwp-f" data-k="color" data-v="${c}" style="--cc:${c || 'var(--acc)'}" title="${c ? c : 'El color de la app'}"><i></i>${c ? '' : '<small>el de la app</small>'}</span>`).join('')}</div>`;
+  const mwpLineas = (l, cls) => (l && l.length ? `<ul class="mwp-ul${cls ? ' ' + cls : ''}">${l.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : '');
+
+  // «Nuevo perfil» y «Editar perfil»
+  function mwpFormPinta() {
+    const F = MWP.form; if (!F) return;
+    if (F.modo === 'editar') {
+      const p = mwpDe(F.id) || mwpAct(), unico = MWP.lista.length < 2;
+      if (F.confirma) return mwpCaja('form', 'Borrar perfil', esc(p.nombre), `<div class="mwp-tx"><b>«${esc(p.nombre)}» se va a la papelera de perfiles</b> con todo lo suyo: sus empresas, cuentas, operaciones y documentos. No se borra nada del disco y lo puedes restaurar cuando quieras desde el menú de perfiles.${p.id === MWP.activo ? ' Como es el perfil que estás viendo, la app pasará a otro de tus perfiles.' : ''}</div>`,
+        '<span class="i2-k i2-gr" data-accion="mwp-f" data-k="confirma" data-v="">No, conservarlo</span><span class="i2-k i2-pri i2-gr" data-accion="mwp-borrar">Sí, mandarlo a la papelera</span>');
+      return mwpCaja('form', 'Editar perfil', p.tipo === 'practica' ? 'práctica · dinero de juguete' : 'cuentas reales', `<div class="mwp-fl"><label>Nombre</label><input class="i2-ed mwp-in" id="mwpNom" maxlength="40" data-i2c="mwp-nom" data-i2enter="mwp-guardar" value="${esc(F.nombre)}" autocomplete="off" spellcheck="false"></div>
+        <div class="mwp-fl"><label>Color</label>${mwpColores(F.color)}</div>`,
+        `<span class="i2-k i2-gr${unico ? ' mwp-no' : ''}" style="margin-right:auto" ${unico ? 'title="Es tu único perfil: crea otro antes de borrar este"' : 'data-accion="mwp-f" data-k="confirma" data-v="1"'}>Borrar perfil</span><span class="i2-k i2-gr" data-accion="mwp-compartir" data-id="${esc(p.id)}">Compartir…</span><span class="i2-k i2-gr" data-accion="cerrarModal">Cancelar</span><span class="i2-k i2-pri i2-gr" data-accion="mwp-guardar">Guardar</span>`);
+    }
+    const de = mwpDe(F.de) || mwpAct(), V = F.previa, nE = V ? V.n.empresas : null;
+    const origen = MWP.lista.length > 1 ? `<div class="i2-ops mwp-de">${MWP.lista.map((p) => `<span class="${p.id === de.id ? 'i2-on' : ''}" data-accion="mwp-f" data-k="de" data-v="${esc(p.id)}">${esc(p.nombre)}</span>`).join('')}</div>` : '';
+    mwpCaja('form', 'Nuevo perfil', 'con sus propias empresas, cuentas y documentos', `<div class="mwp-g2"><div>
+        <div class="mwp-fl"><label>Nombre</label><input class="i2-ed mwp-in" id="mwpNom" maxlength="40" data-i2c="mwp-nom" data-i2enter="mwp-crear" value="${esc(F.nombre)}" placeholder="Por ejemplo: Familia, España, Práctica" autocomplete="off" spellcheck="false"></div>
+        <div class="mwp-fl"><label>Color</label>${mwpColores(F.color)}</div>
+        <div class="mwp-fl"><label>Tipo</label><div>${mwpRd(F.tipo === 'real', 'mwp-f', 'data-k="tipo" data-v="real"', 'Cuentas reales', 'Tu dinero de verdad: cuenta para impuestos y documentos.')}${mwpRd(F.tipo === 'practica', 'mwp-f', 'data-k="tipo" data-v="practica"', 'Práctica', 'Dinero de juguete para probar ideas: nunca cuenta para impuestos y siempre se marca como práctica.')}</div></div>
+      </div><div>
+        <div class="i2-sec">¿Qué traes del perfil «${esc(de.nombre)}»?</div>${origen}
+        <div class="mwp-sub">Empresas</div>
+        ${mwpRd(F.empresas === 'nada', 'mwp-f', 'data-k="empresas" data-v="nada"', 'Nada: empieza vacío', '')}
+        ${mwpRd(F.empresas === 'datos', 'mwp-f', 'data-k="empresas" data-v="datos"', 'Solo los datos descargados', 'Estados financieros, precios, trimestrales y perfil de industria. Sin tus supuestos, calificaciones, apuntes ni tesis.')}
+        ${mwpRd(F.empresas === 'completo', 'mwp-f', 'data-k="empresas" data-v="completo"', 'Las empresas con tu análisis completo', 'Además: supuestos y valuación, calificaciones, apuntes, tesis, documentos e historial de versiones.')}
+        <div class="mwp-sub">Además</div>
+        ${mwpCk(F.cuentas, 'mwp-f', 'data-k="cuentas"', 'Las cuentas de broker', 'Con sus comisiones, moneda, tipo de cambio y retención. Sin operaciones ni efectivo.')}
+        ${mwpCk(F.config, 'mwp-f', 'data-k="config"', 'La configuración', 'Tus datos para impuestos, tu margen de venta, las vistas guardadas del mapa y, si traes las empresas, sus avisos de precio.')}
+      </div></div>
+      <div class="mwp-res"><div class="i2-sec">Se va a copiar${V ? '' : ' <small>calculando…</small>'}</div>${V ? mwpLineas(V.lineas) + mwpLineas(V.no, 'mwp-no') : ''}<div class="mwp-nt">Lo que copies queda como una copia aparte: lo que cambies después en un perfil no cambia el otro.</div></div>`,
+      `<span class="i2-k i2-gr" data-accion="cerrarModal">Cancelar</span><span class="i2-k i2-pri i2-gr" data-accion="mwp-crear">Crear perfil${nE ? ' con ' + mwpN(nE, 'empresa', 'empresas') : ''}</span>`, 900);
+  }
+  async function mwpPrevia() {
+    const F = MWP.form; if (!F || F.modo !== 'nuevo') return; const n = F.nPrev = (F.nPrev || 0) + 1;
+    try { const v = await api('POST', '/api/perfiles/previa', { traer: { de: F.de, empresas: F.empresas, cuentas: F.cuentas, config: F.config } }); if (MWP.form === F && F.nPrev === n) { F.previa = v; if (dlgAbierto('mwp-form')) mwpFormPinta(); } } catch (e) { if (MWP.form === F) toast(e.message || String(e)); }
+  }
+  I2.campos['mwp-nom'] = (t) => { if (MWP.form) MWP.form.nombre = t.value; };
+
+  // «Compartir perfil»: dos casillas y, con palabras, lo que llevará el archivo
+  function mwpCompPinta() {
+    const C = MWP.comp; if (!C) return; const p = mwpDe(C.id) || mwpAct(), R = C.res, tk = R ? R.tickers : [], an = R ? R.analisis : [];
+    const sin = C.sin || (R && R.sin_montos), l = [], no = ['tus otros perfiles', 'el historial de versiones', 'los documentos descargados de la Tesis', 'el color de la app ni nada de esta computadora'];
+    if (R) {
+      if (sin) { l.push(mwpN(R.cuentas.length, 'cuenta', 'cuentas') + ' con su configuración (comisiones, moneda), sin efectivo'); l.push(tk.length ? 'las ' + mwpN(tk.length, 'empresa que tienes', 'empresas que tienes') + ' (' + tk.slice(0, 8).join(', ') + (tk.length > 8 ? '…' : '') + '), sin cantidades ni precios' : 'ninguna empresa en cartera'); l.push('tu país fiscal y el estado de tus documentos; las vistas guardadas del mapa'); no.unshift('operaciones, efectivo, ingresos, precios de venta ni avisos de precio'); }
+      else { l.push(mwpN(R.cuentas.length, 'cuenta', 'cuentas') + ' con su configuración' + (R.con_efectivo ? ' y su efectivo' : '')); l.push(mwpN(R.operaciones, 'operación', 'operaciones') + ' (compras, ventas, dividendos, depósitos y retiros) con sus cantidades y precios'); l.push('tus datos para impuestos (país e ingresos que capturaste), tus precios de venta y ' + mwpN(R.planes, 'plan de venta', 'planes de venta')); l.push(mwpN(R.documentos, 'documento', 'documentos') + ' (su estado y fechas, no los archivos), ' + mwpN(R.avisos, 'aviso de precio', 'avisos de precio') + ' y ' + mwpN(R.vistas, 'vista del mapa', 'vistas del mapa')); }
+      if (C.analisis) l.push(an.length ? 'los análisis de tus ' + mwpN(an.length, 'empresa', 'empresas') + ' (' + an.slice(0, 8).map((a) => a.ticker || a.nombre).join(', ') + (an.length > 8 ? '…' : '') + '): estados financieros, tus supuestos y valuación, calificaciones, apuntes y tesis' : 'ningún análisis: este perfil no tiene empresas');
+      else no.unshift('los análisis de tus empresas');
+    }
+    mwpCaja('comp', 'Compartir perfil', esc(p.nombre) + (p.tipo === 'practica' ? ' · práctica' : ''), `<div class="mwp-tx">Se descarga <b>un archivo</b> que puedes pasar a otra computadora o a otra persona. Quien lo reciba lo abre con «Importar perfil»; si después le pasas uno más nuevo, su perfil se actualiza con ese archivo.</div>
+      ${mwpCk(C.analisis, 'mwp-c', 'data-k="analisis"', 'Incluir los análisis de las empresas de este perfil', R ? (an.length ? mwpN(an.length, 'empresa', 'empresas') + '. El archivo pesa más.' : 'Este perfil no tiene empresas.') : '')}
+      ${mwpCk(sin, 'mwp-c', 'data-k="sin"', 'Sin montos', 'Solo cómo lo organizas: cuentas y empresas, sin cantidades, precios ni efectivo.', R && R.sin_montos)}
+      <div class="mwp-res"><div class="i2-sec">El archivo llevará${R ? '' : ' <small>calculando…</small>'}</div>${mwpLineas(l)}${R ? '<div class="mwp-nt">No lleva: ' + esc(no.join('; ')) + '.</div>' : ''}</div>
+      <div class="mwp-al">El archivo no tiene contraseña: quien lo tenga puede leer todo lo que dicen estas casillas.</div>`,
+      `<span class="i2-k i2-gr" data-accion="cerrarModal">Cancelar</span><span class="i2-k i2-pri i2-gr" data-accion="mwp-bajar">Descargar archivo</span>`, 600);
+  }
+
+  // «Importar perfil»: elegir el archivo → resumen en palabras → aplicar
+  const MWP_EST = { nuevo: 'no lo tienes', archivo_mas_nuevo: 'el del archivo es más reciente', distinto: 'distinto al tuyo', local_mas_nuevo: 'el tuyo es más reciente: se queda el tuyo', igual: 'igual al tuyo', otro_local: 'ya la tienes analizada por tu cuenta: se queda la tuya' };
+  function mwpImpPinta() {
+    const M = MWP.imp; if (!M) return;
+    if (!M.rev) return mwpCaja('imp', 'Importar perfil', 'desde un archivo', `<div class="mwp-tx">Elige el archivo de perfil que te pasaron (termina en <b>.mwperfil.json</b>). Antes de cambiar nada te digo qué trae y qué pasaría.</div>
+      <label class="mwp-drop${M.leyendo ? ' mwp-on' : ''}"><input type="file" id="mwpArch" accept=".json,application/json" data-i2c="mwp-arch"><b>${M.leyendo ? 'Leyendo el archivo…' : 'Elegir archivo…'}</b><small>${M.error ? esc(M.error) : 'o arrástralo aquí'}</small></label>
+      <div class="mwp-nt">Importar nunca toca tus otros perfiles. Si el archivo viene de un perfil que ya tienes, puedes actualizarlo o abrirlo aparte como perfil nuevo. Después se puede deshacer con un clic.</div>`,
+      '<span class="i2-k i2-gr" data-accion="cerrarModal">Cancelar</span>', 560);
+    const R = M.rev, cand = R.candidatos.find((c) => c.id === M.destino) || R.candidatos[0] || null, act = M.modo === 'actualizar' && cand;
+    const an = act ? cand.analisis : R.analisis, elegibles = { nuevo: 1, archivo_mas_nuevo: 1, distinto: 1 };
+    const filas = an.map((a) => { const el = act && elegibles[a.estado], on = act ? !!M.an[a.id] : true;
+      return `<div class="mwp-an${el ? '' : ' mwp-fijo'}${on && (el || !act) ? ' mwp-on' : ''}" ${el ? `data-accion="mwp-an" data-id="${esc(a.id)}"` : ''}><i>${!act ? '■' : el ? (on ? '■' : '□') : '·'}</i><b>${esc(a.ticker || '—')}</b><span>${esc(a.nombre || '')}</span><small>${act ? MWP_EST[a.estado] || '' : 'entra con el perfil'}</small></div>`; }).join('');
+    const nAn = act ? an.filter((a) => elegibles[a.estado] && M.an[a.id]).length : an.length;
+    mwpCaja('imp', 'Importar perfil', esc(M.nombreArch || ''), `<div class="mwp-g2 mwp-g2i"><div>
+        <div class="i2-sec">El archivo trae</div><div class="mwp-pn"><i style="background:${mwpCc(R.perfil)};${R.perfil.color ? 'color:' + mwpTinta(R.perfil.color) : ''}">${esc(R.perfil.nombre.slice(0, 2).toUpperCase())}</i><div><b>${esc(R.perfil.nombre)}</b><small>${R.perfil.tipo === 'practica' ? 'perfil de práctica · ' : ''}${R.creado ? 'guardado el ' + esc(fechaT(R.creado.slice(0, 10))) : ''}${R.montos ? '' : ' · sin montos'}</small></div></div>
+        ${mwpLineas(R.trae)}
+        <div class="i2-sec">¿Qué hago con él?</div>
+        ${R.puede_actualizar ? R.candidatos.map((c) => mwpRd(M.modo === 'actualizar' && cand && c.id === cand.id, 'mwp-modo', `data-v="actualizar" data-id="${esc(c.id)}"`, 'Actualizar «' + esc(c.nombre) + '»', 'Viene del mismo perfil. Sus datos se reemplazan por los del archivo y queda una versión para regresar.')).join('') : ''}
+        ${mwpRd(!act, 'mwp-modo', 'data-v="nuevo"', 'Abrirlo como perfil nuevo', 'Se llamará «' + esc(R.nombre_nuevo) + '». No toca ninguno de tus perfiles.')}
+        ${R.motivo ? `<div class="mwp-nt">${esc(R.motivo)}</div>` : ''}
+      </div><div>
+        <div class="i2-sec">${act ? 'Qué cambia en «' + esc(cand.nombre) + '»' : 'Qué va a pasar'}</div>
+        ${act ? mwpLineas(cand.lineas) : mwpLineas(['Se crea el perfil «' + R.nombre_nuevo + '» con lo que trae el archivo y la app pasa a ese perfil.'])}
+        <div class="i2-sec">Análisis de empresas <small>${an.length ? (act ? 'marca los que quieres traer' : '') : 'el archivo no trae'}</small></div>
+        ${mwpLineas(act ? cand.analisis_lineas : R.analisis_lineas)}${filas ? `<div class="mwp-lst">${filas}</div>` : ''}
+      </div></div>`,
+      `<span class="i2-k i2-gr" style="margin-right:auto" data-accion="mwp-importar">Elegir otro archivo</span><span class="i2-k i2-gr" data-accion="cerrarModal">Cancelar</span><span class="i2-k i2-pri i2-gr" data-accion="mwp-aplicar">${act ? 'Actualizar «' + esc(cand.nombre) + '»' : 'Crear perfil nuevo'}${act && nAn ? ' y traer ' + mwpN(nAn, 'análisis', 'análisis') : ''}</span>`, 900);
+  }
+  async function mwpLeerArchivo(f) {
+    const M = MWP.imp; if (!M || !f) return;
+    M.error = ''; M.rev = null;
+    if (f.size > MWP_MAX) { M.error = 'Ese archivo es demasiado grande para ser un perfil (máximo 48 MB).'; return mwpImpPinta(); }
+    M.leyendo = true; M.nombreArch = f.name; mwpImpPinta();
+    try {
+      let obj; try { obj = JSON.parse(await f.text()); } catch (e) { throw new Error('Ese archivo no es un perfil de Meisterwerk (no lo puedo leer).'); }
+      if (!obj || typeof obj !== 'object' || obj.tipo_archivo !== 'meisterwerk-perfil') throw new Error('Ese archivo no es un perfil de Meisterwerk (los perfiles terminan en .mwperfil.json).');
+      const R = await api('POST', '/api/perfiles/importar/revisar', obj);
+      if (MWP.imp !== M) return;
+      M.archivo = obj; M.rev = R; M.modo = R.puede_actualizar ? 'actualizar' : 'nuevo'; M.destino = R.candidatos.length ? R.candidatos[0].id : ''; mwpAnDefecto();
+    } catch (e) { M.error = e.message || String(e); }
+    M.leyendo = false; if (MWP.imp === M) mwpImpPinta();
+  }
+  // por defecto se traen los análisis que no tienes; los que pisarían uno tuyo solo si los marcas
+  function mwpAnDefecto() { const M = MWP.imp, c = M.rev.candidatos.find((x) => x.id === M.destino); M.an = {}; if (c) c.analisis.forEach((a) => { if (a.estado === 'nuevo') M.an[a.id] = true; }); }
+  I2.campos['mwp-arch'] = (t, ev) => { if (ev.type === 'change' && t.files && t.files[0]) return mwpLeerArchivo(t.files[0]); };
+  document.addEventListener('dragover', (ev) => { if (ev.target.closest && ev.target.closest('.mwp-drop')) ev.preventDefault(); }, true);
+  document.addEventListener('drop', (ev) => { const z = ev.target.closest && ev.target.closest('.mwp-drop'); if (!z) return; ev.preventDefault(); ev.stopPropagation(); const f = ev.dataTransfer && ev.dataTransfer.files && ev.dataTransfer.files[0]; if (f) mwpLeerArchivo(f); }, true);
+
+  // papelera de perfiles
+  function mwpPapPinta() {
+    mwpCaja('pap', 'Papelera de perfiles', MWP.papelera.length ? 'se pueden restaurar' : 'vacía', MWP.papelera.length ? `<div class="mwp-lst mwp-lp">${MWP.papelera.map((p) => `<div class="mwp-an mwp-fijo"><i style="background:${mwpCc(p)}"></i><b>${esc(p.iniciales || '')}</b><span>${esc(p.nombre)}${p.tipo === 'practica' ? ' · práctica' : ''}</span><small>borrado el ${esc(fechaT(String(p.borrado || '').slice(0, 10)))}</small><u data-accion="mwp-restaurar" data-id="${esc(p.id)}">restaurar</u></div>`).join('')}</div><div class="mwp-nt">Un perfil en la papelera conserva todo lo suyo en tu carpeta de Meisterwerk. Al restaurarlo vuelve a la lista tal como estaba.</div>` : '<div class="mwp-tx">No hay perfiles borrados.</div>',
+      '<span class="i2-k i2-gr" data-accion="cerrarModal">Cerrar</span>', 560);
+  }
+
+  Object.assign(ACC, {
+    'mwp-ir': (b) => mwpCambiar(b.dataset.id),
+    'mwp-nuevo': () => { if (!mwpCon()) return; l3Cerrar(); MWP.form = { modo: 'nuevo', nombre: '', color: '', tipo: 'real', de: MWP.activo, empresas: 'nada', cuentas: false, config: false, previa: null }; mwpFormPinta(); mwpPrevia(); },
+    'mwp-editar': (b) => { const p = mwpDe(b.dataset.id); if (!p) return; l3Cerrar(); MWP.form = { modo: 'editar', id: p.id, nombre: p.nombre, color: p.color || '' }; mwpFormPinta(); },
+    'mwp-f': (b) => { const F = MWP.form, k = b.dataset.k; if (!F) return; if (k === 'cuentas' || k === 'config') F[k] = !F[k]; else if (k === 'confirma') F.confirma = !!b.dataset.v; else F[k] = b.dataset.v; mwpFormPinta(); if (F.modo === 'nuevo' && k !== 'color' && k !== 'tipo') { F.previa = null; mwpFormPinta(); mwpPrevia(); } },
+    'mwp-crear': async () => { const F = MWP.form; if (!F || F.ocupado) return; const i = $('#mwpNom'); if (i) F.nombre = i.value; if (!F.nombre.trim()) { toast('Ponle un nombre al perfil'); if (i) i.focus(); return; }
+      F.ocupado = true;
+      try { try { await guardarYa(); } catch (e) { /* nada pendiente */ } await mwpSubirExtras();
+        const j = await api('POST', '/api/perfiles', { nombre: F.nombre.trim(), color: F.color, tipo: F.tipo, activar: true, traer: { de: F.de, empresas: F.empresas, cuentas: F.cuentas, config: F.config } });
+        MWP.lista = j.perfiles; cerrarModal(); mwpRecargar(j.creado, 'Perfil «' + F.nombre.trim() + '» creado' + (F.tipo === 'practica' ? ' (práctica: dinero de juguete)' : '') + '. Ya estás en él.'); }
+      catch (e) { F.ocupado = false; toast(e.message || String(e)); } },
+    'mwp-guardar': async () => { const F = MWP.form; if (!F) return; const i = $('#mwpNom'); if (i) F.nombre = i.value;
+      const j = await api('PATCH', '/api/perfiles/' + mwpEnc(F.id), { nombre: F.nombre.trim(), color: F.color }); MWP.form = null; cerrarModal(); mwpTomar(j); toast('Perfil guardado'); },
+    'mwp-borrar': async () => { const F = MWP.form; if (!F) return; const p = mwpDe(F.id), era = F.id === MWP.activo; if (era) { try { await guardarYa(); } catch (e) { /* nada */ } await mwpSubirExtras(); }
+      const j = await api('DELETE', '/api/perfiles/' + mwpEnc(F.id)); MWP.form = null; cerrarModal();
+      const aviso = 'Mandé «' + (p ? p.nombre : 'el perfil') + '» a la papelera de perfiles. Se restaura desde el menú de perfiles.';
+      if (era) { MWP.lista = j.perfiles; mwpRecargar(j.activo, aviso); } else { mwpTomar(j); toast(aviso, () => ACC['mwp-restaurar']({ dataset: { id: F.id } })); } },
+    'mwp-papelera': () => { l3Cerrar(); mwpPapPinta(); },
+    'mwp-restaurar': async (b) => { const j = await api('POST', '/api/perfiles/' + mwpEnc(b.dataset.id) + '/restaurar'); mwpTomar(j); if (dlgAbierto('mwp-pap')) { if (MWP.papelera.length) mwpPapPinta(); else cerrarModal(); } toast('Perfil restaurado: ya está otra vez en tu lista'); },
+    'mwp-compartir': async (b) => { if (!mwpCon()) return; const id = (b && b.dataset.id) || MWP.activo; l3Cerrar(); const C = MWP.comp = { id, analisis: false, sin: false, res: null }; mwpCompPinta();
+      try { if (id === MWP.activo) { try { await guardarYa(); } catch (e) { /* nada */ } await mwpSubirExtras(); } C.res = await api('GET', '/api/perfiles/' + mwpEnc(id) + '/exportar?resumen=1'); if (MWP.comp === C && dlgAbierto('mwp-comp')) mwpCompPinta(); } catch (e) { toast(e.message || String(e)); } },
+    'mwp-c': (b) => { const C = MWP.comp; if (!C) return; C[b.dataset.k] = !C[b.dataset.k]; mwpCompPinta(); },
+    'mwp-bajar': async () => { const C = MWP.comp; if (!C || C.ocupado) return; const p = mwpDe(C.id) || mwpAct(); C.ocupado = true;
+      try {
+        const r = await fetch(Almacen.base + '/api/perfiles/' + mwpEnc(C.id) + '/exportar?analisis=' + (C.analisis ? 1 : 0) + '&sin_montos=' + (C.sin ? 1 : 0), { cache: 'no-store' });
+        if (!r.ok) { let m = 'error ' + r.status; try { m = (await r.json()).error || m; } catch (e) { /* sin detalle */ } throw new Error(m); }
+        const bl = await r.blob(), a = document.createElement('a'), nombre = limpioArch(p.nombre) + (C.sin ? '_sin_montos' : '') + '.mwperfil.json';
+        a.href = URL.createObjectURL(bl); a.download = nombre; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+        MWP.comp = null; cerrarModal(); toast('Descargado: ' + nombre + ' · búscalo en tu carpeta de Descargas');
+      } catch (e) { C.ocupado = false; toast('No pude armar el archivo: ' + (e.message || e)); } },
+    'mwp-importar': () => { if (!mwpCon()) return; l3Cerrar(); MWP.imp = { rev: null, error: '', leyendo: false, an: {} }; mwpImpPinta(); },
+    'mwp-modo': (b) => { const M = MWP.imp; if (!M || !M.rev) return; M.modo = b.dataset.v; if (b.dataset.id) { M.destino = b.dataset.id; } mwpAnDefecto(); mwpImpPinta(); },
+    'mwp-an': (b) => { const M = MWP.imp; if (!M) return; if (M.an[b.dataset.id]) delete M.an[b.dataset.id]; else M.an[b.dataset.id] = true; mwpImpPinta(); },
+    'mwp-aplicar': async () => { const M = MWP.imp; if (!M || !M.rev || M.ocupado) return; M.ocupado = true;
+      try { try { await guardarYa(); } catch (e) { /* nada */ } await mwpSubirExtras();
+        const act = M.modo === 'actualizar' && M.rev.puede_actualizar;
+        const j = await api('POST', '/api/perfiles/importar', { archivo: M.archivo, modo: act ? 'actualizar' : 'nuevo', destino: act ? M.destino : undefined, analisis: act ? Object.keys(M.an) : undefined });
+        MWP.lista = j.perfiles; MWP.imp = null; cerrarModal(); mwpRecargar(j.activo, j.importado.mensaje + (j.importado.avisos && j.importado.avisos.length ? ' Ojo: ' + j.importado.avisos.join(' · ') : ''), true); }
+      catch (e) { M.ocupado = false; toast(e.message || String(e)); } },
+    'mwp-deshacer': async () => { if (!mwpCon() || MWP.cambiando) return; l3Cerrar();
+      try { const j = await api('POST', '/api/perfiles/importar/deshacer'); MWP.lista = j.perfiles; mwpRecargar(j.activo, j.deshecho.mensaje); } catch (e) { toast(e.message || String(e)); } },
+  });
+  window.MWPerfiles = { get estado() { return MWP; }, cambiar: mwpCambiar, traer: mwpTraer };
 
   // ---------- arranque ----------
   async function iniciar() {

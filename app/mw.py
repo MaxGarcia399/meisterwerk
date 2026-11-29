@@ -37,7 +37,7 @@ from datetime import date, datetime, timedelta, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 VERSION = "1"
-VERSION_APP = "1.2"  # versión de Meisterwerk que ve la gente (la de arriba es la del formato)
+VERSION_APP = "1.3"  # versión de Meisterwerk que ve la gente (la de arriba es la del formato)
 EXT = ".mwk.json"
 MAX_VERSIONES = 10
 PUERTO = 8765
@@ -3016,7 +3016,7 @@ class Manejador(BaseHTTPRequestHandler):
         self.send_response(204)
         self._cors()
         self.send_header("Access-Control-Allow-Methods", "GET, PUT, POST, PATCH, DELETE, OPTIONS")
-        self.send_header("Access-Control-Allow-Headers", "Content-Type, X-MW-Huella")
+        self.send_header("Access-Control-Allow-Headers", "Content-Type, X-MW-Huella, X-MW-Perfil")
         self.send_header("Access-Control-Max-Age", "600")
         self.send_header("Content-Length", "0")
         self.end_headers()
@@ -3041,6 +3041,12 @@ class Manejador(BaseHTTPRequestHandler):
         try:
             if not self._host_ok():
                 raise MWError("Host no permitido.", 403)
+            _pf = _modulo("perfiles")  # --- perfiles v1: cada petición ve el servidor desde el perfil activo
+            if _pf is not None:
+                try:
+                    _pf.vista_de_peticion(self)
+                except _pf.ErrorPerfil as e:
+                    raise MWError(e.mensaje, e.status)
             self._rutear(metodo)
         except MWError as e:
             self._json(e.status, {"ok": False, "error": e.mensaje})
@@ -3082,11 +3088,21 @@ class Manejador(BaseHTTPRequestHandler):
         if seg[0] != "api":
             raise NoEncontrado("No existe %s." % u.path)
         r = seg[1:]
+        _pf = _modulo("perfiles")  # --- perfiles v1: crear, cambiar, compartir e importar perfiles
+        if _pf is not None:
+            if _pf.rechaza(self, r):      # la app venía de otro perfil: 409 y no se toca nada
+                return
+            if _pf.atiende(r):
+                try:
+                    return _pf.rutas(self, metodo, r, qv, solo, sys.modules[__name__])
+                except _pf.ErrorPerfil as e:
+                    raise MWError(e.mensaje, e.status)
         if r == ["estado"]:
             solo("GET")
             return self._json(200, {"ok": True, "version": VERSION, "datos": bib.raiz, "sistema": AQUI, "servidor": "mw.py", "tesis": _modulo("tesis") is not None,
                                     "sec": True, "auto": True, "huella": HUELLA, "inicio": True, "inicio_v2": _modulo("rutas_v2") is not None,
-                                    "excel": _modulo("excel_export") is not None, "impuestos": _modulo("impuestos") is not None})
+                                    "excel": _modulo("excel_export") is not None, "impuestos": _modulo("impuestos") is not None,
+                                    "perfiles": _modulo("perfiles") is not None, "perfil": (getattr(self, "mw_perfil", None) or {}).get("id")})
         if r == ["apagar"]:
             solo("POST")
             if self.headers.get("X-MW-Huella", "") == "":
@@ -3207,8 +3223,15 @@ _TEMA_HEX = re.compile(r"^#[0-9A-Fa-f]{6}$")
 _LOCK_TEMA = threading.Lock()
 
 
+def raiz_instalacion(raiz):  # --- perfiles v1
+    """La biblioteca de la instalación: si `raiz` es la carpeta de un perfil (…/.perfiles/<id>), la de arriba."""
+    r = os.path.abspath(str(raiz))
+    papa = os.path.dirname(r)
+    return os.path.dirname(papa) if os.path.basename(papa) == ".perfiles" else r
+
+
 def tema_ruta(raiz):
-    return os.path.join(os.path.abspath(str(raiz)), ".config.json")
+    return os.path.join(raiz_instalacion(raiz), ".config.json")  # el color es de la instalación, no de un perfil
 
 
 def _tema_config(raiz):
@@ -3348,7 +3371,8 @@ def _rutas_inicio(self, metodo, r, qv, solo):
             if r == ["excel", "cartera"]:
                 c, a = cart.leer(), anio()
                 try:
-                    imp = impuestos_de(c, a)
+                    _practica = (getattr(self, "mw_perfil", None) or {}).get("tipo") == "practica"
+                    imp = None if _practica else impuestos_de(c, a)  # un perfil de práctica no genera impuestos
                 except Exception:  # noqa: BLE001 — sin impuestos, el libro sale con lo demás
                     imp = None
                 res = CAR.resumen(c)
@@ -3678,6 +3702,9 @@ class ServidorMCP:
 
     # ---- protocolo ----
     def manejar(self, msg):
+        _pf = _modulo("perfiles")  # --- perfiles v1: tu IA trabaja siempre sobre el perfil activo
+        if _pf is not None:
+            self.bib = _pf.biblioteca_activa(self.bib)
         if not isinstance(msg, dict) or msg.get("jsonrpc") != "2.0":
             if isinstance(msg, dict) and "id" in msg:
                 return {"jsonrpc": "2.0", "id": msg.get("id"), "error": {"code": -32600, "message": "Petición inválida"}}
@@ -4564,7 +4591,10 @@ def main(argv=None):
     _traducir_argparse()
     parser = construir_parser()
     args = parser.parse_args(argv)
-    bib = Biblioteca(resolver_datos(args.datos))
+    bib = Biblioteca(raiz_instalacion(resolver_datos(args.datos)))
+    _pf = _modulo("perfiles")  # --- perfiles v1: los comandos, la terminal y el conector de tu IA trabajan sobre el perfil activo
+    if _pf is not None and getattr(args, "comando", None) not in ("serve", "instalar", "conectar", "actualizar", "icono", "desinstalar"):
+        bib = _pf.biblioteca_activa(bib)
     try:
         codigo = args.func(args, bib)
         return codigo or 0

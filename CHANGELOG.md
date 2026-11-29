@@ -1,5 +1,13 @@
 # Cambios
 
+## 1.3
+
+- **Perfiles:** puedes tener varios, cada uno con sus empresas, cuentas, impuestos y documentos. Se cambia desde el menú del perfil.
+- **Al crear un perfil eliges qué traer de otro:** nada, solo los datos descargados de las empresas, o las empresas con tu análisis completo; además, las cuentas de broker con su configuración (sin operaciones) y tu configuración.
+- **Perfil de práctica:** dinero de juguete para probar ideas; no cuenta para impuestos.
+- **Compartir e importar un perfil con un archivo:** para pasarlo a otra instalación o actualizarlo. Los análisis son opcionales y hay una variante sin montos. Antes de aplicar te muestra qué cambiaría, y se puede deshacer.
+- **Modo claro afinado:** botones claros con contorno fino y el acento vivo del tema.
+
 ## 1.2
 
 - **Temas de color:** ocho para elegir en Perfil › Ajustes › Apariencia (Naranja, Ámbar, Fósforo, Hielo, Violeta, Magenta, Rojo y Blanco). El elegido se guarda con tu biblioteca.

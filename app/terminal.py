@@ -150,7 +150,7 @@ def refrescar_tema(raiz, cada=1.0, forzar=False):
     firma, reciente = None, False
     if raiz:
         try:
-            st = os.stat(os.path.join(os.path.abspath(str(raiz)), ".config.json"))
+            st = os.stat(mw.tema_ruta(raiz))  # --- perfiles v1: el color es de la instalación, no del perfil
             firma = (st.st_mtime_ns, st.st_size, st.st_ino)
             # el reloj del disco avanza a saltos (unos 15 ms en Windows): dos guardados seguidos pueden traer la misma
             # fecha y tamaño. Un archivo recién escrito se relee aunque «se vea igual»; es diminuto.
@@ -2024,7 +2024,7 @@ class Pantalla:
         if not ias:
             b.add(" " + fg("tx2") + "Ninguna IA conectada todavía." + R())
         for x in ias:
-            bien = bool(x.get("datos")) and _mismo(x["datos"], self.d.bib.raiz)
+            bien = bool(x.get("datos")) and _mismo(x["datos"], mw.raiz_instalacion(self.d.bib.raiz))
             b.add(" " + (fg("ver") + B + "✓" if bien else fg("avi") + B + "!") + R() + " " + fg("tx") + B + x["nombre"].ljust(16) + R() +
                   fg("mu") + ("guarda en tu biblioteca" if bien else "guarda en OTRA biblioteca: %s" % (x.get("datos") or "la carpeta del programa")) + R())
         boton = bg("ama") + fg("bg") + B + " Conectar mi IA " + R()
@@ -2034,6 +2034,7 @@ class Pantalla:
         b.add("")
         b.add(*self.titulo("Acerca de", W))
         for t in ("Meisterwerk %s" % getattr(mw, "VERSION_APP", mw.VERSION), "Tus análisis: %s" % self.d.bib.raiz,
+                  "Perfil: %s (se cambia en el navegador; aquí se ve al volver a abrir)" % (getattr(self.d.bib, "perfil_nombre", None) or "Personal"),
                   "Precios: Yahoo, cada 90 s · Estados: SEC, ESEF o Yahoo", "Tus datos nunca salen de tu computadora."):
             b.add(" " + fg("tx2") + t + R())
         return b

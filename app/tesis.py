@@ -823,7 +823,9 @@ def _escribir_json(ruta, obj):
 
 
 def ruta_config(bib):
-    return os.path.join(_raiz(bib), ".config.json")
+    r = _raiz(bib)  # --- perfiles v1: el contacto para la SEC es de la instalación, no de un perfil (…/.perfiles/<id>)
+    papa = os.path.dirname(r)
+    return os.path.join(os.path.dirname(papa) if os.path.basename(papa) == ".perfiles" else r, ".config.json")
 
 
 def leer_config(bib):

@@ -112,6 +112,8 @@ def rutear(h, metodo, r, qv, solo, mw):
     """Atiende una ruta del Inicio v2. `h` = el manejador HTTP de mw.py; `mw` = el propio módulo mw."""
     cart, v2 = _estado(h)
     vivo, mapa, prop, bib = v2["vivo"], v2["mapa"], v2["prop"], h.server.biblioteca
+    practica = (getattr(h, "mw_perfil", None) or {}).get("tipo") == "practica"  # --- perfiles v1: dinero de juguete, no genera impuestos
+    fiscal = lambda c: dict(c, operaciones=[], planes=[]) if practica else c
     try:
         espera = max(0.0, min(20.0, float(qv("espera") or 0)))
     except ValueError:
@@ -143,11 +145,12 @@ def rutear(h, metodo, r, qv, solo, mw):
         res = CAR.resumen(c)
         rc = PAT.cuentas(c, vivo, res)
         return {"ok": True, "cartera": c, "sello": cart.sello(), "tipos_cuenta": CAR.TIPOS_CUENTA, "moneda_local": CAR.moneda_local(c),
+                "practica": practica,
                 "resumen": dict(res, cuentas=rc["cuentas"], patrimonio=rc["patrimonio"], efectivo=rc["efectivo"]),
                 "propuestas": prop.pendientes(), "siguiente": vivo.siguiente(), "pendientes": vivo.pendientes()}
 
     def con_ritmo(d):
-        d.update({"siguiente": vivo.siguiente(), "pendientes": vivo.pendientes()})
+        d.update({"siguiente": vivo.siguiente(), "pendientes": vivo.pendientes(), "practica": practica})
         return d
 
     try:
@@ -190,7 +193,7 @@ def rutear(h, metodo, r, qv, solo, mw):
             solo("GET")
             c = cart.leer()
             al_dia(c, historia=True, referencia=True)
-            return h._json(200, con_ritmo(PAT.rendimiento(c, vivo, anio(False), mw._modulo("impuestos"))))
+            return h._json(200, con_ritmo(PAT.rendimiento(c, vivo, anio(False), None if practica else mw._modulo("impuestos"))))
         if r == ["plan", "vender-hoy"]:
             solo("GET")
             c = cart.leer()
@@ -199,17 +202,22 @@ def rutear(h, metodo, r, qv, solo, mw):
             for f in mapa.filas(["1D"], perfiles=False)["filas"]:
                 est.setdefault(f["cotiza"], f)
                 est.setdefault(f["ticker"], f)
-            return h._json(200, con_ritmo(PAT.vender_hoy(c, vivo, _impuestos(mw), est)))
+            return h._json(200, con_ritmo(PAT.vender_hoy(c, vivo, None if practica else _impuestos(mw), est)))
         if r == ["impuestos"]:
             solo("GET")
-            IMP, c, a = _impuestos(mw), cart.leer(), anio()
+            IMP, c, a = _impuestos(mw), fiscal(cart.leer()), anio()
             res = IMP.calcular(c, a)
             if hasattr(IMP, "detalle_cuentas"):
                 res.update(IMP.detalle_cuentas(c, a, res))
+            if practica:
+                res["practica"] = True
+                res["avisos"] = ["Este perfil es de práctica (dinero de juguete): sus operaciones no generan impuestos."] + list(res.get("avisos") or [])
             return h._json(200, res)
         if r == ["impuestos", "simular"]:
             solo("POST")
             IMP, c = _impuestos(mw), cart.leer()
+            if practica:
+                raise mw.MWError("Este perfil es de práctica: sus operaciones no generan impuestos, así que no hay nada que simular.")
             cuerpo = h._cuerpo() or {}
             if not isinstance(cuerpo, dict) or not isinstance(cuerpo.get("ventas"), list):
                 raise mw.MWError("Falta `ventas`: [{ticker, cuenta, cantidad, precio, fecha}].")
@@ -250,7 +258,7 @@ def rutear(h, metodo, r, qv, solo, mw):
             solo("GET")
             c = cart.leer()
             pagos, fa = {}, None
-            IMP = mw._modulo("impuestos")
+            IMP = None if practica else mw._modulo("impuestos")
             if IMP is not None and hasattr(IMP, "detalle_cuentas"):
                 hoy = datetime.date.today()
                 res = (c.get("perfil") or {}).get("residencia")
@@ -268,7 +276,7 @@ def rutear(h, metodo, r, qv, solo, mw):
                                     pagos[k] = dict(t)
                     except Exception:  # noqa: BLE001 — sin impuestos, los documentos salen igual
                         pass
-            return h._json(200, DOC.listar(c, pagos=list(pagos.values()), fecha_anual=fa))
+            return h._json(200, dict(DOC.listar(c, pagos=list(pagos.values()), fecha_anual=fa), practica=practica))
         if len(r) == 3 and r[:2] == ["documentos", "guia"]:
             solo("GET")
             return h._json(200, DOC.guia(r[2]))
