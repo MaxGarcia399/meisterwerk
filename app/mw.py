@@ -3182,6 +3182,11 @@ class Manejador(BaseHTTPRequestHandler):
             if T is None:
                 raise MWError("Falta tesis.py junto a mw.py.", 501)
             return T.rutas(self, metodo, r, qv, solo)
+        if r == ["tema"]:  # --- temas v1
+            solo("GET", "PUT")
+            if metodo == "PUT":
+                return self._json(200, dict(tema_guardar(bib.raiz, self._cuerpo()), ok=True))
+            return self._json(200, dict(tema_leer(bib.raiz), ok=True))
         if r == ["historico"]:
             solo("GET")
             if qv("intervalo") == "1mo":
@@ -3190,6 +3195,75 @@ class Manejador(BaseHTTPRequestHandler):
                 return self._json(200, precios.intradia(qv("ticker"), qv("rango")))
             return self._json(200, precios.historico(qv("ticker"), qv("rango", "1y")))
         raise NoEncontrado("No existe %s." % u.path)
+
+
+# --- temas v1: el color de acento que comparten la app y la terminal (clave "tema" de <biblioteca>/.config.json)
+TEMAS = (("naranja", "Naranja", "#DD4F12"), ("ambar", "Ámbar", "#FFA028"), ("fosforo", "Fósforo", "#3DDC84"),
+         ("hielo", "Hielo", "#35C3F3"), ("violeta", "Violeta", "#A98BFF"), ("magenta", "Magenta", "#F2559E"),
+         ("rojo", "Rojo", "#F0483E"), ("blanco", "Blanco", "#E6E3DA"))
+TEMA_DEFECTO = TEMAS[0][0]
+_TEMA_ID = re.compile(r"^[a-z0-9][a-z0-9_-]{0,31}$")
+_TEMA_HEX = re.compile(r"^#[0-9A-Fa-f]{6}$")
+_LOCK_TEMA = threading.Lock()
+
+
+def tema_ruta(raiz):
+    return os.path.join(os.path.abspath(str(raiz)), ".config.json")
+
+
+def _tema_config(raiz):
+    """El .config.json de la biblioteca como diccionario ({} si no existe o está dañado)."""
+    try:
+        with open(tema_ruta(raiz), "rb") as f:
+            d = json.loads(f.read().decode("utf-8-sig"))
+    except (OSError, ValueError):
+        return {}
+    return d if isinstance(d, dict) else {}
+
+
+def tema_validar(obj):
+    """Devuelve {"id", "acento"[, "terminal"]} limpio, o lanza MWError con un mensaje claro.
+
+    Un tema fijo (los de TEMAS) lleva SIEMPRE su color de la lista. Un id que el servidor no conoce (un tema dinámico
+    que se enchufa en la app) debe traer su acento como #RRGGBB. "terminal" es opcional: el color que debe usar la
+    terminal cuando el del tema no le sirve."""
+    if not isinstance(obj, dict):
+        raise MWError("El tema debe venir como un objeto: {\"id\": \"naranja\"}.")
+    i = obj.get("id")
+    if not isinstance(i, str) or not _TEMA_ID.fullmatch(i):
+        raise MWError("El nombre corto del tema no sirve: usa minúsculas, números y guiones (máximo 32).")
+    fijos = {k: c for k, _, c in TEMAS}
+    a = fijos.get(i, obj.get("acento"))
+    if not isinstance(a, str) or not _TEMA_HEX.fullmatch(a):
+        raise MWError("No conozco el tema «%s» y no trae un color válido (se escribe como #RRGGBB)." % i)
+    t = {"id": i, "acento": a.upper()}
+    ter = obj.get("terminal")
+    if ter not in (None, ""):
+        if not isinstance(ter, str) or not _TEMA_HEX.fullmatch(ter):
+            raise MWError("El color para la terminal no es válido (se escribe como #RRGGBB).")
+        t["terminal"] = ter.upper()
+    return t
+
+
+def tema_leer(raiz):
+    """El tema guardado en la biblioteca. Si no hay, o lo guardado no sirve, el de fábrica. Nunca falla."""
+    try:
+        t = tema_validar(_tema_config(raiz).get("tema"))
+        t["guardado"] = True
+    except MWError:
+        t = {"id": TEMA_DEFECTO, "acento": TEMAS[0][2], "guardado": False}
+    return t
+
+
+def tema_guardar(raiz, obj):
+    """Valida y guarda el tema en .config.json sin tocar las demás claves. Devuelve lo guardado."""
+    t = tema_validar(obj)
+    otro = getattr(_modulo("tesis"), "_LOCK_CONFIG", None) or threading.Lock()  # el mismo archivo lo escribe la Tesis
+    with _LOCK_TEMA, otro:
+        cfg = _tema_config(raiz)
+        cfg["tema"] = t
+        escribir_atomico(tema_ruta(raiz), json.dumps(cfg, ensure_ascii=False, allow_nan=False, indent=1).encode("utf-8"))
+    return dict(t, guardado=True)
 
 
 def _modulo(nombre):

@@ -1887,6 +1887,160 @@ html[data-l3] .i2-bc.l3-tc.i2-on,html[data-l3] .mcaja.i2 .i2-bc.i2-on{background
 .l3-bar .l3-wP{padding:0 10px 0 3px;gap:8px}.l3-bar .l3-wP i{width:20px;height:20px;font-size:9.5px}
 .l3-bar .l3-wP div{display:flex;align-items:baseline;gap:8px}.l3-bar .l3-wP span{font-size:10px}
 </style>
+<style id="l3t-css">
+/* ---------- v20: temas (color de acento) ---------- */
+/* Los botones de Perfil › Ajustes › Apariencia. Los colores de cada tema los pone src/temas_v1/00_registro.js en
+   <style id="l3t-hoja">. Todas las clases llevan el prefijo l3t-. */
+.l3t-sw{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;max-width:520px}
+.l3t-b{display:flex;align-items:center;gap:7px;height:28px;min-width:0;margin:0;padding:0 8px;background:#0A0D12;border:1px solid #2B323D;border-radius:0;color:var(--ink2);font:600 11px var(--fNum);letter-spacing:.02em;cursor:pointer;text-align:left}
+.l3t-b i{flex:none;display:block;width:14px;height:14px}
+.l3t-b.l3t-din i{border-radius:50%}
+.l3t-b span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.l3t-b:hover{background:var(--l3hov);border-color:var(--l3azul);color:#fff}
+.l3t-b.l3t-on{border-color:var(--acc);color:#fff;box-shadow:inset 0 -2px 0 var(--acc)}
+.l3t-b.l3t-on:after{content:"\2713";margin-left:auto;padding-left:4px;color:var(--acc);font-weight:700}
+@media(max-width:1100px){.l3t-sw{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<script id="l3t-pre">
+/* ---------- v20: temas — registro (window.MWTemas) ---------- */
+/* Va en el <head>, antes de pintar: pone el color guardado en este navegador para que la página nunca nazca con otro.
+   Contrato para enchufar temas nuevos: src/CONTRATO_temas_v1.md. No depende del resto de la app. */
+(function () {
+  'use strict';
+  if (window.MWTemas) return;
+  var CLAVE = 'meisterwerk.tema.color', DEF = 'naranja';
+  // id, nombre, acento, acento en el modo claro (si no se da, se oscurece solo hasta que se lea sobre papel)
+  var FIJOS = [['naranja', 'Naranja', '#DD4F12', '#C2410C'], ['ambar', 'Ámbar', '#FFA028'], ['fosforo', 'Fósforo', '#3DDC84'], ['hielo', 'Hielo', '#35C3F3'],
+    ['violeta', 'Violeta', '#A98BFF'], ['magenta', 'Magenta', '#F2559E'], ['rojo', 'Rojo', '#F0483E'], ['blanco', 'Blanco', '#E6E3DA']];
+  var HEX = /^#[0-9a-f]{6}$/i, ID = /^[a-z0-9][a-z0-9_-]{0,31}$/;
+  var PIEL = 'html[data-l3] .l3-bar,html[data-l3] .col>.top,html[data-l3] .l3-pie,html[data-l3] .l3-capa,html[data-l3] .l3-partes,html[data-l3] #inicio.i2,html[data-l3] .mcaja.i2';
+  var temas = {}, orden = [], oyentes = [], act = DEF, pintado = '', pend = null, huerfano = null, vivo = null, ultTerminal = 0;
+  var hoja = document.createElement('style'); hoja.id = 'l3t-hoja';
+
+  // ----- cuentas de color
+  function rgb(h) { h = h.replace('#', ''); return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)]; }
+  function hex(c) { return '#' + c.map(function (v) { v = Math.max(0, Math.min(255, Math.round(v))); return (v < 16 ? '0' : '') + v.toString(16); }).join('').toUpperCase(); }
+  function luz(c) { var f = c.map(function (v) { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }); return 0.2126 * f[0] + 0.7152 * f[1] + 0.0722 * f[2]; }
+  function contraste(a, b) { var x = luz(a), y = luz(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); }
+  // para el modo claro: el mismo tono, oscurecido lo necesario para leerse sobre papel (contraste 4.5 con blanco)
+  function paraClaro(c) { var k = 1, d = c; while (contraste(d, [255, 255, 255]) < 4.5 && k > 0.2) { k -= 0.03; d = c.map(function (v) { return v * k; }); } return d; }
+  // de un acento sale todo lo demás (igual que la tirita de prueba: cabecera, resalte, tono hondo y tono suave)
+  function derivar(a, aClaro) {
+    var c = rgb(a), cl = aClaro && HEX.test(aClaro) ? rgb(aClaro) : paraClaro(c);
+    return { acento: hex(c), tinta: luz(c) > 0.18 ? '#000' : '#fff', suave: 'rgba(' + c.join(',') + ',.16)', hondo: hex(c.map(function (v) { return v * 0.58; })),
+      cabeza: hex([c[0] * 0.06 + 8, c[1] * 0.06 + 12, c[2] * 0.06 + 20]), resalte: hex([c[0] * 0.18 + 10, c[1] * 0.18 + 22, c[2] * 0.18 + 44]),
+      campoBorde: hex([c[0] * 0.36 + 27, c[1] * 0.36 + 30, c[2] * 0.36 + 24]), campoFondo: hex([c[0] * 0.07 + 5, c[1] * 0.07 + 4, c[2] * 0.07 + 3]),
+      claro: { acento: hex(cl), hondo: hex(cl.map(function (v) { return v * 0.71; })), suave: 'rgba(' + cl.map(Math.round).join(',') + ',.10)', cabezaTinta: hex(c.map(function (v) { return v + (255 - v) * 0.45; })) } };
+  }
+  function pintar(a, aClaro) {
+    if (!HEX.test(String(a))) return false;
+    var d = derivar(a, aClaro), A = d.acento;
+    hoja.textContent = PIEL + '{--acc:' + A + ';--accInk:' + d.tinta + ';--accSoft:' + d.suave + ';--keyInk:' + A + ';--head:' + d.cabeza + ';--l3hov:' + d.resalte + ';--hover:' + d.resalte + ';--editBd:' + d.campoBorde + ';--editBg:' + d.campoFondo + '}'
+      + 'html[data-l3][data-modo="oscuro"]{--acc:' + A + ';--accDeep:' + d.hondo + ';--accInk:' + d.tinta + ';--accSoft:' + d.suave + ';--headInk:' + A + ';--iv:' + A + ';--hbar:' + A + '}'
+      + 'html[data-l3][data-modo="claro"]{--acc:' + d.claro.acento + ';--accDeep:' + d.claro.hondo + ';--accInk:#fff;--accSoft:' + d.claro.suave + ';--headInk:' + d.claro.cabezaTinta + ';--iv:' + d.claro.acento + '}'
+      + 'html[data-l3] .menu{border-color:' + A + '}html[data-l3] .menu button{color:' + A + '}html[data-l3] .l3-tp{--cc:' + A + ' !important}'
+      + 'html[data-l3] svg [stroke="#FFA028"]{stroke:' + A + '}html[data-l3] svg [fill="rgba(255,160,40,.13)"]{fill:' + d.suave + '}'
+      + 'html[data-l3] .i2-bc.l3-tc.i2-on,html[data-l3] .mcaja.i2 .i2-bc.i2-on{background:' + d.campoFondo + '}'
+      + 'html[data-l3] .l3-tp.l3-on{background:linear-gradient(90deg,' + d.campoFondo + ',#06080B)}'
+      + 'html[data-l3] .mcaja.i2 .i2-bc,html[data-l3] .i2-bc.l3-tc{--cc:' + A + '}'; // tarjetas sin color propio: el acento (antes, ámbar fijo)
+    pintado = A; return true;
+  }
+
+  // ----- lo que deja un tema dinámico: se anota para poder quitarlo TODO al cambiar de tema
+  function limpiar() {
+    var v = vivo; vivo = null; if (!v) return;
+    v.ok = false;
+    v.relojes.forEach(function (x) { clearInterval(x); }); v.esperas.forEach(function (x) { clearTimeout(x); });
+    v.fin.forEach(function (f) { try { f(); } catch (e) { aviso('al quitar «' + v.tema.id + '»', e); } });
+    if (typeof v.tema.quitar === 'function') { try { v.tema.quitar(); } catch (e) { aviso('quitar() de «' + v.tema.id + '»', e); } }
+    v.hojas.forEach(function (h) { if (h.parentNode) h.parentNode.removeChild(h); });
+  }
+  function aviso(que, e) { try { console.warn('MWTemas: ' + que + ': ' + (e && e.message ? e.message : e)); } catch (x) { /* sin consola */ } }
+  function contexto(t) {
+    var v = { ok: true, tema: t, relojes: [], esperas: [], hojas: [], fin: [] };
+    var seguro = function (fn, que) { return function () { if (!v.ok) return; try { fn(); } catch (e) { aviso(que + ' de «' + t.id + '»', e); if (vivo === v) poner(DEF, { origen: 'error' }); } }; };
+    v.ctx = {
+      tema: { id: t.id, nombre: t.nombre, acento: t.acento },
+      derivar: derivar,
+      // repinta la app con otro acento (solo color; no guarda nada en el servidor)
+      pintar: function (a, aClaro) { if (!v.ok || !pintar(a, aClaro)) return false; recordar(); return true; },
+      // una hoja de estilos propia del tema (fondos, líneas, animaciones): se quita sola al cambiar de tema
+      estilo: function (css) { if (!v.ok) return null; var h = document.createElement('style'); h.setAttribute('data-l3t-tema', t.id); h.textContent = String(css == null ? '' : css); document.head.appendChild(h); v.hojas.push(h); return h; },
+      cada: function (ms, fn) { if (!v.ok || typeof fn !== 'function') return 0; var x = setInterval(seguro(fn, 'el reloj'), Math.max(250, +ms || 0)); v.relojes.push(x); return x; },
+      luego: function (ms, fn) { if (!v.ok || typeof fn !== 'function') return 0; var x = setTimeout(seguro(fn, 'la espera'), Math.max(0, +ms || 0)); v.esperas.push(x); return x; },
+      alQuitar: function (fn) { if (v.ok && typeof fn === 'function') v.fin.push(fn); },
+      // avisa a la terminal de un color nuevo (se guarda en la biblioteca; como mucho una vez por minuto)
+      terminal: function (a) { if (!v.ok || !HEX.test(String(a)) || Date.now() - ultTerminal < 60000) return false; ultTerminal = Date.now(); emitir({ id: t.id, acento: t.acento, terminal: hex(rgb(a)), origen: 'tema' }); return true; },
+    };
+    return v;
+  }
+
+  // ----- lo guardado en este navegador (solo para pintar rápido; lo que manda es la biblioteca, vía el servidor)
+  function recordar() { try { localStorage.setItem(CLAVE, JSON.stringify({ id: pend || act, acento: pintado, huerfano: huerfano || undefined })); } catch (e) { /* sin espacio */ } }
+  function recordado() { try { var j = JSON.parse(localStorage.getItem(CLAVE)); return j && typeof j === 'object' ? j : null; } catch (e) { return null; } }
+  function emitir(d) { oyentes.slice().forEach(function (f) { try { f(d); } catch (e) { aviso('un oyente', e); } }); }
+  function ficha(t) { return { id: t.id, nombre: t.nombre, acento: t.acento, tipo: t.tipo }; }
+
+  // ----- lo público
+  function poner(id, opc) {
+    opc = opc || {};
+    var t = temas[id], bien = !!t;
+    if (!t) t = temas[DEF];
+    limpiar(); pend = null; act = t.id; pintar(t.acento, t.acentoClaro);
+    if (t.tipo === 'dinamico') {
+      var v = contexto(t); vivo = v;
+      try { t.aplicar(v.ctx); } catch (e) { aviso('aplicar() de «' + t.id + '»', e); if (vivo === v) limpiar(); t = temas[DEF]; act = DEF; bien = false; pintar(t.acento, t.acentoClaro); }
+    }
+    if (bien && opc.origen !== 'servidor') huerfano = null;
+    recordar();
+    if (!opc.silencio) emitir({ id: act, acento: t.acento, terminal: t.acentoTerminal || null, origen: opc.origen || 'usuario' });
+    return bien;
+  }
+  function registrar(def) {
+    if (!def || typeof def !== 'object' || !ID.test(String(def.id)) || !HEX.test(String(def.acento)) || typeof def.nombre !== 'string' || !def.nombre.trim()) { aviso('tema rechazado', 'necesita id (minúsculas), nombre y acento #RRGGBB'); return false; }
+    var tipo = def.tipo === 'dinamico' ? 'dinamico' : 'fijo';
+    if (tipo === 'dinamico' && typeof def.aplicar !== 'function') { aviso('tema «' + def.id + '» rechazado', 'un tema dinámico necesita aplicar(ctx)'); return false; }
+    if (temas[def.id] && temas[def.id].deFabrica) { aviso('tema «' + def.id + '» rechazado', 'ese nombre es de un tema de fábrica'); return false; }
+    var t = { id: def.id, nombre: def.nombre.trim().slice(0, 24), acento: hex(rgb(def.acento)), tipo: tipo, deFabrica: !!def.deFabrica,
+      acentoClaro: HEX.test(String(def.acentoClaro)) ? def.acentoClaro : null, acentoTerminal: HEX.test(String(def.acentoTerminal)) ? hex(rgb(def.acentoTerminal)) : null,
+      aplicar: tipo === 'dinamico' ? def.aplicar : null, quitar: typeof def.quitar === 'function' ? def.quitar : null };
+    var nuevo = !temas[t.id], eraActual = !nuevo && act === t.id && !pend;
+    temas[t.id] = t; if (nuevo) orden.push(t.id);
+    // era el elegido y todavía no estaba enchufado (o se volvió a registrar): ahora sí se pone
+    if (pend === t.id || huerfano === t.id || eraActual) { huerfano = null; poner(t.id, { origen: 'registro' }); }
+    else emitir({ id: act, acento: (temas[act] || t).acento, terminal: null, origen: 'lista' });
+    return true;
+  }
+  // lo que dice la biblioteca (el servidor): {id, acento}. Si el tema aún no está enchufado, se pinta su color y se espera.
+  function sincronizar(d) {
+    if (!d || typeof d !== 'object' || !ID.test(String(d.id))) return false;
+    if (temas[d.id]) { if (d.id !== act || pend) poner(d.id, { origen: 'servidor' }); return true; }
+    if (d.id === pend) return true;
+    if (d.id === huerfano || !HEX.test(String(d.acento))) return false;
+    esperar(d.id, d.acento); return true;
+  }
+  function esperar(id, acento) {
+    limpiar(); act = DEF; pend = id; pintar(acento); recordar();
+    setTimeout(function () { if (pend !== id) return; huerfano = id; poner(DEF, { origen: 'servidor' }); }, 4000); // nadie lo enchufó: Naranja, sin tocar lo guardado
+  }
+  window.MWTemas = {
+    lista: function () { return orden.map(function (k) { return ficha(temas[k]); }); },
+    actual: function () { var t = ficha(temas[act] || temas[DEF]); t.acento = pintado || t.acento; t.pendiente = pend; return t; },
+    poner: function (id) { return poner(String(id), { origen: 'usuario' }); },
+    registrar: registrar, sincronizar: sincronizar, derivar: derivar,
+    alCambiar: function (fn) { if (typeof fn !== 'function') return function () {}; oyentes.push(fn); return function () { oyentes = oyentes.filter(function (x) { return x !== fn; }); }; },
+  };
+
+  // ----- arranque: los ocho de fábrica y el color recordado, antes del primer pintado
+  FIJOS.forEach(function (f) { var t = { id: f[0], nombre: f[1], acento: f[2], tipo: 'fijo', deFabrica: true, acentoClaro: f[3] || null, acentoTerminal: null, aplicar: null, quitar: null }; temas[t.id] = t; orden.push(t.id); });
+  (document.head || document.documentElement).appendChild(hoja);
+  var r0 = recordado();
+  if (r0 && typeof r0.huerfano === 'string' && ID.test(r0.huerfano)) huerfano = r0.huerfano;
+  if (r0 && temas[r0.id]) poner(r0.id, { silencio: true, origen: 'servidor' });
+  else if (r0 && ID.test(String(r0.id)) && HEX.test(String(r0.acento))) esperar(r0.id, r0.acento);
+  else poner(DEF, { silencio: true, origen: 'servidor' });
+})();
+</script>
 </head>
 <body>
 <div class="app">
@@ -7323,6 +7477,52 @@ El programa es ${mw} (Python 3.9 o más nuevo, sin dependencias; en Mac o Linux 
     l3Poner(el, L3_PARTES.map((p, i) => `<a class="${act === i ? 'l3-on' : ''}" data-accion="l3-parte" data-p="${i}"><i>${i + 1}</i><b>${p[0]}</b><span>${p[2]}</span>${i === 4 && te !== 'sin' ? `<em class="${te === 'final' ? 'pos' : 'mid'}">${te === 'final' ? '✓' : 'borrador'}</em>` : ''}</a>`).join('')
       + '<a class="l3-pa2" data-accion="l3-archivo" title="Guardar, guardar como, propiedades, exportar, importar, cerrar pestaña, papelera…"><b>ARCHIVO ▾</b></a>');
   }
+
+  // ---------- v20: temas (color de acento) ----------
+  // El registro (window.MWTemas) ya corrió en el <head>. Aquí va lo que necesita a la app: los botones en
+  // Perfil › Ajustes › Apariencia, repintar al cambiar y guardar el tema en la biblioteca (lo lee también la terminal).
+  // Clases CSS con prefijo l3t-; nombres JS con l3tm / L3TM. Fuente: src/temas_v1/.
+  const L3TM = { t: 0, ancla: '<h4>Apariencia</h4></div><div class="i2-aj-cu">', guardando: null };
+  function l3tmBotones() {
+    const a = MWTemas.actual();
+    return `<div class="i2-campo"><label>Color</label><div class="l3t-sw" role="group" aria-label="Color de la app">${MWTemas.lista().map((t) => `<button type="button" class="l3t-b${t.id === a.id ? ' l3t-on' : ''}${t.tipo === 'dinamico' ? ' l3t-din' : ''}" data-accion="l3t-tema" data-id="${esc(t.id)}" aria-pressed="${t.id === a.id}" title="${esc(t.nombre)}${t.tipo === 'dinamico' ? ' · cambia solo' : ''}${t.id === a.id ? ' · el que usas' : ''}"><i style="background:${esc(t.acento)}"></i><span>${esc(t.nombre)}</span></button>`).join('')}</div>
+      <small class="i2-im-ay">Cambia el color de toda la app y de la terminal. Se guarda solo.</small></div>`;
+  }
+  // la sección Ajustes es la del Inicio v2 tal cual: solo se le agregan los botones dentro de «Apariencia»
+  const l3tmAju0 = I2.vistas.aju.html;
+  I2.vistas.aju.html = function () {
+    const h = l3tmAju0.apply(this, arguments);
+    if (!window.MWTemas || typeof h !== 'string' || h.split(L3TM.ancla).length !== 2) return h;
+    return h.replace(L3TM.ancla, () => L3TM.ancla + l3tmBotones());
+  };
+  ACC['l3t-tema'] = (b) => { if (window.MWTemas) MWTemas.poner(b.dataset.id); };
+  // guardar en la biblioteca (solo con el programa abierto; un programa anterior sin esta ruta se ignora en silencio)
+  function l3tmGuardar(t) {
+    if (Almacen.modo !== 'disco') return;
+    L3TM.guardando = { id: t.id, acento: t.acento }; if (t.terminal) L3TM.guardando.terminal = t.terminal;
+    clearTimeout(L3TM.t);
+    L3TM.t = setTimeout(async () => {
+      const cuerpo = L3TM.guardando; L3TM.guardando = null; if (!cuerpo) return;
+      try { await Almacen.api('PUT', '/api/tema', cuerpo); } catch (e) { if (e.status !== 404 && e.status !== 405) toast('No pude guardar el color: ' + (e.message || e)); }
+    }, 120);
+  }
+  if (window.MWTemas) MWTemas.alCambiar((t) => {
+    if (t.origen !== 'servidor' && t.origen !== 'lista') l3tmGuardar(t);
+    if (t.origen === 'tema') return; // solo era el aviso para la terminal: en pantalla no cambió nada
+    $$('.chart').forEach((c) => delete c.dataset.k); // las gráficas llevan el color pintado: se vuelven a dibujar
+    try { render(); } catch (e) { /* todavía arrancando */ }
+  });
+  // al arrancar: lo que diga la biblioteca manda sobre lo recordado en este navegador
+  async function l3tmTraer() {
+    if (!window.MWTemas || Almacen.modo !== 'disco') return;
+    try {
+      const j = await Almacen.api('GET', '/api/tema');
+      if (j && j.guardado) MWTemas.sincronizar(j);
+      else if (j && !MWTemas.actual().pendiente) { const a = MWTemas.actual(), t = MWTemas.lista().find((x) => x.id === a.id); if (t && a.id !== 'naranja') l3tmGuardar({ id: t.id, acento: t.acento }); } // la biblioteca aún no tiene tema: se le pasa el de este navegador
+    } catch (e) { /* programa anterior, sin temas: se queda lo de este navegador */ }
+  }
+  const l3tmIni0 = Almacen.iniciar;
+  Almacen.iniciar = async function () { const r = await l3tmIni0.apply(this, arguments); l3tmTraer(); return r; };
 
   // ---------- arranque ----------
   async function iniciar() {

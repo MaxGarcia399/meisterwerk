@@ -1,5 +1,10 @@
 # Cambios
 
+## 1.2 (en preparación)
+
+- **Temas de color:** ocho para elegir en Perfil › Ajustes › Apariencia (Naranja, Ámbar, Fósforo, Hielo, Violeta, Magenta, Rojo y Blanco). El elegido se guarda con tu biblioteca.
+- **La terminal usa el mismo color** que la app, también si lo cambias con la terminal abierta.
+
 ## 1.1
 
 - **Distribución nueva de toda la app,** con estilo de terminal: una sola barra arriba (Mapa, Archivero, tus análisis abiertos como pestañas, buscador, avisos y perfil) en lugar del riel de seis secciones.

@@ -32,9 +32,9 @@ ok = VAL.ok
 
 # ================================================================== colores
 P = {"bg": "#0A0B0D", "barra": "#16191E", "barra2": "#1F242B", "linea": "#2C323B", "tx": "#E9ECEF", "tx2": "#AEB4BC",
-     "mu": "#7D848E", "amb": "#F0703A", "lat": "#DD4F12", "latO": "#8A2E08", "ama": "#F2CF6B", "ver": "#3FC380",
-     "roj": "#F25F5C", "azu": "#5B9BE0", "sel": "#2A1206", "zsub": "#2A8A5C", "zsob": "#C0463F", "fcom": "#0E2618",
-     "apag": "#3A414B"}
+     "mu": "#7D848E", "amb": "#F0A830", "lat": "#C9A45C", "latO": "#8F7136", "ama": "#F2CF6B", "ver": "#3FC380",
+     "roj": "#F25F5C", "azu": "#5B9BE0", "sel": "#2A2410", "zsub": "#2A8A5C", "zsob": "#C0463F", "fcom": "#0E2618",
+     "apag": "#3A414B", "avi": "#F0A830", "jus": "#C9A45C"}
 _ANSI = re.compile(r"\x1b\[[0-9;?]*[A-Za-z]")
 
 
@@ -72,6 +72,102 @@ def fg(n):
 
 def bg(n):
     return _sgr(n, 48)
+
+
+# ---------- tema v1: el acento lo eliges en la app (Perfil › Ajustes › Apariencia) y aquí se lee de la biblioteca
+ACENTO_FABRICA = "#DD4F12"  # Naranja: el mismo de fábrica que la app
+CLAVES_TEMA = ("lat", "latO", "amb", "sel")  # lo único de la paleta que cambia con el tema
+# Naranja, tal como lo aprobó el dueño (no sale de la fórmula: son sus cuatro valores exactos)
+PALETA_FABRICA = {"lat": "#DD4F12", "latO": "#8A2E08", "amb": "#F0703A", "sel": "#2A1206"}
+TEMA = {"raiz": None, "acento": None, "firma": None, "visto": 0.0}
+
+
+def _hex(c):
+    return "#%02X%02X%02X" % tuple(max(0, min(255, int(round(v)))) for v in c)
+
+
+def _mezcla(a, b, k):
+    """Color entre a y b: k = 0 da a, k = 1 da b."""
+    x, y = _rgb(a), _rgb(b)
+    return _hex([x[i] + (y[i] - x[i]) * k for i in range(3)])
+
+
+def _luz(h):
+    c = [v / 255.0 for v in _rgb(h)]
+    c = [v / 12.92 if v <= 0.03928 else ((v + 0.055) / 1.055) ** 2.4 for v in c]
+    return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]
+
+
+def _contraste(a, b):
+    x, y = sorted((_luz(a), _luz(b)), reverse=True)
+    return (x + 0.05) / (y + 0.05)
+
+
+def acento_legible(h, minimo=4.5):
+    """El mismo color si se lee sobre el fondo de la terminal; si es muy oscuro, aclarado hasta que se lea."""
+    try:
+        h = _hex(_rgb(h))
+    except (ValueError, TypeError, IndexError, AttributeError):
+        return ACENTO_FABRICA
+    k = 0.0
+    while _contraste(_mezcla(h, "#FFFFFF", k), P["bg"]) < minimo and k < 1:
+        k += 0.05
+    return _mezcla(h, "#FFFFFF", min(1.0, k))
+
+
+def paleta_tema(acento):
+    """Las claves de la paleta que dependen del tema, para ese acento."""
+    a = acento_legible(acento)
+    if a == ACENTO_FABRICA:
+        return dict(PALETA_FABRICA)
+    return {"lat": a, "latO": _mezcla("#000000", a, 0.60), "amb": _mezcla(a, "#FFFFFF", 0.18), "sel": _mezcla(P["bg"], a, 0.13)}
+
+
+def aplicar_tema(acento):
+    P.update(paleta_tema(acento))
+    _COL.clear()  # los códigos de color ya calculados (24 bits o 256) eran del tema anterior
+    TEMA["acento"] = acento
+
+
+def leer_tema(raiz):
+    """El color que toca según la biblioteca. Nunca falla: sin dato, el de fábrica."""
+    try:
+        t = mw.tema_leer(raiz)
+        return t.get("terminal") or t.get("acento") or ACENTO_FABRICA
+    except Exception:  # noqa: BLE001 — un mw.py sin temas, o un archivo raro: se queda el de fábrica
+        return ACENTO_FABRICA
+
+
+def refrescar_tema(raiz, cada=1.0, forzar=False):
+    """Pone el tema de la biblioteca si cambió. Barato: como mucho un os.stat por segundo; sin red.
+
+    Devuelve True si cambió el color (quien dibuja repinta todo de todos modos)."""
+    ahora = time.monotonic()
+    mismo = TEMA["raiz"] == raiz and TEMA["acento"] is not None
+    if mismo and not forzar and ahora - TEMA["visto"] < cada:
+        return False
+    TEMA["visto"] = ahora
+    firma, reciente = None, False
+    if raiz:
+        try:
+            st = os.stat(os.path.join(os.path.abspath(str(raiz)), ".config.json"))
+            firma = (st.st_mtime_ns, st.st_size, st.st_ino)
+            # el reloj del disco avanza a saltos (unos 15 ms en Windows): dos guardados seguidos pueden traer la misma
+            # fecha y tamaño. Un archivo recién escrito se relee aunque «se vea igual»; es diminuto.
+            reciente = abs(time.time() - st.st_mtime) < 2.0
+        except OSError:
+            firma = None
+    if mismo and not forzar and firma == TEMA["firma"] and not reciente:
+        return False
+    TEMA["raiz"], TEMA["firma"] = raiz, firma
+    acento = leer_tema(raiz) if raiz else ACENTO_FABRICA
+    if acento == TEMA["acento"]:
+        return False
+    aplicar_tema(acento)
+    return True
+
+
+P.update(PALETA_FABRICA)  # de fábrica (Naranja) hasta leer la biblioteca
 
 
 RESET, B = "\x1b[0m", "\x1b[1m"
@@ -197,14 +293,14 @@ V4 = ("compra", "sub", "justa", "sobre")
 EST = {
     "compra": ("● COMPRA", "ver", "En compra"),
     "sub": ("SUBVALUADA", "ver", "Subvaluadas"),
-    "justa": ("PRECIO JUSTO", "lat", "Precio justo"),
+    "justa": ("PRECIO JUSTO", "jus", "Precio justo"),
     "sobre": ("SOBREVALUADA", "roj", "Sobrevaluadas"),
-    "rev": ("REVISAR", "amb", "Revisar"),
+    "rev": ("REVISAR", "avi", "Revisar"),
     "sinv": ("SIN VALUAR", "mu", "Sin valuar"),
     "espera": ("SIN PRECIO", "mu", "Sin precio"),
 }
 ORDEN_EST = {k: i for i, k in enumerate(EST)}
-FONDO_EST = {"compra": "ver", "sub": "zsub", "justa": "lat", "sobre": "zsob", "rev": "amb"}
+FONDO_EST = {"compra": "ver", "sub": "zsub", "justa": "jus", "sobre": "zsob", "rev": "avi"}
 BANDAS = (0.05, 0.10, 0.15, 0.20)
 
 
@@ -313,7 +409,7 @@ def _zona(i, ancho, xs):
     if i < _xr(1 - BANDA, ancho):
         return "zsub"
     if i <= _xr(1 + BANDA, ancho):
-        return "lat"
+        return "jus"
     return "zsob"
 
 
@@ -1276,7 +1372,7 @@ class Pantalla:
         reloj = "%s %02d %s %s" % (dias[ahora.weekday()], ahora.day, meses[ahora.month - 1], ahora.strftime("%H:%M:%S"))
 
         def luz(n, v):
-            c = "ver" if v else "roj" if v is False else "amb"
+            c = "ver" if v else "roj" if v is False else "avi"
             return fg(c) + "●" + R() + fg("tx2") + n + R()
         estado = "  ".join([luz("SEC", self.d.red["SEC"]), luz("YAHOO", self.d.red["YAHOO"]),
                             luz("IA", bool(self.d.ias) or None)])
@@ -1337,7 +1433,7 @@ class Pantalla:
                  num(a.get("p")) + R() + fg("tx2") + " ≤ compra " + fg("ver") + B + num(a.get("sm")) + R() + fg("tx2") +
                  " · valor " + num(a.get("iv")) + R() + cuando)
         elif a.get("de") == "compra":
-            s = (" " + fg("amb") + B + "◆ %s salió de la zona de compra" % tic + R() + fg("tx2") + " · ahora " + R() +
+            s = (" " + fg("avi") + B + "◆ %s salió de la zona de compra" % tic + R() + fg("tx2") + " · ahora " + R() +
                  chip(a.get("a") if a.get("a") in EST else "espera") + fg("tx2") + "precio " + num(a.get("p")) + R() + cuando)
         else:
             de, en = (a.get("de") if a.get("de") in EST else "espera"), (a.get("a") if a.get("a") in EST else "espera")
@@ -1594,7 +1690,7 @@ class Pantalla:
                    fg("ver") + "%11s" % num(smv) + R(fondo) + (fg("mu") + "  ◂ el que usas" if es and W >= 70 else ""))
             out.append((corta(lin, W, fondo) + R(), ()))
         if x["aviso"]:
-            out.append((" " + fg("amb") + "! " + x["aviso"] + R(), ()))
+            out.append((" " + fg("avi") + "! " + x["aviso"] + R(), ()))
         return out
 
     def bloque_fundamentales(self, e, W):
@@ -1634,7 +1730,7 @@ class Pantalla:
         celdas = []
         for n, v in res:
             barra = "─" * 10 if not ok(v) else "█" * int(round(v)) + "░" * (10 - int(round(v)))
-            col = "mu" if not ok(v) else "ver" if v >= 8 else "amb" if v >= 5 else "roj"
+            col = "mu" if not ok(v) else "ver" if v >= 8 else "avi" if v >= 5 else "roj"
             celdas.append(fg("tx2") + "%-13s" % n + R() + fg(col) + barra + R() + fg("tx") + " %4s" % (num(v, 1) if ok(v) else "–") + R())
         ancho_c = 30
         por_fila = max(1, (W - 1) // (ancho_c + 2))
@@ -1646,7 +1742,7 @@ class Pantalla:
         hist = [h for h in (e.get("historial") or []) if str(h.get("nota", "")).startswith("Datos")]
         try:
             val = mw.validar_analisis(e)
-            vtxt = (fg("ver") + "✓ cuadra" if val["ok"] else fg("amb") + "! %d por revisar" % len(val["problemas"])) + R()
+            vtxt = (fg("ver") + "✓ cuadra" if val["ok"] else fg("avi") + "! %d por revisar" % len(val["problemas"])) + R()
         except Exception:  # noqa: BLE001
             vtxt = ""
         fuente = hist[-1]["nota"].replace("Datos: ", "").replace("Datos (IA): ", "IA · ") if hist else "sin fuente anotada"
@@ -1849,7 +1945,7 @@ class Pantalla:
         # reparto: una barra con el peso de cada veredicto
         ancho = max(10, W - 3)
         orden = ["compra", "sub", "justa", "sobre", "rev", "sinv", "espera"]
-        color = {"compra": "ver", "sub": "zsub", "justa": "lat", "sobre": "zsob", "rev": "amb", "sinv": "apag", "espera": "apag"}
+        color = {"compra": "ver", "sub": "zsub", "justa": "jus", "sobre": "zsob", "rev": "avi", "sinv": "apag", "espera": "apag"}
         crudos = [c[k] * ancho / n for k in orden]
         anchos = [int(x) for x in crudos]
         for k in sorted(range(len(orden)), key=lambda i: -(crudos[i] - anchos[i]))[: ancho - sum(anchos)]:
@@ -1929,7 +2025,7 @@ class Pantalla:
             b.add(" " + fg("tx2") + "Ninguna IA conectada todavía." + R())
         for x in ias:
             bien = bool(x.get("datos")) and _mismo(x["datos"], self.d.bib.raiz)
-            b.add(" " + (fg("ver") + B + "✓" if bien else fg("amb") + B + "!") + R() + " " + fg("tx") + B + x["nombre"].ljust(16) + R() +
+            b.add(" " + (fg("ver") + B + "✓" if bien else fg("avi") + B + "!") + R() + " " + fg("tx") + B + x["nombre"].ljust(16) + R() +
                   fg("mu") + ("guarda en tu biblioteca" if bien else "guarda en OTRA biblioteca: %s" % (x.get("datos") or "la carpeta del programa")) + R())
         boton = bg("ama") + fg("bg") + B + " Conectar mi IA " + R()
         b.add("")
@@ -1945,10 +2041,11 @@ class Pantalla:
     # ---------- marco
     def leyenda(self, W):
         return (" " + chip("compra", "bg", 9) + fg("tx2") + " ≤ tu precio de compra   " + fg("ver") + B + "SUBVALUADA" + R() + fg("tx2") +
-                " >10% abajo de tu valor   " + fg("lat") + B + "PRECIO JUSTO" + R() + fg("tx2") + " ±10%   " + fg("roj") + B + "SOBREVALUADA" + R() +
+                " >10% abajo de tu valor   " + fg("jus") + B + "PRECIO JUSTO" + R() + fg("tx2") + " ±10%   " + fg("roj") + B + "SOBREVALUADA" + R() +
                 fg("tx2") + " >10% arriba" + R())
 
     def dibujar(self):
+        refrescar_tema(getattr(getattr(self.d, "bib", None), "raiz", None))
         W, H = tamano()
         self.W, self.H = W, H
         self.zonas, self.area = [], None
@@ -2145,9 +2242,9 @@ def agregar(d, tec, ticker):
     linea(True, "%d años (%s) en %s" % (len(an), "%s–%s" % (an[0], an[-1]) if an else "—", r.get("moneda") or ""))
     escribir("    %s%s%s\n" % (fg("mu"), r.get("fuente", ""), R()))
     if r.get("tipo_fuente") == "agregador":
-        escribir("  %s!%s %sFuente agregador: revisa las cifras contra el reporte anual.%s\n" % (fg("amb"), R(), fg("tx2"), R()))
+        escribir("  %s!%s %sFuente agregador: revisa las cifras contra el reporte anual.%s\n" % (fg("avi"), R(), fg("tx2"), R()))
     for x in r.get("avisos") or []:
-        escribir("  %s!%s %s%s%s\n" % (fg("amb"), R(), fg("tx2"), x, R()))
+        escribir("  %s!%s %s%s%s\n" % (fg("avi"), R(), fg("tx2"), x, R()))
     linea(v["ok"], "Validación: " + ("todo cuadra" if v["ok"] else "%d por revisar" % len(v["problemas"])))
     escribir("\n  %sSiguiente paso: pon tus supuestos en la app (F8) para que el screener te diga si está barata.%s\n" % (fg("tx2"), R()))
     esperar(tec)
@@ -2250,7 +2347,7 @@ def copiar(txt):
 
 def chat(d, emp):
     if not emp:
-        return fg("amb") + "Primero elige o agrega una empresa" + R()
+        return fg("avi") + "Primero elige o agrega una empresa" + R()
     e = emp["e"]
     txt = mw.pedido_chat(emp["ticker"], emp["nombre"], e.get("moneda") or "USD", 1000000 if not (e.get("anios")) else (e.get("escala") or 1))
     if copiar(txt):
@@ -2456,7 +2553,7 @@ def tecla(d, pan, tec, k):
                     return activar_menu(d, pan, tec, MENU[i][0])
                 pan.cfg_sel = i
                 return activar_config(d, pan, tec, ops[i][0])
-            pan.aviso(fg("amb") + "No hay opción %s" % c + R(), 3)
+            pan.aviso(fg("avi") + "No hay opción %s" % c + R(), 3)
             return None
         if c:
             return ejecutar(d, pan, tec, c)
