@@ -101,7 +101,7 @@ python -I test_excel.py
 
 ## Estado
 
-Versión 1.1. Funciona:
+Versión 1.2. Funciona:
 
 - **Cuantitativo:** estados financieros, 9 áreas de análisis, valuación DCF con 3 escenarios y precios en vivo.
 - **Tesis** (en cada empresa): evidencia a la izquierda y tu tesis a la derecha, por pasos, con citas, checklist, reportes de la SEC, expediente y noticias.

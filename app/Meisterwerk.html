@@ -2050,9 +2050,12 @@ html[data-l3][data-modo="claro"] .l3-bar .l3-capa,html[data-l3][data-modo="claro
 html[data-l3][data-modo="claro"] .col>.top .l3-partes,html[data-l3][data-modo="claro"] .l3-bar .menu,html[data-l3][data-modo="claro"] .col>.top .menu{filter:none}
 /* el mapa de cuadros, las muestras de color y la escalera también pasan a claro (tonos pastel), con un punto más de color */
 html[data-l3][data-modo="claro"] #inicio.i2 .i2-fzm,html[data-l3][data-modo="claro"] .l3-pie .l3-ley i,html[data-l3][data-modo="claro"] .l3-pie .i2-gr2,
-html[data-l3][data-modo="claro"] .l3-zz>i,html[data-l3][data-modo="claro"] .l3-esc,html[data-l3][data-modo="claro"] .l3-wT s{filter:saturate(1.35) contrast(.96)}
+html[data-l3][data-modo="claro"] .l3-zz>i,html[data-l3][data-modo="claro"] .l3-esc,html[data-l3][data-modo="claro"] .l3-wT s{filter:saturate(1.18) contrast(.98) brightness(1.02)}
 /* se ven con sus colores de siempre (se invierten de vuelta): las iniciales del perfil y las etiquetas de cada broker */
 html[data-l3][data-modo="claro"] .l3-wP>i,html[data-l3][data-modo="claro"] .i2-bk,html[data-l3][data-modo="claro"] .l3-tp .l3-h>i{filter:invert(1) hue-rotate(180deg)}
+/* botones como los del Dashboard en claro: caja clara con contorno fino; el activo, en el acento vivo del tema */
+html[data-l3][data-modo="claro"] .l3-bar .l3-wK:not(.l3-on),html[data-l3][data-modo="claro"] .l3-bar .l3-wT:not(.l3-ac),html[data-l3][data-modo="claro"] .l3-bar .l3-wB,html[data-l3][data-modo="claro"] .l3-bar .l3-wA,html[data-l3][data-modo="claro"] .l3-bar .l3-wP,html[data-l3][data-modo="claro"] .l3-wM,
+html[data-l3][data-modo="claro"] #inicio.i2 .l3-zb:not(.l3-on),html[data-l3][data-modo="claro"] #inicio.i2 .l3-bt:not(.l3-p):not(.l3-on){background:#06070A;border-color:#3A3F47}
 /* contornos y rayas un punto más marcados sobre papel */
 html[data-l3][data-modo="claro"] .l3-bar{border-bottom-color:#59616E}
 .l3-wM{box-sizing:border-box;height:28px;align-self:center;display:flex;align-items:center;gap:6px;padding:0 10px;border:1px solid #2B323D;background:#0A0D12;font:600 10.5px var(--fNum);letter-spacing:.08em;color:var(--acc);cursor:pointer;flex:none}
@@ -7578,7 +7581,7 @@ El programa es ${mw} (Python 3.9 o más nuevo, sin dependencias; en Mac o Linux 
   // el color que hay que ESCRIBIR para que, ya invertido por el filtro, se vea como «t»
   function alReves(t) { var c = rgb(t).map(function (v) { return 255 - v; }); return hex([-0.574 * c[0] + 1.43 * c[1] + 0.144 * c[2], 0.426 * c[0] + 0.43 * c[1] + 0.144 * c[2], 0.426 * c[0] + 1.43 * c[1] - 0.856 * c[2]]); }
   function luz(c) { var x = c.map(function (v) { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }); return 0.2126 * x[0] + 0.7152 * x[1] + 0.0722 * x[2]; }
-  function firme(a) { var c = rgb(a), k = 0; while ((1.05) / (luz(c) + 0.05) < 4.8 && k < 40) { c = c.map(function (v) { return v * 0.94; }); k++; } return hex(c); }
+  function firme(a) { var c = rgb(a), k = 0; while ((1.05) / (luz(c) + 0.05) < 3.2 && k < 40) { c = c.map(function (v) { return v * 0.94; }); k++; } return hex(c); }
   function colores() { var a = '#DD4F12'; try { var t = window.MWTemas && window.MWTemas.actual && window.MWTemas.actual(); if (t && /^#[0-9a-f]{6}$/i.test(t.acento)) a = t.acento; } catch (e) { /* sin registro: naranja */ }
     var T = firme(a), tc = rgb(T), suave = 'rgba(' + rgb(alReves(T)).join(',') + ',.16)';
     hoja.textContent = ZON + '{--acc:' + alReves(T) + ';--keyInk:' + alReves(T) + ';--accInk:#000;--accSoft:' + suave + ';--ink:' + alReves('#15181D') + ';--ink2:' + alReves('#343A45') + ';--muted:' + alReves('#5B6270')
