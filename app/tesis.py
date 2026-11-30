@@ -72,6 +72,24 @@ def _mw():
     return m
 
 
+def _tesis2():  # --- tesis v2
+    """El módulo hermano tesis2 (lo que agrega la Tesis v2); None si no está o no carga: todo sigue como antes."""
+    m = sys.modules.get("tesis2")
+    if m is None:
+        try:
+            import importlib
+            m = importlib.import_module("tesis2")
+        except Exception:  # noqa: BLE001
+            return None
+    return m
+
+
+def _herramientas_v2(lista):
+    """Las herramientas de siempre + las de la Tesis v2 (y la línea de seguridad en las que leen texto de terceros)."""
+    t2 = _tesis2()
+    return t2.herramientas_todas(lista) if t2 is not None else lista
+
+
 def _a_mw(e):
     """Convierte un ErrorTesis en el error equivalente de mw.py."""
     mw = _mw()
@@ -1206,7 +1224,9 @@ def leer_submissions(d, cik):
         (otros if g in ("interno", "tenedor") else docs).append(e)
     return {"nombre": str(d.get("name") or "")[:200] if isinstance(d, dict) else "", "fye": fye,
             "sic_desc": str(d.get("sicDescription") or "")[:200] if isinstance(d, dict) else "",
-            "documentos": docs[:600], "otros": otros[:1500]}
+            "documentos": docs[:600], "otros": otros[:1500],
+            # --- tesis v2: los sitios de la propia empresa (de ahí sí se puede bajar una presentación)
+            "sitios": [str(d.get(k))[:200] for k in ("website", "investorWebsite") if isinstance(d, dict) and isinstance(d.get(k), str) and d.get(k)]}
 
 
 def _cik_de(a):
@@ -1293,8 +1313,8 @@ def _respuesta_docs(bib, tk, ind, aviso=None):
         meta = _leer_json(os.path.join(base, "sec", acc, "meta.json"), {}) if acc in bajados else {}
         docs.append(dict(e, en_cache=bool(meta), tam=meta.get("tam")))
     for m in _manuales(bib, tk):
-        docs.append({"id": m["id"], "tipo": m.get("tipo") or "Documento", "grupo": "manual", "titulo": m.get("titulo") or "",
-                     "periodo": m.get("periodo") or "", "fecha": m.get("fecha") or "", "url": "", "items": "",
+        docs.append({"id": m["id"], "tipo": m.get("tipo") or "Documento", "grupo": m.get("grupo") if m.get("grupo") in ("presentacion", "llamada") else "manual", "titulo": m.get("titulo") or "",
+                     "periodo": m.get("periodo") or "", "fecha": m.get("fecha") or "", "url": m.get("url") or "", "items": "",
                      "en_cache": True, "tam": m.get("tam"), "ext": m.get("ext")})
     docs.sort(key=lambda x: x.get("fecha") or "", reverse=True)
     fuente = "sec" if ind.get("cik") else "manual"
@@ -1337,7 +1357,7 @@ _ESTILO_FUERA = frozenset(("color", "background", "background-color", "backgroun
                            "-moz-binding", "content", "cursor", "filter"))
 _RE_ANCLA = re.compile(r"^[A-Za-z0-9_][A-Za-z0-9_\-.:]{0,100}$")
 _RE_PN = re.compile(r"^p-\d+$")
-_INVISIBLES = "\u200b\u200c\u200d\u2060\ufeff\u00ad"
+_INVISIBLES = "\u200b\u200c\u200d\u2060\ufeff\u00ad\u061c\u180e\u200e\u200f\u202a-\u202e\u2061-\u2069\U000e0000-\U000e007f"  # --- tesis v2: + marcas de dirección y «etiquetas» invisibles
 _RE_INVISIBLES = re.compile("[%s]" % _INVISIBLES)
 _RE_ESPACIOS = re.compile(r"\s+")
 CSS_BASE = (":root{color-scheme:light dark}"
@@ -1370,6 +1390,50 @@ def _estilo_limpio(v):
     return ";".join(out)
 
 
+_OCULTABLES = frozenset("a b big blockquote center details div em figure font h1 h2 h3 h4 h5 h6 i label ol pre section small span "
+                        "strong sub sup table u ul".split())  # --- tesis v2: etiquetas que siempre se cierran
+_RE_ESCONDIDO = re.compile(r"(?i)(?:^|;)\s*(?:display\s*:\s*none|visibility\s*:\s*(?:hidden|collapse)"
+                           r"|(?:font-size|opacity)\s*:\s*0(?:\.0+)?(?:px|pt|em|rem|%)?\s*(?:;|!|$))")
+
+
+_SIN_CIERRE = frozenset("area base br col embed hr img input link meta param source track wbr".split())  # --- seguridad v1
+_BLOQUE_HTML = frozenset("address article aside blockquote center dd details div dl dt fieldset figcaption figure footer form h1 h2 h3 "
+                         "h4 h5 h6 header hr li main nav ol p pre section table td th tr ul".split())
+_FILAS_HTML = frozenset(("tr", "tbody", "thead", "tfoot"))
+# una etiqueta escondida que no trae su cierre termina donde el navegador la daría por cerrada:
+_IMPLICITO = {"p": _BLOQUE_HTML, "li": frozenset(("li",)), "dt": frozenset(("dt", "dd")), "dd": frozenset(("dt", "dd")),
+              "td": _FILAS_HTML | {"td", "th"}, "th": _FILAS_HTML | {"td", "th"}, "tr": _FILAS_HTML, "option": frozenset(("option", "optgroup"))}
+_CONTENEDOR = _BLOQUE_HTML | _FILAS_HTML | {"body", "html", "select", "menu"}
+_PADRE_CIERRA = {"p": _CONTENEDOR, "li": _CONTENEDOR, "dt": _CONTENEDOR, "dd": _CONTENEDOR, "option": _CONTENEDOR,
+                 "td": _FILAS_HTML | {"table", "body", "html"}, "th": _FILAS_HTML | {"table", "body", "html"},
+                 "tr": frozenset(("tbody", "thead", "tfoot", "table", "body", "html"))}
+MAX_SEG_HTML = 60          # segundos que puede tardar en leerse un documento
+
+
+def _escondido(attrs, ocultos=None, tag=None):
+    t2 = _tesis2()
+    if t2 is not None and hasattr(t2, "atributos_ocultos"):
+        return t2.atributos_ocultos(attrs, ocultos, tag)
+    return _escondido_v2(attrs)
+
+
+def _sin_invisibles(s):
+    t2 = _tesis2()
+    return t2.sin_invisibles(s) if t2 is not None and hasattr(t2, "sin_invisibles") else _RE_INVISIBLES.sub("", s)
+
+
+def _escondido_v2(attrs):
+    """True si la etiqueta pide no mostrarse (display:none, visibility:hidden, letra de tamaño 0, hidden, aria-hidden):
+    lo que una persona no ve en el documento tampoco debe leerlo una IA."""
+    for k, v in attrs:
+        k = (k or "").lower()
+        if k == "hidden" or (k == "aria-hidden" and str(v or "").strip().lower() == "true"):
+            return True
+        if k == "style" and v and _RE_ESCONDIDO.search(v):
+            return True
+    return False
+
+
 class _Tok(object):
     """Etiqueta de apertura de un bloque: al final sabrá si es un párrafo numerado."""
     __slots__ = ("tag", "attrs", "oid", "n", "usado")
@@ -1393,6 +1457,8 @@ class _LectorDoc(HTMLParser):
         HTMLParser.__init__(self, convert_charrefs=True)
         self.sal, self.pila, self.buf, self.parrafos = [], [], [], []
         self.n, self.actual, self.fila, self.prof, self.fuera = 0, None, None, 0, []
+        # --- seguridad v1: lo escondido (oc = etiquetas abiertas dentro), cuentas por etiqueta (para no recorrer las pilas) y tope de tiempo
+        self.oc, self.oc_n, self.oc_tope, self.nf, self.np, self.ocultos, self.vistas, self.limite = [], {}, False, {}, {}, None, 0, None
 
     def _attrs(self, tag, attrs):
         out, oid = [], None
@@ -1432,10 +1498,55 @@ class _LectorDoc(HTMLParser):
         if f is not None and f["tok"].n is not None:
             self.parrafos.append(" | ".join(c for c in (_espacios("".join(x)) for x in f["celdas"]) if c))
 
+    def _oc_abre(self, tag, attrs):  # --- seguridad v1
+        """True si esta etiqueta abre (o cae dentro de) un trozo que la persona no ve: no se lee."""
+        oc = self.oc
+        if oc and not self.oc_tope:
+            cierra = _IMPLICITO.get(oc[-1])
+            if cierra and tag in cierra:          # p. ej. un <p> escondido sin </p>: el bloque siguiente lo cierra
+                self.oc_n[oc.pop()] -= 1
+        if oc:
+            if tag not in _SIN_CIERRE and not self.oc_tope:
+                if len(oc) >= 400:
+                    self.oc_tope = True           # demasiado anidado: se queda escondido hasta el final (mejor de menos que de más)
+                else:
+                    oc.append(tag)
+                    self.oc_n[tag] = self.oc_n.get(tag, 0) + 1
+            return True
+        if tag not in _SIN_CIERRE and tag not in ("html", "body") and _escondido(attrs, self.ocultos, tag):
+            oc.append(tag)
+            self.oc_n = {tag: 1}
+            return True
+        return False
+
+    def _oc_cierra(self, tag):
+        """True si este cierre cae dentro de lo escondido (se ignora); False si con él se acabó lo escondido."""
+        oc = self.oc
+        if self.oc_tope:
+            return True
+        if self.oc_n.get(tag):
+            while oc:
+                t = oc.pop()
+                self.oc_n[t] -= 1
+                if t == tag:
+                    break
+            return True
+        if tag in _PADRE_CIERRA.get(oc[0], ()):   # se cerró lo que contenía a un <p>/<li>/<td> escondido sin cierre
+            del oc[:]
+            self.oc_n = {}
+            return False
+        return True
+
     def handle_starttag(self, tag, attrs):
+        self.vistas += 1
+        if not self.vistas & 2047 and self.limite is not None and time.monotonic() > self.limite:
+            raise ErrorTesis("Ese documento es demasiado enredado para leerlo (tardaba más de %d segundos)." % MAX_SEG_HTML, 413)
+        if not self.fuera and self._oc_abre(tag, attrs):
+            return
         if self.fuera or tag in _FUERA:
             if tag in _FUERA:
                 self.fuera.append(tag)
+                self.nf[tag] = self.nf.get(tag, 0) + 1
             return
         if tag not in _PERMITIDAS:
             if tag in _CORTAN and self.fila is None:
@@ -1474,6 +1585,7 @@ class _LectorDoc(HTMLParser):
                     if self.pila:
                         self.pila[-1].usado = True
                     self.pila.append(tok)
+                    self.np[tag] = self.np.get(tag, 0) + 1
                     self.sal.append(tok)
                     return
         elif tag == "br":
@@ -1488,10 +1600,15 @@ class _LectorDoc(HTMLParser):
             self.handle_endtag(tag)
 
     def handle_endtag(self, tag):
+        if self.oc and self._oc_cierra(tag):
+            return
         if self.fuera:
-            if tag in self.fuera:
-                while self.fuera and self.fuera.pop() != tag:
-                    pass
+            if self.nf.get(tag):                  # (se cuenta por etiqueta: un cierre que no casa no recorre la pila)
+                while self.fuera:
+                    t = self.fuera.pop()
+                    self.nf[t] -= 1
+                    if t == tag:
+                        break
             return
         if tag not in _PERMITIDAS:
             if tag in _CORTAN and self.fila is None:
@@ -1516,14 +1633,17 @@ class _LectorDoc(HTMLParser):
                 self._espacio()
             else:
                 self._cierra_parrafo()
-                for i in range(len(self.pila) - 1, -1, -1):
-                    if self.pila[i].tag == tag:
-                        del self.pila[i:]
-                        break
+                if self.np.get(tag):              # sin esto, miles de </p> sueltos recorrían toda la pila cada vez
+                    for i in range(len(self.pila) - 1, -1, -1):
+                        if self.pila[i].tag == tag:
+                            for t in self.pila[i:]:
+                                self.np[t.tag] -= 1
+                            del self.pila[i:]
+                            break
         self.sal.append("</%s>" % tag)
 
     def handle_data(self, data):
-        if self.fuera:  # dentro de <script>, <style> u otra cosa que no se muestra
+        if self.fuera or self.oc:  # dentro de <script>, <style>, de algo escondido u otra cosa que no se muestra
             return
         hay = bool(_espacios(data))
         if self.fila is not None:
@@ -1567,8 +1687,13 @@ def _decodificar(b):
 def procesar_html(crudo):
     """(HTML limpio, párrafos) de un documento HTML. Siempre da lo mismo para el mismo archivo."""
     texto = _decodificar(crudo) if isinstance(crudo, bytes) else crudo
+    _css = " ".join(re.findall(r"(?is)<style\b[^>]*>(.*?)(?:</style\s*>|$)", texto))  # --- seguridad v1: sus reglas dicen qué clases no se ven
     texto = re.sub(r"(?is)<style\b.*?(?:</style\s*>|$)", " ", texto)  # los bloques de estilo no se usan: fuera
     p = _LectorDoc()
+    _t2 = _tesis2()
+    if _t2 is not None and hasattr(_t2, "selectores_ocultos"):
+        p.ocultos = _t2.selectores_ocultos(_css)
+    p.limite = time.monotonic() + MAX_SEG_HTML
     p.feed(texto)
     return p.fin()
 
@@ -1895,7 +2020,7 @@ def buscar(bib, tk, q, doc=None):
 
 def _norm_cita(s):
     """Para comparar una cita con el documento: mismos espacios, comillas y guiones; las letras no se tocan."""
-    s = unicodedata.normalize("NFC", _RE_INVISIBLES.sub("", s))
+    s = unicodedata.normalize("NFC", _sin_invisibles(s))
     for malos, bueno in (("\u201c\u201d\u201e\u201f\u2033\u00ab\u00bb", '"'), ("\u2018\u2019\u201a\u201b\u2032", "'"),
                          ("\u2010\u2011\u2012\u2013\u2014\u2015\u2212", "-")):
         for ch in malos:
@@ -2056,6 +2181,11 @@ def agregar_manual(bib, a, datos):
     ruta, b64 = datos.get("ruta"), datos.get("contenido_b64")
     if isinstance(ruta, str) and ruta.strip():
         ruta = ruta.strip().strip('"')
+        _t2 = _tesis2()  # --- seguridad v1: solo archivos de esta computadora; se revisa antes de tocar el disco
+        if _t2 is not None:
+            ruta = _t2.ruta_local(ruta)
+        elif ruta.replace("/", "\\").startswith("\\\\"):
+            raise ErrorTesis("Solo se abren archivos de esta computadora, no rutas de red.", 403)
         if "\x00" in ruta or ".." in re.split(r"[\\/]", ruta) or not os.path.isabs(ruta):
             raise ErrorTesis("Escribe la ruta completa del archivo (sin «..»).")
         if not os.path.isfile(ruta):
@@ -2607,8 +2737,9 @@ def traer_expediente(bib, a, red=None, partes=None):
 # ---------------------------------------------------------------------------
 
 TEMAS = ("consejo", "compensacion", "clientes_proveedores", "riesgos_cambios", "recompras_autorizacion", "juicios", "guia",
-         "partes_relacionadas", "auditor_reexpresiones", "accionistas_notas", "en_5_puntos", "promesas", "incentivos")
-TABLAS = ("consejo", "directivos", "clientes", "autorizaciones", "promesas")
+         "partes_relacionadas", "auditor_reexpresiones", "accionistas_notas", "en_5_puntos", "promesas", "incentivos",
+         "cifras_presentacion", "mercado_participacion")  # --- tesis v2: dos temas nuevos y la tabla «cifras»
+TABLAS = ("consejo", "directivos", "clientes", "autorizaciones", "promesas", "cifras")
 MAX_HALLAZGOS = 50
 
 
@@ -2630,7 +2761,9 @@ def leer_hallazgos(bib, tk, tema=None):
         if tema not in TEMAS:
             raise ErrorTesis("Ese tema no existe. Los temas son: %s." % ", ".join(TEMAS))
         h["hallazgos"] = [x for x in h["hallazgos"] if x.get("tema") == tema]
-    return {"ok": True, "hallazgos": h["hallazgos"], "tablas": h["tablas"]}
+    r = {"ok": True, "hallazgos": h["hallazgos"], "tablas": h["tablas"]}
+    _t2 = _tesis2()  # --- tesis v2: cada hallazgo dice si solo se apoya en presentaciones (`solo_presentacion`) y su `tono`
+    return _t2.hallazgos_extra(bib, tk, r) if _t2 is not None else r
 
 
 def _revisar_citas(bib, tk, citas, datos):
@@ -2885,6 +3018,12 @@ def noticias(bib, a, red=None, refrescar=False):
         c = {"schema": 1, "ts": _ahora().timestamp(), "actualizado": _ahora_min(),
              "grupos": {"empresa": empresa[:60], "accionistas": accionistas, "sector": sector}, "avisos": avisos}
         _escribir_json(_ruta_noticias(bib, tk), c)
+        _t2 = _tesis2()  # --- tesis v2: todo lo que llega se suma al archivo de noticias (nunca se borra)
+        if _t2 is not None:
+            try:
+                _t2.archivar_noticias(bib, tk, c["grupos"])
+            except Exception:  # noqa: BLE001 — el archivo nunca debe tumbar las noticias
+                pass
         return _resp_noticias(c)
 
 
@@ -2915,7 +3054,10 @@ def _rutas(m, metodo, r, qv, solo):
                 raise ErrorTesis("Falta `sec_contacto` (un correo o una página web; vacío para borrarlo).")
             return m._json(200, {"ok": True, "sec_contacto": guardar_contacto(bib, c.get("sec_contacto"))})
         return m._json(200, {"ok": True, "sec_contacto": contacto(bib), "por_que": POR_QUE_CONTACTO,
-                             "por_entorno": bool(os.environ.get("MEISTERWERK_SEC_UA"))})
+                             "por_entorno": bool(os.environ.get("MEISTERWERK_SEC_UA")), "tesis2": _tesis2() is not None})
+    _t2 = _tesis2()  # --- tesis v2: /api/tesis/dominios (los dominios que la persona aprueba; no es de una empresa)
+    if _t2 is not None and _t2.rutas_sin_id(m, metodo, r, qv, solo):
+        return None
     if len(r) < 3:
         raise mw.NoEncontrado("No existe /api/%s." % "/".join(r))
     _, a = bib.leer(r[1], solo_id=True)
@@ -2975,6 +3117,9 @@ def _rutas(m, metodo, r, qv, solo):
     if x == ["noticias"]:
         solo("GET")
         return m._json(200, noticias(bib, a, red, _verdad(qv("refrescar"))))
+    _t2 = _tesis2()  # --- tesis v2: línea de tiempo, archivo de noticias, buscar en todo, presentaciones, rivales, tonos
+    if _t2 is not None and _t2.rutas(m, metodo, x, qv, solo, a):
+        return None
     raise mw.NoEncontrado("No existe /api/%s." % "/".join(r))
 
 
@@ -3001,7 +3146,7 @@ _FORMA_CITA = ("Cada cita es {\"doc\": id del documento, \"parrafo\": número de
 
 
 def herramientas_mcp():
-    return [
+    return _herramientas_v2([  # --- tesis v2
         {"name": "tesis_estado",
          "description": "Estado de la tesis de inversión de una empresa: qué pasos del método (14) y qué casillas del checklist (14) "
                         "están listos y qué falta, cómo están las citas, qué documentos oficiales ya están bajados y cuántos "
@@ -3014,7 +3159,7 @@ def herramientas_mcp():
                         "pueden leer; los demás se bajan con docs_traer.",
          "inputSchema": {"type": "object", "properties": {
              "ticker_o_id": _T_ID,
-             "grupo": {"type": "string", "enum": ["anual", "trimestral", "evento", "proxy", "manual"], "description": "Solo los de este grupo (opcional)."},
+             "grupo": {"type": "string", "enum": ["anual", "trimestral", "evento", "proxy", "manual", "presentacion", "llamada"], "description": "Solo los de este grupo (opcional)."},
              "refrescar": {"type": "boolean", "description": "true = volver a pedir la lista a la SEC aunque la guardada sea reciente (opcional)."}},
              "required": ["ticker_o_id"]},
          "annotations": {"readOnlyHint": True, "openWorldHint": True}},
@@ -3078,7 +3223,8 @@ def herramientas_mcp():
         {"name": "tesis_guardar_tabla",
          "description": "Guarda filas de una tabla que no viene etiquetada en los datos oficiales: consejo (nombre, puesto, desde, "
                         "independiente, comités, acciones, pago), directivos, clientes, autorizaciones (de recompra) o promesas (lo "
-                        "que la gerencia dijo que haría, con fecha). Cada fila es un objeto con sus campos y `citas`. "
+                        "que la gerencia dijo que haría, con fecha). También cifras (concepto, valor, unidad, periodo) tomadas de una "
+                        "presentación. Cada fila es un objeto con sus campos y `citas`. "
                         + _FORMA_CITA + " Si un dato no aparece en el documento, deja ese campo fuera: no lo deduzcas. Se revisa "
                         "igual que tesis_guardar_hallazgos (si una fila falla, no se guarda ninguna)." + _REGLAS_IA,
          "inputSchema": {"type": "object", "properties": {
@@ -3095,7 +3241,7 @@ def herramientas_mcp():
              "ticker_o_id": _T_ID, "tema": {"type": "string", "enum": list(TEMAS), "description": "Solo los de este tema (opcional)."}},
              "required": ["ticker_o_id"]},
          "annotations": {"readOnlyHint": True}},
-    ]
+    ])
 
 
 NOMBRES_MCP = tuple(t["name"] for t in herramientas_mcp())
@@ -3142,12 +3288,20 @@ def _ejecutar_mcp(bib, nombre, a):
         return guardar_tabla(bib, tk, a["tabla"], a["filas"], a.get("modelo"), a.get("reemplazar") is True)
     if nombre == "tesis_leer_hallazgos":
         return leer_hallazgos(bib, tk, a.get("tema"))
+    _t2 = _tesis2()  # --- tesis v2
+    if _t2 is not None and nombre in _t2.NOMBRES_MCP:
+        return _t2.ejecutar_mcp(bib, nombre, a, an)
     raise ErrorTesis("Herramienta desconocida: %s" % nombre, 404)
 
 
 def ejecutar_mcp(bib, nombre, args):
     """Ejecuta una herramienta MCP de esta sección. Los errores salen como errores de mw.py (mensaje en español)."""
     try:
-        return _ejecutar_mcp(bib, nombre, args or {})
+        res = _ejecutar_mcp(bib, nombre, args or {})
+        _t2 = _tesis2()  # --- tesis v2: el texto de terceros sale dentro de bloques y sin direcciones completas
+        return _t2.proteger(nombre, res) if _t2 is not None else res
     except ErrorTesis as e:
+        _t2 = _tesis2()  # --- seguridad v1: el mensaje va a una IA: sin direcciones completas, invisibles ni marcas de bloque
+        if _t2 is not None and isinstance(e.mensaje, str):
+            e.mensaje = _t2.limpiar_externo(e.mensaje)[:2000]
         raise _a_mw(e)

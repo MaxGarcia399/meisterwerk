@@ -1009,7 +1009,7 @@ class PruebaHallazgos(Base):
                 T.guardar_hallazgos(self.bib, "EJEM", tema, lista)
         with self.assertRaises(T.ErrorTesis):
             T.leer_hallazgos(self.bib, "EJEM", "inventado")
-        self.assertEqual(len(T.TEMAS), 13)
+        self.assertEqual(len(T.TEMAS), 15)  # tesis v2: + cifras_presentacion y mercado_participacion
         for t in ("en_5_puntos", "promesas", "incentivos", "consejo", "riesgos_cambios"):
             self.assertIn(t, T.TEMAS)
 
@@ -1069,7 +1069,7 @@ class PruebaHallazgos(Base):
 
     def test_herramientas_mcp_directo(self):
         hs = T.herramientas_mcp()
-        self.assertEqual([h["name"] for h in hs], ["tesis_estado", "docs_listar", "docs_traer", "docs_secciones", "docs_leer", "docs_buscar",
+        self.assertEqual([h["name"] for h in hs][:10], ["tesis_estado", "docs_listar", "docs_traer", "docs_secciones", "docs_leer", "docs_buscar",
                                                   "docs_comparar", "tesis_guardar_hallazgos", "tesis_guardar_tabla", "tesis_leer_hallazgos"])
         for h in hs:
             self.assertEqual(h["inputSchema"]["type"], "object")
@@ -1095,7 +1095,7 @@ class PruebaHallazgos(Base):
         self.assertEqual([s["id"] for s in T.ejecutar_mcp(self.bib, "docs_secciones", {"ticker_o_id": "EJEM", "doc": K26})["secciones"]],
                          ["portada", "1", "1A", "5", "7", "8"])
         r = T.ejecutar_mcp(self.bib, "docs_leer", {"ticker_o_id": "EJEM", "doc": K26, "seccion": "1A", "desde_parrafo": 22, "max_caracteres": 1000})
-        self.assertTrue(r["texto"].startswith("[p-22] One customer accounted for 17%"))
+        self.assertIn("⟧[p-22] One customer accounted for 17%", r["texto"])  # tesis v2: el texto llega dentro de un bloque de datos
         self.assertEqual(T.ejecutar_mcp(self.bib, "docs_buscar", {"ticker_o_id": "EJEM", "texto": "tariffs"})["resultados"][0]["n"], 24)
         T.ejecutar_mcp(self.bib, "docs_traer", {"ticker_o_id": "EJEM", "doc": K25})
         self.assertEqual(len(T.ejecutar_mcp(self.bib, "docs_comparar", {"ticker_o_id": "EJEM", "doc_a": K25, "doc_b": K26})["cambiados"]), 3)
@@ -1390,7 +1390,7 @@ class PruebaHTTP(Base):
         self.assertEqual(self.j("GET", p + "hallazgos"), {"ok": True, "hallazgos": [], "tablas": {t: [] for t in T.TABLAS}})
         T.guardar_hallazgos(self.bib, "EJEM", "clientes_proveedores", [BUENO, BUENO], "m")
         hs = self.j("GET", p + "hallazgos?tema=clientes_proveedores")["hallazgos"]
-        self.assertEqual(sorted(hs[0]), ["citas", "creado", "datos", "estado", "id", "modelo", "origen", "tema", "texto", "verificada"])
+        self.assertEqual(sorted(hs[0]), ["citas", "creado", "datos", "estado", "id", "modelo", "origen", "solo_presentacion", "tema", "texto", "tono", "verificada"])  # tesis v2 agrega dos campos
         self.assertEqual(self.j("POST", p + "hallazgos/h-0001/revisado"), {"ok": True})
         self.assertEqual(self.j("DELETE", p + "hallazgos/h-0002"), {"ok": True})
         self.assertEqual([(h["id"], h["estado"]) for h in self.j("GET", p + "hallazgos")["hallazgos"]], [("h-0001", "revisado")])

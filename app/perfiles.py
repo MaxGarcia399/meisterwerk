@@ -133,7 +133,7 @@ def raiz_instalacion(ruta):
 
 
 # Lo que es del programa entero y no de un perfil: se lee y se escribe en el servidor de verdad.
-_DEL_SERVIDOR = ("precios", "sec", "fuentes", "html", "verbose", "ultimo_uso", "perfiles")
+_DEL_SERVIDOR = ("precios", "sec", "fuentes", "html", "verbose", "ultimo_uso", "perfiles", "token")  # --- seguridad v1
 
 
 class Vista:

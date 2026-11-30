@@ -209,7 +209,10 @@ class PruebaHTTP(Base):
 
     def test_una_pagina_de_internet_no_puede_leerlo(self):
         req = urllib.request.Request("http://127.0.0.1:%d/api/tema" % self.puerto, headers={"Origin": "https://ejemplo.com"})
-        with urllib.request.urlopen(req, timeout=10) as r:
+        with self.assertRaises(urllib.error.HTTPError) as e:  # seguridad v1: ahora además se rechaza (403)
+            urllib.request.urlopen(req, timeout=10)
+        with e.exception as r:
+            self.assertEqual(r.code, 403)
             self.assertIsNone(r.headers.get("Access-Control-Allow-Origin"))
 
 

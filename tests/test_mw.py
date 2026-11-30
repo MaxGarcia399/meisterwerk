@@ -545,10 +545,13 @@ class PruebaHTTP(Base):
         self.assertEqual(st, 404)
 
     def test_cors_html_y_errores(self):
-        st, d, h = self.pedir("OPTIONS", "/api/analisis/x", cabeceras={"Origin": "null"})
+        st, d, h = self.pedir("OPTIONS", "/api/analisis/x", cabeceras={"Origin": self.url})
         self.assertEqual(st, 204)
-        self.assertEqual(h["Access-Control-Allow-Origin"], "null")  # la app abierta como archivo
+        self.assertEqual(h["Access-Control-Allow-Origin"], self.url)  # seguridad v1: solo la app que sirve este servidor
+        st, d, h0 = self.pedir("OPTIONS", "/api/analisis/x", cabeceras={"Origin": "null"})
+        self.assertNotIn("Access-Control-Allow-Origin", h0)  # «null» (un <iframe sandbox> de cualquier sitio) ya no
         st, d, h2 = self.pedir("GET", "/api/biblioteca", cabeceras={"Origin": "https://pagina-cualquiera.example"})
+        self.assertEqual(st, 403)
         self.assertNotIn("Access-Control-Allow-Origin", h2)  # una página de internet no puede leerla
         self.assertIn("PUT", h["Access-Control-Allow-Methods"])
         st, d, h = self.pedir("GET", "/")
@@ -568,7 +571,7 @@ class PruebaHTTP(Base):
         self.assertEqual(st, 400)
         st, d, _ = self.pedir("GET", "/api/estado", cabeceras={"Host": "malicioso.example"})
         self.assertEqual(st, 403)
-        req = urllib.request.Request(self.url + "/api/analisis/x", data=b"{no json", method="PUT")
+        req = urllib.request.Request(self.url + "/api/analisis/x", data=b"{no json", method="PUT", headers={"Content-Type": "application/json"})  # seguridad v1: sin esto, 415
         try:
             self.abrir.open(req, timeout=15)
             self.fail("debió fallar")
@@ -901,7 +904,7 @@ class PruebaHTTPSec(PruebaHTTP):
         st, d, _ = self.pedir("POST", "/api/sec/nuevo", {"ticker": "PRUE"})
         self.assertEqual(st, 409)
         ruta = "/api/analisis/" + urllib.parse.quote(id_)
-        st, a, h = self.pedir("GET", ruta, cabeceras={"Origin": "null"})
+        st, a, h = self.pedir("GET", ruta, cabeceras={"Origin": self.url, "X-MW-Token": self.srv.token})  # seguridad v1
         sello = h["X-MW-Sello"]
         self.assertIn("X-MW-Sello", h["Access-Control-Expose-Headers"])
         st, d, _ = self.pedir("GET", "/api/sellos")

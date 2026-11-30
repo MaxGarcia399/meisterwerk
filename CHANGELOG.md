@@ -1,5 +1,15 @@
 # Cambios
 
+## 1.4
+
+- **Tesis nueva:** mitad evidencia y mitad escritura, con los 14 pasos arriba y la pregunta del paso como título. Se cambia entre Evidencia, Mitad y mitad, y Escritura.
+- **La evidencia en el tiempo:** dos cosas encimadas en una gráfica («Ver precio contra noticias», «acciones contra recompras», «ingresos contra su industria»…); la que eliges decide lo que sale abajo. Clic en un momento y abajo ves solo lo de ese momento, en tres formas: lista y lectura, tarjetas, o un momento a la vez.
+- **Evidencia completa** con el panel de Vista y Filtros (que ahora se puede esconder), temas, mosaico, lista, recetas de filtros y buscador para todo.
+- **Las noticias se guardan cada día**, así la historia se llena desde hoy.
+- **Presentaciones y tabla contra rivales:** tu IA puede registrar presentaciones y transcripciones; los rivales de EE. UU. se comparan solos con cifras oficiales.
+- **Lo que llena tu IA** aparece marcado y, si falta, la app te da el pedido listo para copiar.
+- **Seguridad:** la app y el programa se hablan con una llave que cambia cada vez que lo abres (una página ajena ya no puede darle órdenes); lo que viene de documentos y páginas llega a tu IA marcado como dato y sin trucos escondidos; tu IA solo baja de sitios que tú apruebas; tu última versión antes de que escriba la IA nunca se borra.
+
 ## 1.3.1
 
 - **Arreglo:** el mapa ya no se queda vacío al volver a él desde el Archivero u otra pantalla.
