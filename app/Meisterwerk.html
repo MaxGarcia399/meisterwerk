@@ -5942,8 +5942,8 @@ El programa es ${mw} (Python 3.9 o más nuevo, sin dependencias; en Mac o Linux 
     tras(raiz) {
       if (!tMapa) tMapa = setTimeout(mapaLatido, 2500);
       const el = raiz.querySelector('#i2mapa'); if (!el) { MV.el = null; MV.clave = ''; return; }
-      if (MV.el !== el) { MV.el = el; MV.clave = ''; if (window.ResizeObserver) { if (MV.ro) MV.ro.disconnect(); MV.ro = new ResizeObserver(() => { clearTimeout(MV.tro); MV.tro = setTimeout(() => { if (MV.el && secc === 'scr' && (MV.el.clientWidth !== MV.W || MV.el.clientHeight !== MV.H)) { MV.animar = false; pintarInicio(); } }, 90); }); MV.ro.observe(el); } }
-      const lista = mapaPasan(), W = el.clientWidth, H = el.clientHeight; if (W < 40 || H < 40) return;
+      /* v28: mapa sin cuadros */ if (MV.el === el && !el.querySelector('.i2-fzt')) MV.clave = ''; if (MV.el !== el) { MV.el = el; MV.clave = ''; if (window.ResizeObserver) { if (MV.ro) MV.ro.disconnect(); MV.ro = new ResizeObserver(() => { clearTimeout(MV.tro); MV.tro = setTimeout(() => { if (MV.el && secc === 'scr' && (!MV.clave || MV.el.clientWidth !== MV.W || MV.el.clientHeight !== MV.H)) { MV.animar = false; pintarInicio(); } }, 90); }); MV.ro.observe(el); } }
+      const lista = mapaPasan(), W = el.clientWidth, H = el.clientHeight; if (W < 40 || H < 40) { MV.clave = ''; MV.n0 = (MV.n0 || 0) + 1; if (MV.n0 <= 30 && !MV.raf) MV.raf = requestAnimationFrame(() => { MV.raf = 0; if (secc === 'scr' && MV.el === el) { MV.animar = false; pintarInicio(); } }); return; } MV.n0 = 0;
       // la clave del acomodo: tamaño del área, agrupado, tamaño y qué empresas hay (y cuánto tengo si el tamaño es mi posición)
       // (el grupo y el tamaño de cada empresa entran en la clave: la industria o la capitalización pueden llegar después; con tamaño «potencial» el precio no reacomoda)
       const clave = [W, H, MS.grp, MS.tam, lista.map((f) => f.id + ':' + mapaGrupo(f) + ':' + (MS.tam === 'pot' || MS.tam === 'igual' ? '' : Math.round(mapaValor(f) * 4))).join(',')].join('|');

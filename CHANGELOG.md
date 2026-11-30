@@ -1,5 +1,9 @@
 # Cambios
 
+## 1.3.1
+
+- **Arreglo:** el mapa ya no se queda vacío al volver a él desde el Archivero u otra pantalla.
+
 ## 1.3
 
 - **Perfiles:** puedes tener varios, cada uno con sus empresas, cuentas, impuestos y documentos. Se cambia desde el menú del perfil.
