@@ -1903,7 +1903,10 @@ def ruta_local(ruta, en_casa=False, bib=None):
         donde = os.path.normcase(os.path.abspath(real))
         dentro = False
         for b in bases:
-            b = os.path.normcase(os.path.abspath(b))
+            try:                             # igual que `real`: en Mac /var es un atajo a /private/var
+                b = os.path.normcase(os.path.realpath(b))
+            except (OSError, ValueError):
+                b = os.path.normcase(os.path.abspath(b))
             if len(b) > 3 and (donde == b or donde.startswith(b.rstrip("\\/") + os.sep)):
                 dentro = True
         if not dentro:

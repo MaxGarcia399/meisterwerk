@@ -856,6 +856,15 @@ def navegadores():
                 if b and os.path.isfile(os.path.join(b, rel)):
                     out.append((n, os.path.join(b, rel)))
                     break
+    elif sys.platform == "darwin":  # en Mac un navegador es una app (carpeta .app); se abre con «open -a»
+        bases = ["/Applications", os.path.join(os.path.expanduser("~"), "Applications")]
+        for n, app in (("Safari", "Safari.app"), ("Chrome", "Google Chrome.app"), ("Firefox", "Firefox.app"),
+                       ("Brave", "Brave Browser.app"), ("Edge", "Microsoft Edge.app"), ("Arc", "Arc.app"),
+                       ("Opera GX", "Opera GX.app"), ("Opera", "Opera.app")):
+            for b in bases:
+                if os.path.isdir(os.path.join(b, app)):
+                    out.append((n, os.path.join(b, app)))
+                    break
     return out
 
 
@@ -865,7 +874,7 @@ def nombre_navegador(ruta):
     for n, r in navegadores():
         if r and _mismo(r, ruta):
             return n
-    return os.path.splitext(os.path.basename(ruta))[0]
+    return os.path.splitext(os.path.basename(ruta.rstrip("/")))[0]
 
 
 def navegador_actual(d):

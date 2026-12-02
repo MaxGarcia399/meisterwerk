@@ -212,9 +212,29 @@ class ClienteCodex:
             return None
         try:
             import tomllib
+        except ImportError:  # Python 3.9 y 3.10 (el de las herramientas de Apple en Mac es 3.9): sin tomllib
+            return self._args_sin_tomllib(m.group(0))
+        try:
             return (tomllib.loads(m.group(0)).get("mcp_servers") or {}).get(NOMBRE_MCP, {}).get("args")
         except Exception:  # noqa: BLE001
             return None
+
+    @staticmethod
+    def _args_sin_tomllib(bloque):
+        """Lee `args = [...]` como lo escribe conectar(): cadenas literales '…' o básicas "…" (estas, con escapes JSON)."""
+        m = re.search(r"(?ms)^args\s*=\s*\[(.*?)\]\s*$", bloque)
+        if not m:
+            return None
+        out = []
+        for lit, bas in re.findall(r"""'([^']*)'|"((?:[^"\\]|\\.)*)\"""", m.group(1)):
+            if lit or not bas:
+                out.append(lit)
+            else:
+                try:
+                    out.append(json.loads('"%s"' % bas))
+                except ValueError:
+                    return None
+        return out
 
     def conectar(self, datos=None):
         cmd, args = servidor_mcp(datos)
@@ -536,10 +556,105 @@ def _mismo(a, b):
     return os.path.normcase(os.path.normpath(a)) == os.path.normcase(os.path.normpath(b))
 
 
-def _quitar_del_path(carpeta):
-    """Quita la carpeta del PATH de tu usuario (Windows). True si estaba."""
-    if os.name != "nt" or os.environ.get("MEISTERWERK_SIN_PATH"):
+ID_APP_MAC = "io.github.maxgarcia399.meisterwerk"
+MARCA_PATH = ("# >>> meisterwerk >>>  (lo puso el instalador de Meisterwerk; «meisterwerk desinstalar» lo quita)",
+              "# <<< meisterwerk <<<")
+RC_TODOS = (".zprofile", ".bash_profile", ".profile", ".zshrc", ".bashrc")
+
+
+def app_mac():
+    """Dónde vive Meisterwerk.app en Mac: tus Aplicaciones (~/Applications), sin pedir contraseña."""
+    return os.path.join(casa(), "Applications", "Meisterwerk.app")
+
+
+def es_app_mac(app):
+    """True si la carpeta .app la creó Meisterwerk (para no tocar ni borrar otra app con el mismo nombre)."""
+    import plistlib
+    try:
+        with open(os.path.join(app, "Contents", "Info.plist"), "rb") as f:
+            return plistlib.load(f).get("CFBundleIdentifier") == ID_APP_MAC
+    except Exception:  # noqa: BLE001
         return False
+
+
+def _rc_del_shell():
+    """Los archivos que lee tu terminal al abrir (Mac: zsh por defecto; bash si es tu shell o ya tienes .bash_profile)."""
+    shell = os.path.basename(os.environ.get("SHELL", ""))
+    if sys.platform == "darwin":
+        rc = [".zprofile"]
+        if shell == "bash" or os.path.isfile(os.path.join(casa(), ".bash_profile")):
+            rc.append(".bash_profile")
+    else:
+        rc = [".profile"] + ([".zprofile"] if shell == "zsh" else [])
+    return [os.path.join(casa(), r) for r in rc]
+
+
+def _sin_bloque(texto):
+    """El texto sin el bloque de Meisterwerk (y si había bloque)."""
+    lineas, quedan, dentro, habia = texto.splitlines(True), [], False, False
+    for l in lineas:
+        if l.startswith(MARCA_PATH[0][:22]):
+            dentro = habia = True
+            continue
+        if dentro:
+            if l.startswith(MARCA_PATH[1]):
+                dentro = False
+            continue
+        quedan.append(l)
+    return "".join(quedan), habia
+
+
+def agregar_al_path(carpeta):
+    """Mac y Linux: deja la carpeta del comando en el PATH de las terminales nuevas con un bloque marcado en tu
+    .zprofile (o .bash_profile/.profile). Si ya está en el PATH no toca nada. Devuelve los archivos que cambió."""
+    if os.name == "nt" or os.environ.get("MEISTERWERK_SIN_PATH"):
+        return []
+    en_path = [p for p in os.environ.get("PATH", "").split(os.pathsep) if p]
+    if any(_mismo(p, carpeta) for p in en_path):
+        return []
+    ruta = os.path.abspath(carpeta)
+    casa_ = casa().rstrip("/")
+    if ruta.startswith(casa_ + "/"):
+        ruta = "$HOME" + ruta[len(casa_):].replace("\\", "\\\\").replace('"', '\\"').replace("`", "\\`").replace("$", "\\$")
+    else:
+        ruta = ruta.replace("\\", "\\\\").replace('"', '\\"').replace("`", "\\`").replace("$", "\\$")
+    bloque = "%s\nexport PATH=\"%s:$PATH\"\n%s\n" % (MARCA_PATH[0], ruta, MARCA_PATH[1])
+    cambiados = []
+    for rc in _rc_del_shell():
+        try:
+            with open(rc, encoding="utf-8") as f:
+                antes = f.read()
+        except FileNotFoundError:
+            antes = ""
+        limpio = _sin_bloque(antes)[0].rstrip("\n")
+        nuevo = (limpio + "\n\n" if limpio.strip() else "") + bloque
+        if nuevo != antes:
+            with open(rc, "w", encoding="utf-8") as f:
+                f.write(nuevo)
+            cambiados.append(rc)
+    return cambiados
+
+
+def _quitar_del_path(carpeta):
+    """Quita la carpeta del PATH de tu usuario. True si estaba.
+    Windows: del registro. Mac y Linux: el bloque marcado de tus archivos de terminal."""
+    if os.environ.get("MEISTERWERK_SIN_PATH"):
+        return False
+    if os.name != "nt":
+        quitado = False
+        for r in RC_TODOS:
+            rc = os.path.join(casa(), r)
+            try:
+                with open(rc, encoding="utf-8") as f:
+                    antes = f.read()
+            except (FileNotFoundError, UnicodeDecodeError):
+                continue
+            limpio, habia = _sin_bloque(antes)
+            if habia:
+                with open(rc, "w", encoding="utf-8") as f:
+                    f.write(limpio.rstrip("\n") + "\n" if limpio.strip() else "")
+                quitado = True
+        return quitado
     import winreg
     with winreg.OpenKey(winreg.HKEY_CURRENT_USER, "Environment", 0, winreg.KEY_READ | winreg.KEY_WRITE) as k:
         try:
@@ -591,6 +706,12 @@ def desinstalar(programa=None, accesos=None):
                 hecho.append((True, "Acceso directo quitado: %s" % p))
             except OSError as e:
                 hecho.append((False, "No pude quitar %s: %s" % (p, e)))
+    if sys.platform == "darwin" and es_app_mac(app_mac()):
+        try:
+            shutil.rmtree(app_mac())
+            hecho.append((True, "App quitada de tus Aplicaciones: %s" % app_mac()))
+        except OSError as e:
+            hecho.append((False, "No pude quitar %s: %s" % (app_mac(), e)))
     b = carpeta_bin()
     try:
         if _quitar_del_path(b):

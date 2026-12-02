@@ -37,13 +37,44 @@ from datetime import date, datetime, timedelta, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 VERSION = "1"
-VERSION_APP = "1.4.1"  # versión de Meisterwerk que ve la gente (la de arriba es la del formato)
+VERSION_APP = "1.5"  # versión de Meisterwerk que ve la gente (la de arriba es la del formato)
 EXT = ".mwk.json"
 MAX_VERSIONES = 10
 PUERTO = 8765
 MAX_CUERPO = 64 * 1024 * 1024
 AQUI = os.path.dirname(os.path.abspath(__file__))
 HTML = os.path.join(AQUI, "Meisterwerk.html")
+CERTIFICADOS_SISTEMA = ("/etc/ssl/cert.pem", "/etc/ssl/certs/ca-certificates.crt", "/etc/pki/tls/certs/ca-bundle.crt")
+
+
+def asegurar_certificados(rutas=CERTIFICADOS_SISTEMA):
+    """El Python de python.org en Mac llega sin certificados (hasta correr «Install Certificates.command»): sin ellos
+    la SEC, Yahoo y las actualizaciones fallan con CERTIFICATE_VERIFY_FAILED. Si Python no tiene dónde buscarlos,
+    usa certifi o los del sistema (macOS trae los suyos) por SSL_CERT_FILE, que vale para todo el proceso y sus hijos.
+    Devuelve la ruta que puso, o None si no hizo falta. Windows usa el almacén del sistema: no se toca."""
+    if os.name == "nt" or os.environ.get("SSL_CERT_FILE") or os.environ.get("SSL_CERT_DIR"):
+        return None
+    try:
+        import ssl
+        p = ssl.get_default_verify_paths()
+    except Exception:  # noqa: BLE001
+        return None
+    if (p.cafile and os.path.isfile(p.cafile)) or (p.capath and os.path.isdir(p.capath) and os.listdir(p.capath)):
+        return None
+    candidatos = []
+    try:
+        import certifi  # noqa: PLC0415
+        candidatos.append(certifi.where())
+    except Exception:  # noqa: BLE001
+        pass
+    for c in candidatos + list(rutas):
+        if c and os.path.isfile(c) and os.path.getsize(c) > 0:
+            os.environ["SSL_CERT_FILE"] = c
+            return c
+    return None
+
+
+CERTIFICADOS = asegurar_certificados()
 
 
 def _huella():
@@ -3012,6 +3043,29 @@ class Manejador(BaseHTTPRequestHandler):
     def _json(self, status, obj, extra=None):
         self._enviar(status, json.dumps(limpiar(obj), ensure_ascii=False).encode("utf-8"), "application/json; charset=utf-8", extra)
 
+    def finish(self):
+        """Si se contestó sin leer el cuerpo (un error antes de leerlo, como el 413), cerrar con datos sin leer hace que
+        macOS corte con RST y el navegador pierda la respuesta. Primero se avisa con FIN que ya no mandamos nada y se
+        lee y tira lo que viene en camino, con tope de bytes y de tiempo."""
+        try:
+            n = int(self.headers.get("Content-Length") or 0) if getattr(self, "headers", None) is not None else 0
+        except (TypeError, ValueError):
+            n = 0
+        if n > 0 and not getattr(self, "_cuerpo_leido", False):
+            try:
+                self.wfile.flush()
+                self.connection.shutdown(socket.SHUT_WR)
+                self.connection.settimeout(2)
+                falta, fin = min(n, MAX_CUERPO), time.monotonic() + 3
+                while falta > 0 and time.monotonic() < fin:
+                    trozo = self.connection.recv(min(65536, falta))
+                    if not trozo:
+                        break
+                    falta -= len(trozo)
+            except OSError:
+                pass
+        super().finish()
+
     def _cuerpo(self):
         try:
             n = int(self.headers.get("Content-Length") or 0)
@@ -3020,6 +3074,7 @@ class Manejador(BaseHTTPRequestHandler):
         if n > MAX_CUERPO:
             raise MWError("El cuerpo es demasiado grande.", 413)
         raw = self.rfile.read(n) if n > 0 else b""
+        self._cuerpo_leido = True
         if not raw.strip():
             return None
         try:
@@ -3501,11 +3556,23 @@ def vigilar_inactividad(srv, segundos, paso=None):
     return h
 
 
+def es_navegador(ruta):
+    """Un navegador que se puede usar: un programa (Windows/Linux) o una app de Mac (carpeta «.app»)."""
+    if not ruta:
+        return False
+    if sys.platform == "darwin" and ruta.rstrip("/").endswith(".app"):
+        return os.path.isdir(ruta)
+    return os.path.isfile(ruta)
+
+
 def abrir_navegador(url, navegador=None):
-    if navegador and os.path.isfile(navegador):
+    if es_navegador(navegador):
         try:
             import subprocess
-            subprocess.Popen([navegador, url], close_fds=True)
+            if sys.platform == "darwin" and navegador.rstrip("/").endswith(".app"):
+                subprocess.Popen(["open", "-a", navegador, url], close_fds=True)
+            else:
+                subprocess.Popen([navegador, url], close_fds=True)
             return
         except OSError:
             pass
@@ -4050,6 +4117,55 @@ def crear_icono(ruta):
     return ruta
 
 
+def crear_icns(ruta):
+    """El mismo icono para Mac (.icns): un PNG por tamaño, en el formato moderno, sin herramientas de Apple."""
+    import struct
+    cuerpo = b""
+    for tipo, n in ((b"icp4", 16), (b"icp5", 32), (b"icp6", 64), (b"ic07", 128), (b"ic08", 256), (b"ic09", 512)):
+        im = _png(n, _dibujo_icono(n))
+        cuerpo += tipo + struct.pack(">I", 8 + len(im)) + im
+    with open(ruta, "wb") as f:
+        f.write(b"icns" + struct.pack(">I", 8 + len(cuerpo)) + cuerpo)
+    return ruta
+
+
+def crear_app_mac(app, navegador=None):
+    """Meisterwerk.app (Spotlight, Launchpad y Dock): abre la app en el navegador sin terminal, igual que el icono de
+    Windows. Sin icono en el Dock mientras corre (LSUIElement); el programa se cierra solo 30 min después."""
+    import plistlib
+    import shlex
+    ins = _hermano("instalador")
+    if os.path.isdir(app) and not ins.es_app_mac(app):
+        raise MWError("Ya existe %s y no es de Meisterwerk: no la toqué." % app)
+    macos, recursos = os.path.join(app, "Contents", "MacOS"), os.path.join(app, "Contents", "Resources")
+    os.makedirs(macos, exist_ok=True)
+    os.makedirs(recursos, exist_ok=True)
+    crear_icns(os.path.join(recursos, "meisterwerk.icns"))
+    with open(os.path.join(app, "Contents", "Info.plist"), "wb") as f:
+        plistlib.dump({"CFBundleName": "Meisterwerk", "CFBundleDisplayName": "Meisterwerk", "CFBundleIdentifier": ins.ID_APP_MAC,
+                       "CFBundleExecutable": "Meisterwerk", "CFBundleIconFile": "meisterwerk", "CFBundlePackageType": "APPL",
+                       "CFBundleShortVersionString": VERSION_APP, "CFBundleVersion": VERSION_APP, "LSUIElement": True,
+                       "LSMinimumSystemVersion": "10.13", "NSHighResolutionCapable": True}, f)
+    nav = (" --navegador " + shlex.quote(navegador)) if navegador else ""
+    sh = ("#!/bin/sh\n# Meisterwerk: abre la app en tu navegador; el programa se cierra solo 30 min después de cerrarla.\n"
+          "exec %s %s serve --salir-inactivo 30%s \"$@\" >/dev/null 2>&1\n"
+          % (shlex.quote(sys.executable), shlex.quote(os.path.join(AQUI, "mw.py")), nav))
+    exe = os.path.join(macos, "Meisterwerk")
+    with open(exe, "w", encoding="utf-8", newline="\n") as f:
+        f.write(sh)
+    os.chmod(exe, 0o755)
+    try:  # que Spotlight y Launchpad la vean ya (si no, la encuentran solos en unos minutos). Solo la de tu casa real:
+        import pwd  # una prueba con una casa temporal no deja apps registradas
+        import subprocess
+        real = os.path.join(pwd.getpwuid(os.getuid()).pw_dir, "Applications") + os.sep
+        lsr = "/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister"
+        if os.path.abspath(app).startswith(real) and os.path.isfile(lsr):
+            subprocess.run([lsr, "-f", app], capture_output=True, timeout=20)
+    except Exception:  # noqa: BLE001
+        pass
+    return app
+
+
 def carpeta_del_path():
     """Primera carpeta del usuario que ya está en el PATH (para no tener que tocar el PATH)."""
     en_path = {os.path.normcase(os.path.normpath(p)) for p in os.environ.get("PATH", "").split(os.pathsep) if p}
@@ -4073,7 +4189,7 @@ def instalar_comando(destino, navegador=None):
     navs = ' --navegador "%s"' % barra(navegador) if navegador else ""
     sh = ('#!/bin/sh\n# Meisterwerk: sin argumentos abre la app; con argumentos es mw.py (p. ej. meisterwerk sec AAPL).\n'
           'if [ $# -eq 0 ]; then\n  "%s" "%s" serve --salir-inactivo 30%s >/dev/null 2>&1 &\nelse\n  exec "%s" "%s" "$@"\nfi\n'
-          % (barra(pyw), barra(mw), navs, barra(py), barra(mw)))
+          % (barra(pyw if os.name == "nt" else py), barra(mw), navs, barra(py), barra(mw)))
     hechos = []
     for nombre, txt in (("meisterwerk.cmd", cmd), ("meisterwerk", sh)):
         r = os.path.join(destino, nombre)
@@ -4084,8 +4200,17 @@ def instalar_comando(destino, navegador=None):
 
 
 def c_icono(args, bib):
+    if sys.platform == "darwin":
+        if args.navegador and not es_navegador(args.navegador):
+            raise MWError("No existe el navegador %s." % args.navegador)
+        carpeta = (getattr(args, "carpeta", None) or [os.path.dirname(_hermano("instalador").app_mac())])[0]
+        app = crear_app_mac(os.path.join(carpeta, "Meisterwerk.app"), args.navegador)
+        _salida(args, {"ok": True, "accesos": [app], "comando": []},
+                "Listo: «Meisterwerk» en tus Aplicaciones (búscalo en Spotlight o Launchpad).\n  " + app
+                + "\nSe abre en tu navegador y se cierra solo 30 minutos después de cerrar la app.")
+        return 0
     if os.name != "nt":
-        raise MWError("Por ahora el icono solo se crea en Windows. En Mac abre Meisterwerk con «Abrir Meisterwerk.command».")
+        raise MWError("El icono se crea en Windows y en Mac. Aquí abre Meisterwerk con el comando «meisterwerk».")
     import subprocess
     pyw = os.path.join(os.path.dirname(sys.executable), "pythonw.exe")
     if not os.path.isfile(pyw):
@@ -4231,6 +4356,15 @@ def c_instalar(args, bib):
     hechos = ins.escribir_comando(bin_, args.navegador)
     out = ["✓ Tus análisis viven en %s%s" % (destino, " (copié %d de la instalación anterior)" % copiados if copiados else ""),
            "✓ Comando «meisterwerk» en %s" % bin_]
+    if os.name != "nt" and not os.environ.get("MEISTERWERK_SIN_PATH"):  # en Windows el PATH lo pone install.ps1
+        rc = ins.agregar_al_path(bin_)
+        if rc:
+            out.append("✓ Agregué %s a tu PATH en %s (abre una terminal nueva para usarlo)" % (bin_, ", ".join(rc)))
+    if sys.platform == "darwin" and not os.environ.get("MEISTERWERK_SIN_ICONO"):
+        try:
+            out.append("✓ «Meisterwerk» en tus Aplicaciones: %s" % crear_app_mac(ins.app_mac(), args.navegador))
+        except (OSError, MWError) as e:
+            out.append("✗ No pude crear Meisterwerk.app: %s" % e)
     if not args.sin_ia:
         det = [d for d in ins.detectar() if d["detectado"]]
         elegidas = []
@@ -4546,10 +4680,10 @@ def construir_parser():
     s = cmd("actualizar", "baja la versión nueva de Meisterwerk (tus análisis no se tocan)", c_actualizar)
     s.add_argument("--revisar", action="store_true", help="solo decir si hay versión nueva")
 
-    s = cmd("icono", "crea el icono «Meisterwerk» en el escritorio y el menú Inicio (Windows)", c_icono,
-            "Crea accesos directos y el comando «meisterwerk» de la terminal; abren Meisterwerk sin ventana negra\n"
-            "(meisterwerk con argumentos es mw.py: meisterwerk sec AAPL). El servidor se cierra solo\n"
-            "30 minutos después de cerrar la app. Solo Windows por ahora (en Mac usa Abrir Meisterwerk.command).")
+    s = cmd("icono", "crea el icono «Meisterwerk»: escritorio y menú Inicio (Windows) o tus Aplicaciones (Mac)", c_icono,
+            "Windows: accesos directos en el escritorio y el menú Inicio. Mac: Meisterwerk.app en ~/Applications\n"
+            "(Spotlight y Launchpad). Abren Meisterwerk sin terminal; el servidor se cierra solo\n"
+            "30 minutos después de cerrar la app.")
     s.add_argument("--navegador", default=None, metavar="RUTA", help="navegador con el que se abre (por defecto el del sistema)")
     s.add_argument("--carpeta", action="append", default=None, help=argparse.SUPPRESS)  # pruebas
     s.add_argument("--bin", default=None, help=argparse.SUPPRESS)  # pruebas: dónde dejar el comando

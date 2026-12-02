@@ -8,7 +8,7 @@ Tu screener de valuación: valúa empresas de cualquier país con DCF y ve en un
 - **Tu biblioteca** por carpetas, con precio en vivo, apuntes por sección y calificación de 1 a 10 por área.
 - **Funciona con tu IA:** Claude, Codex, Cursor, Copilot, Gemini y LM Studio, por conector MCP. Con ChatGPT o Gemini en el navegador, con un texto para copiar.
 
-Todo corre en tu computadora. Tus análisis viven en `Documentos\Meisterwerk` y nunca se suben a ningún lado.
+Todo corre en tu computadora. Tus análisis viven en tu carpeta `Documentos/Meisterwerk` y nunca se suben a ningún lado.
 
 ## Instalar
 
@@ -18,12 +18,18 @@ Todo corre en tu computadora. Tus análisis viven en `Documentos\Meisterwerk` y 
 irm https://maxgarcia399.github.io/meisterwerk/install.ps1 | iex
 ```
 
-**Mac o Linux** · todavía sin instalador; funciona a mano (ver «Abrir sin instalar»).
+**Mac** · abre la Terminal (⌘ Espacio, escribe «Terminal») y pega:
+
+```bash
+curl -fsSL https://maxgarcia399.github.io/meisterwerk/install.sh | bash
+```
+
+En Linux funciona el mismo comando.
 
 El instalador:
-1. Revisa Python 3.9 o más nuevo; si falta, te ofrece instalarlo.
+1. Revisa Python 3.9 o más nuevo; si falta, te ofrece instalarlo (en Mac, con Homebrew si lo tienes).
 2. Baja la última versión.
-3. Crea el comando `meisterwerk`.
+3. Crea el comando `meisterwerk`. En Mac, además, la app **Meisterwerk** en tus Aplicaciones (búscala en Spotlight o Launchpad).
 4. Te pregunta qué IA conectar.
 
 ## Usar
@@ -53,8 +59,9 @@ Con tu IA conectada solo pídele, por ejemplo: «agrega Nestlé a Meisterwerk».
 ## Preguntas
 
 - **Windows dice «protegió su PC»:** pasa con programas nuevos bajados de internet. Elige «Más información › Ejecutar de todas formas».
+- **Mac pregunta si Meisterwerk puede usar tu carpeta Documentos:** elige «Permitir»; ahí viven tus análisis.
 - **¿Y si actualizo?** Menú › Configuración › Buscar actualización, o `meisterwerk actualizar`. Solo se reemplaza el programa; tus análisis no se tocan.
-- **Desinstalar:** Menú › Configuración › Desinstalar, o `meisterwerk desinstalar`. Quita los conectores de tus IA, los accesos directos, el comando y el programa. Tus análisis siguen en `Documentos\Meisterwerk`.
+- **Desinstalar:** Menú › Configuración › Desinstalar, o `meisterwerk desinstalar`. Quita los conectores de tus IA, los accesos directos (en Mac, la app), el comando y el programa. Tus análisis siguen en `Documentos/Meisterwerk`.
 
 ## Para agentes
 
@@ -82,7 +89,7 @@ Abre la app en tu navegador en `http://127.0.0.1:8765` y guarda tus análisis en
 | `app/_vendor/` | openpyxl y et_xmlfile (MIT), incluidas para armar el Excel sin instalar nada. |
 | `ia/` | Instrucciones para que cualquier IA llene o actualice análisis. |
 | `ejemplos/` | Un análisis de ejemplo. |
-| `docs/` | La página de descarga y el instalador de Windows. |
+| `docs/` | La página de descarga y los instaladores: `install.ps1` (Windows) e `install.sh` (Mac y Linux). |
 | `tests/` | Las pruebas. |
 | `empaquetar.py` | Arma `dist/meisterwerk.zip`, el paquete que baja el instalador. |
 
@@ -97,11 +104,12 @@ python -I test_impuestos.py
 python -I test_precios.py
 python -I test_vivo.py
 python -I test_excel.py
+python -I test_mac.py
 ```
 
 ## Estado
 
-Versión 1.4. Funciona:
+Versión 1.5. Funciona en Windows y en Mac:
 
 - **Cuantitativo:** estados financieros, 9 áreas de análisis, valuación DCF con 3 escenarios y precios en vivo.
 - **Tesis** (en cada empresa): mitad evidencia y mitad escritura, con la evidencia en el tiempo (documentos, noticias, directivos y tus números cruzados en una gráfica), buscador para todo, citas textuales y los 14 pasos de tu método.

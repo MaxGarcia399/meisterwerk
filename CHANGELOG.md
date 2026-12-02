@@ -1,5 +1,14 @@
 # Cambios
 
+## 1.5
+
+- **Meisterwerk en Mac:** se instala con un comando en la Terminal (`curl -fsSL https://maxgarcia399.github.io/meisterwerk/install.sh | bash`). Crea el comando `meisterwerk` y la app **Meisterwerk** en tus Aplicaciones (Spotlight y Launchpad), y conecta tus IA igual que en Windows.
+- **En Mac la descarga de datos ya no falla:** el Python de python.org llega sin certificados y la SEC, Yahoo y las actualizaciones fallaban; ahora usa los de tu Mac.
+- **Navegadores de Mac** en Configuración: Safari, Chrome, Firefox, Brave, Edge, Arc y Opera.
+- **Funciona con el Python que trae la Mac (3.9):** el conector de Codex se reconocía como «sin biblioteca».
+- **Arreglos que se notaban en Mac:** una petición demasiado grande ahora responde «demasiado grande» en vez de cortar la conexión, y registrar un PDF de tu carpeta ya no se rechaza por cómo Mac nombra algunas carpetas.
+- **Desinstalar en Mac** quita también la app y la línea que el instalador puso en tu terminal.
+
 ## 1.4.1
 
 - **Al abrir, el mapa sale en Mercado** (cómo se movió el precio hoy), agrupado por industria y con el tamaño de cada cuadro según el tamaño de la empresa.
