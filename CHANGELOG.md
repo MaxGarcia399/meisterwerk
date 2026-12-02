@@ -1,5 +1,9 @@
 # Cambios
 
+## 1.4.1
+
+- **Al abrir, el mapa sale en Mercado** (cómo se movió el precio hoy), agrupado por industria y con el tamaño de cada cuadro según el tamaño de la empresa.
+
 ## 1.4
 
 - **Tesis nueva:** mitad evidencia y mitad escritura, con los 14 pasos arriba y la pregunta del paso como título. Se cambia entre Evidencia, Mitad y mitad, y Escritura.

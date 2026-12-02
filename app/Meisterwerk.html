@@ -8902,7 +8902,7 @@ El programa es ${mw} (Python 3.9 o más nuevo, sin dependencias; en Mac o Linux 
 
   // ----- Mapa: es la primera pantalla. El motor del mapa (cuadros, ficha, filtros, vistas, avisos) es el del Inicio v2;
   // aquí cambia lo que lo rodea: el panel fijo de la izquierda (VISTA | FILTROS), la Escalera y la Tabla.
-  MS.col = 'dist'; // al entrar: el precio contra mi valuación
+  MS.col = 'perf'; MS.grp = 'industria'; MS.tam = 'cap'; // al entrar: mercado, por industria y por tamaño de empresa
   if (MS.modo === 'lista') MS.modo = 'tab'; if (!['mapa', 'esc', 'tab'].includes(MS.modo)) MS.modo = 'mapa';
   const L3_ZON = [['En o bajo mi compra', L3_COL.compra, 0], ['A menos de 15 %', L3_COL.casi, 1], ['Todavía lejos', L3_COL.todavia_no, 2], ['Sin valuar', L3_GRIS, 4]]; // el número es la opción del filtro «Estado»
   const L3_NC = { roe: 'ROE', crec: 'Crecimiento', mar: 'Margen', pe: 'P/E', de: 'Deuda', cal: 'Calificación' };
