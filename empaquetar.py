@@ -6,7 +6,7 @@ import zipfile
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
 INCLUIR = ["app/mw.py", "app/terminal.py", "app/valuacion.py", "app/instalador.py", "app/Meisterwerk.html",
-           "app/cartera.py", "app/perfiles.py", "app/impuestos.py", "app/tablas_fiscales.json", "app/excel_export.py", "app/tesis.py", "app/tesis2.py", "app/rutas_v2.py", "app/mapa.py", "app/patrimonio.py", "app/documentos.py", "app/guias_documentos.json",  # Inicio: cartera, impuestos y Excel
+           "app/cartera.py", "app/perfiles.py", "app/impuestos.py", "app/tablas_fiscales.json", "app/excel_export.py", "app/tesis.py", "app/tesis2.py", "app/trimestres.py", "app/rutas_v2.py", "app/mapa.py", "app/patrimonio.py", "app/documentos.py", "app/guias_documentos.json",  # Inicio: cartera, impuestos y Excel
            "ia/AGENTS.md", "ia/skill/SKILL.md", "README.md", "CHANGELOG.md"]
 # librerías que viajan con la app (para armar el Excel sin instalar nada)
 for base, carpetas, archivos in os.walk(os.path.join(AQUI, "app", "_vendor")):

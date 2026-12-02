@@ -26,7 +26,7 @@ PERIODOS = ("1D", "1S", "1M", "3M", "6M", "YTD", "1A", "3A", "5A", "10A")
 YAHOO_BUSCAR = "https://query2.finance.yahoo.com/v1/finance/search?q=%s&quotesCount=%d&newsCount=0"
 DIAS_PERFIL = 30            # el perfil se vuelve a pedir, como mucho, una vez al mes
 CASI = 15.0                 # «casi»: al precio le falta 15 % o menos para llegar a tu compra
-PESADAS = ("precios", "preciosMes", "cambioMes", "seriesCotizacionAnteriores", "notas", "historial", "trimestral")
+PESADAS = ("precios", "preciosMes", "cambioMes", "seriesCotizacionAnteriores", "notas", "historial", "trimestral", "trimestres")
 
 # Sectores de Yahoo Finance (los 11 que usa) en español.
 SECTORES = {"Technology": "Tecnología", "Financial Services": "Servicios financieros", "Healthcare": "Salud",

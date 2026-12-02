@@ -37,7 +37,7 @@ from datetime import date, datetime, timedelta, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 VERSION = "1"
-VERSION_APP = "1.5"  # versión de Meisterwerk que ve la gente (la de arriba es la del formato)
+VERSION_APP = "1.6"  # versión de Meisterwerk que ve la gente (la de arriba es la del formato)
 EXT = ".mwk.json"
 MAX_VERSIONES = 10
 PUERTO = 8765
@@ -1158,8 +1158,15 @@ class Biblioteca:
             if mp and str(mp).upper() != ext["moneda"]:
                 avisos.append("El precio de %s viene en %s y los estados en %s: el valor intrínseco sale en %s."
                               % (a0.get("ticker") or ticker, mp, ext["moneda"], ext["moneda"]))
+            _tq, trim = _modulo("trimestres"), None  # --- trimestres v1: van en este mismo guardado; si fallan, el anual sigue
+            if _tq is not None and "trimestres_crudo" in obt:
+                trim, aviso_t = _tq.para_llenado(obt["trimestres_crudo"], escala, ext["moneda"], a0.get("trimestres"))
+                if aviso_t:
+                    avisos.append(aviso_t)
 
             def preparar(a):
+                if trim is not None:
+                    a["trimestres"] = trim
                 if vacio:
                     a["anios"] = []
                     a["escala"] = escala
@@ -1186,7 +1193,8 @@ class Biblioteca:
                      "validacion": validar_analisis(a1)}
             return dict(r, creado=creado, fuente=fuente, moneda=ext["moneda"], faltan=faltan,
                         derivadas=ext["derivadas"], avisos=avisos, cierres=ext["cierres"], cik=obt.get("cik"),
-                        origen=obt.get("origen", "sec"), tipo_fuente=obt.get("tipo", "oficial"), id_fuente=obt.get("id"))
+                        origen=obt.get("origen", "sec"), tipo_fuente=obt.get("tipo", "oficial"), id_fuente=obt.get("id"),
+                        trimestres=_tq.resumen(trim) if trim is not None and cuentas else None)
 
     def llenar_sec(self, clave, carpeta=None, anios=10, sec=None, solo_nuevo=False):
         """Crea (si no existe) o actualiza un análisis con los reportes anuales de la SEC (10-K / 20-F)."""
@@ -1194,6 +1202,9 @@ class Biblioteca:
         anios, ent, ticker = self._prep_llenado(clave, anios, solo_nuevo)
         info = sec.buscar(ticker)  # la red va fuera del candado: no frena el guardado de la app
         obt = _fuente_sec(sec, info)
+        _tq = _modulo("trimestres")  # --- trimestres v1: del mismo companyfacts (10-Q), sin pedir nada más
+        if _tq is not None:
+            obt["trimestres_crudo"] = _tq.crudo_para_llenado(obt, ticker)
         return self._llenar_con(clave, ent, ticker, carpeta, anios, obt)
 
     def llenar_auto(self, clave, carpeta=None, anios=10, fuentes=None, solo_nuevo=False):
@@ -1211,6 +1222,9 @@ class Biblioteca:
                 obt["completar"] = fuentes.yahoo.estados(ticker)
             except MWError:
                 pass
+        _tq = _modulo("trimestres")  # --- trimestres v1: 10-Q de la SEC o, si no hay, Yahoo (también fuera del candado)
+        if _tq is not None:
+            obt["trimestres_crudo"] = _tq.crudo_para_llenado(obt, ticker, fuentes)
         return self._llenar_con(clave, ent, ticker, carpeta, anios, obt)
 
     def guardar_estado(self, clave, estado, lineas, mapeo=None):
@@ -2781,14 +2795,14 @@ def esef_a_hechos(xj, filing):
     return out
 
 
-def yahoo_a_hechos(d, ticker):
-    """fundamentals-timeseries de Yahoo → formato companyfacts (taxonomía «yahoo»)."""
+def yahoo_a_hechos(d, ticker, prefijo="annual"):
+    """fundamentals-timeseries de Yahoo → formato companyfacts (taxonomía «yahoo»). prefijo: annual | quarterly."""
     out = {}
     for r in (((d or {}).get("timeseries") or {}).get("result") or []):
         tipo = ((r.get("meta") or {}).get("type") or [""])[0]
-        if not tipo.startswith("annual"):
+        if not tipo.startswith(prefijo):
             continue
-        tag = tipo[len("annual"):]
+        tag = tipo[len(prefijo):]
         for x in r.get(tipo) or []:
             if not isinstance(x, dict):
                 continue
@@ -2804,7 +2818,7 @@ def yahoo_a_hechos(d, ticker):
                 continue
             h = {"val": v, "end": fin.isoformat(), "filed": fin.isoformat(), "accn": "yahoo " + ticker, "form": "YAHOO"}
             if tag in _FLUJO_YAHOO:
-                h["start"] = (fin - timedelta(days=364)).isoformat()
+                h["start"] = (fin - timedelta(days=364 if prefijo == "annual" else 90)).isoformat()  # --- trimestres v1
             out.setdefault(tag, {"units": {}})["units"].setdefault(unidad, []).append(h)
     return out
 
@@ -3324,6 +3338,12 @@ class Manejador(BaseHTTPRequestHandler):
             if (qv("rango") or "").lower() in ("1d", "5d"):
                 return self._json(200, precios.intradia(qv("ticker"), qv("rango")))
             return self._json(200, precios.historico(qv("ticker"), qv("rango", "1y")))
+        if r == ["trimestres"]:  # --- trimestres v1: solo lectura, caché de 6 h; la app guarda el resultado en el análisis
+            solo("GET")
+            _tq = _modulo("trimestres")
+            if _tq is None:
+                raise MWError("Falta trimestres.py junto a mw.py.", 501)
+            return self._json(200, _tq.ruta(self.server.fuentes, qv))
         raise NoEncontrado("No existe %s." % u.path)
 
 
@@ -3743,6 +3763,9 @@ class ServidorMCP:
         self._v2_nombres = self._v2.NOMBRES_MCP if self._v2 is not None else ()
         if self._v2 is not None:
             self.tools.update({t["name"]: t for t in self._v2.herramientas()})
+        self._tq = _modulo("trimestres")  # --- trimestres v1
+        if self._tq is not None:
+            self.tools["trimestres"] = self._tq.herramienta_mcp()
 
     # ---- herramientas ----
     def _validar_args(self, tool, args):
@@ -3807,6 +3830,8 @@ class ServidorMCP:
             return b.llenar_sec(a["ticker_o_id"], a.get("carpeta"), a.get("anios") or 10, sec=self.sec)
         if nombre == "crear_carpeta":
             return b.crear_carpeta(a["nombre"])
+        if nombre == "trimestres" and getattr(self, "_tq", None) is not None:  # --- trimestres v1
+            return self._tq.ejecutar_mcp(b, a, getattr(self, "fuentes", None) or Fuentes(sec=self.sec, precios=self.precios))
         if nombre in getattr(self, "_tesis_nombres", ()):  # --- tesis v1
             return self._tesis.ejecutar_mcp(self.bib, nombre, a)
         raise ErrorProtocolo(-32602, "Herramienta desconocida: %s" % nombre)
@@ -4547,6 +4572,14 @@ def c_precio(args, bib):
                                                       " · símbolo encontrado solo para %s" % r["pedido"] if r.get("resuelto") else ""))
 
 
+def c_trimestres(args, bib):  # --- trimestres v1
+    _tq = _modulo("trimestres")
+    if _tq is None:
+        raise MWError("Falta trimestres.py junto a mw.py.")
+    r = _tq.comando(bib, args)
+    _salida(args, r, _tq.texto(r))
+
+
 def c_historico(args, bib):
     r = PRECIOS.historico(args.ticker, args.rango)
     _salida(args, r, "%s: %d cierres diarios de %s a %s; último %s." % (normalizar_ticker(args.ticker), len(r), r[0]["f"], r[-1]["f"], fmt_num(r[-1]["c"])))
@@ -4754,6 +4787,13 @@ def construir_parser():
     s.add_argument("ticker", metavar="TICKER", help="ticker como en Yahoo: AAPL, BRK-B, WALMEX.MX")
     s.add_argument("--nombre", default=None, help="nombre de la empresa: si el ticker no cotiza tal cual, ayuda a encontrar el símbolo")
     s.add_argument("--moneda", default=None, help="moneda de los estados (MXN, USD…): ayuda a elegir la bolsa")
+
+    s = cmd("trimestres", "estados trimestrales (10-Q de la SEC o Yahoo)", c_trimestres,  # --- trimestres v1
+            "T1–T4 de cada año fiscal y los del año en curso, en las cuentas estándar y la escala del análisis.\n"
+            "Lee los guardados en el análisis; si no hay (o con --refrescar) los baja y los guarda.")
+    s.add_argument("ticker", metavar="TICKER", help="ticker o id del análisis")
+    s.add_argument("--refrescar", action="store_true", help="bajarlos otra vez de la fuente y guardarlos")
+    s.add_argument("--todos", action="store_true", help="todos los trimestres (por defecto, los últimos 8)")
 
     s = cmd("historico", "cierres diarios (Yahoo)", c_historico)
     s.add_argument("ticker", metavar="TICKER")

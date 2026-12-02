@@ -98,6 +98,24 @@ tr.go:hover .rl{color:var(--acc)}
 .areasNav button.on{background:var(--panel);color:var(--ink)}
 .areasNav button.on::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:var(--acc)}
 .areasNav .sc{font:600 .95em var(--fNum)}
+table tr.grp th{text-align:center!important;color:var(--ink);font-weight:700;border-bottom:1px solid var(--line)}
+.te th.ys,.te td.ys,table tr.grp th.ys{border-left:1px solid var(--line)}
+.te th.tqT,.te td.tqT{background:var(--panel2);font-weight:700}
+.tqNav{display:flex;align-items:center;gap:0}
+.tqNav button{height:22px;min-width:31px;padding:0 5px;border:1px solid var(--line);margin-left:-1px;background:transparent;color:var(--muted);font:700 .76em var(--fNum);cursor:pointer}
+.tqNav button:hover{color:var(--ink);background:var(--hover)}
+.tqNav .tqY.on{background:var(--accSoft,rgba(221,79,18,.14));color:var(--ink);border-color:var(--acc);position:relative;z-index:1}
+.tqNav .tqF{padding:0 10px;height:24px;font:700 .74em var(--fC);letter-spacing:.05em;text-transform:uppercase;color:var(--acc);border-color:var(--acc)}
+.tqNav .tqF:first-child{margin-right:6px}.tqNav .tqF:nth-last-child(2){margin-left:5px}
+.tqNav button:disabled{opacity:.28;cursor:default;background:transparent}
+.tqNav small{margin-left:10px;color:var(--ink2);font:700 .76em var(--fC);letter-spacing:.04em;white-space:nowrap}
+.areasNav .perSw{margin-left:auto;display:flex;align-items:center;padding:0 10px;gap:0}
+.areasNav .perSw small{font:700 .72em var(--fC);color:var(--muted);letter-spacing:.06em;text-transform:uppercase;margin-right:8px}
+.areasNav .perSw button{height:20px;border:1px solid var(--line);border-right:0;padding:0 9px;font:700 .74em var(--fC);color:var(--ink2);background:transparent;text-transform:uppercase;letter-spacing:.04em}
+.areasNav .perSw button:last-child{border-right:1px solid var(--line)}
+.areasNav .perSw button.on{background:var(--acc);color:var(--accInk,#000);border-color:var(--acc)}
+.areasNav .perSw button.on::after{display:none}
+.areasNav .perSw button:disabled{opacity:.35;cursor:default}
 .pant{flex:1;min-height:0;padding:8px 10px}
 .pant.anim>div{animation:ap .25s ease both}@keyframes ap{from{opacity:0}to{opacity:1}}
 
@@ -2846,11 +2864,11 @@ h4 .t2-ia,.t2-cxMf .t2-ia{white-space:nowrap;display:inline-block;vertical-align
     });
     const hoy=conversion(e,m,true);
     padj.push(ok(m.precio) && m.precio>0?m.precio:null); tasa.push(ok(hoy.tasa)?hoy.tasa:null);
-    const out={}; for(const k of SERIES)out[k]=[];
+    const out={}; for(const k of SERIES)out[k]=[]; const aprox=[]; /* v34: market */
     for(let j=0;j<=n;j++){
       const i=Math.min(j,n-1), g=k=>(n?c[k][i]:null), a=n?acc[i]:null, s=n?c.shares[i]:null, p=padj[j], t=tasa[j];
       const pEst=ok(p) && ok(t)?p*t/m.ratio:null, cap=ok(pEst) && ok(a)?pEst*a/esc:null;
-      const ni=g('ni'), rev=g('rev'), eq=g('eq'), fcf=g('fcf'), tl=g('tl'), cash=g('cash'), op=g('opInc'), da=g('da'), dvd=g('div');
+      const ni=g('ni'), rev=g('rev'), eq=g('eq'), fcf=g('fcf'), tl=g('tl'), cash=g('cash'), da=g('da'), dvd=g('div'), opR=g('opInc'), tx=g('tax'), it=g('int'), op=ok(opR)?opR:ok(ni) && ok(tx)?ni+tx+(ok(it)?Math.abs(it):0):null; if(j<n && !ok(opR) && ok(op) && ok(da))aprox.push(anios[i]);
       const ev=ok(cap) && ok(tl) && ok(cash)?cap+tl-cash:null, ebitda=ok(op) && ok(da)?op+Math.abs(da):null, pago=ok(dvd)?(dvd===0?0:-dvd):null;
       out.precio.push(ok(p) && ok(a) && ok(s) && s>0?p*a/s:null); out.tasa.push(t); out.cap.push(cap);
       out.pe.push(dv(cap,pos(ni))); out.ps.push(dv(cap,pos(rev))); out.pb.push(dv(cap,pos(eq))); out.pfcf.push(dv(cap,pos(fcf)));
@@ -2861,7 +2879,7 @@ h4 .t2-ia,.t2-cxMf .t2-ia{white-space:nowrap;display:inline-block;vertical-align
     if(!m.ticker)falta.push('Falta el ticker.');
     else if(!hayP)falta.push('Falta el histórico de precios de '+m.ticker+': se descarga solo con el programa abierto.');
     if(!misma && !Object.keys(fxm).length)falta.push('Falta el histórico del tipo de cambio '+m.moneda+'/'+m.monedaEstados+' para los años pasados.');
-    if(!ok(padj[n]))falta.push('Sin precio de hoy.');
+    if(!ok(padj[n]))falta.push('Sin precio de hoy.'); if(aprox.length)falta.push('EBITDA de '+aprox.join(', ')+' aproximado: utilidad neta + impuestos + intereses + D&A (la empresa no reporta utilidad de operación).');
     return Object.assign(out,{lab:anios.concat(['Hoy']),anios:anios.slice(),mes,acciones:acc.concat([n?acc[n-1]:null]),
       ajuste:acc.map((x,i)=>ok(x) && x!==c.shares[i]).concat([false]),moneda:m.moneda,monedaEstados:m.monedaEstados,ticker:m.ticker,falta});
   }
@@ -2956,13 +2974,15 @@ h4 .t2-ia,.t2-cxMf .t2-ia{white-space:nowrap;display:inline-block;vertical-align
       const v = l && l.v ? l.v[anio] : undefined;
       if (ok(v)) { s += (p.s || 1) * v; alguno = true; }
     }
-    return alguno ? s : 0;
+    return alguno ? s : emp.sinCero ? null : 0; // v35: en los trimestres, un hueco es un hueco
   }
   function baseDeDatos(emp) {
     const lineas = lineasPorId(emp);
     const anios = emp.anios.slice();
     const c = {};
     for (const [k] of CUENTAS) c[k] = anios.map((a) => valorCuenta(emp, lineas, k, a));
+    // v34: una cuenta cableada que la empresa no reporta en ningún año queda vacía, no en cero
+    if (!emp.compatExcel) for (const k of ['opInc', 'opex', 'da']) { const partes = (emp.mapeo || {})[k] || []; if (partes.length && !anios.some((a) => partes.some((p) => { const l = lineas[p.l]; return !!(l && l.v && ok(l.v[a])); }))) c[k] = anios.map(() => null); }
     // Derivados de Base de datos (columnas AF y AG)
     c.fcf = anios.map((_, i) => {
       const cap = c.capex[i], cfo = c.cfo[i];
@@ -3219,6 +3239,22 @@ h4 .t2-ia,.t2-cxMf .t2-ia{white-space:nowrap;display:inline-block;vertical-align
     return e;
   }
   function txt(parent, x, y, s, attrs) { const t = el('text', Object.assign({ x, y }, attrs || {}), parent); t.textContent = s; return t; }
+  // v36: etiquetas «1T26»: el trimestre arriba, el año abajo, una banda por año y una raya entre años
+  const RX_T = /^([1-4])T(\d\d)$/;
+  const esTrim = (labs) => Array.isArray(labs) && labs.length > 1 && labs.every((l) => RX_T.test(String(l)));
+  function ejeTrim(svg, labs, X, m, H, W, ih) {
+    const n = labs.length, paso = n > 1 ? Math.abs(X(1) - X(0)) : 40, grupos = [];
+    labs.forEach((l, i) => { const y = '20' + RX_T.exec(String(l))[2], g = grupos[grupos.length - 1]; if (g && g.y === y) g.f = i; else grupos.push({ y, i, f: i }); });
+    const borde = (i) => (i <= 0 ? m.l : i >= n ? W - m.r : (X(i - 1) + X(i)) / 2);
+    grupos.forEach((g, k) => {
+      const x0 = borde(g.i), x1 = borde(g.f + 1);
+      if (k % 2 === 1) el('rect', { x: x0, y: m.t, width: Math.max(0, x1 - x0), height: ih, fill: INK(), 'fill-opacity': 0.04 }, svg);
+      if (k > 0) el('line', { x1: x0, x2: x0, y1: m.t, y2: m.t + ih + 16, stroke: INK(), 'stroke-opacity': 0.22, 'stroke-dasharray': '3 3' }, svg);
+      const ancho = x1 - x0; if (ancho >= 22) txt(svg, (x0 + x1) / 2, H - 3, ancho >= 40 ? g.y : "'" + g.y.slice(2), { 'text-anchor': 'middle', 'font-weight': 700 });
+    });
+    if (paso >= 15) labs.forEach((l, i) => txt(svg, X(i), H - 17, String(l)[0] + 'T', { 'text-anchor': 'middle', 'fill-opacity': 0.6 }));
+  }
+
 
   function corto(v) {
     if (!ok(v)) return '–';
@@ -3286,20 +3322,24 @@ h4 .t2-ia,.t2-cxMf .t2-ia{white-space:nowrap;display:inline-block;vertical-align
     leyenda(cont, series);
     const H = altoDe(cont, o, 220);
     const svg = el('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': o.titulo || 'gráfica' }, cont);
-    const m = { l: 46, r: 14, t: 10, b: 24 }, iw = W - m.l - m.r, ih = H - m.t - m.b;
+    const gq = esTrim(o.labels), m = { l: 46, r: 14, t: 10, b: gq ? 36 : 24 }, iw = W - m.l - m.r, ih = H - m.t - m.b;
     const vals = series.flatMap((s) => s.data.filter(ok));
     if (!vals.length) { txt(svg, W / 2, H / 2, 'Sin datos', { 'text-anchor': 'middle' }); return; }
     let lo = Math.min(...vals), hi = Math.max(...vals); if (o.desdeCero !== false && lo > 0) lo = 0;
+    const tope = ok(o.tope) && hi > o.tope * 1.05 && o.tope > lo ? o.tope : null; if (tope !== null) hi = tope; /* v34: market */
     const tk = ticks(lo, hi, 4); lo = tk[0]; hi = tk[tk.length - 1];
     const n = o.labels.length, X = (i) => m.l + (n <= 1 ? iw / 2 : (i * iw) / (n - 1)), Y = (v) => m.t + ih - ((v - lo) / (hi - lo || 1)) * ih;
     tk.forEach((v) => { el('line', { x1: m.l, x2: W - m.r, y1: Y(v), y2: Y(v), class: v === 0 ? 'cero' : 'rej' }, svg); txt(svg, m.l - 6, Y(v) + 4, (o.fmt || corto)(v), { 'text-anchor': 'end' }); });
     const paso = Math.ceil(n / Math.floor(iw / 46));
-    o.labels.forEach((l, i) => { if (i % paso === 0 || i === n - 1) txt(svg, X(i), H - 6, l, { 'text-anchor': 'middle' }); });
+    if (gq) ejeTrim(svg, o.labels, X, m, H, W, ih); else o.labels.forEach((l, i) => { if (i % paso === 0 || i === n - 1) txt(svg, X(i), H - 6, l, { 'text-anchor': 'middle' }); });
     series.forEach((s) => {
       let d = '', pen = false;
-      s.data.forEach((v, i) => { if (ok(v)) { d += (pen ? 'L' : 'M') + X(i).toFixed(1) + ',' + Y(v).toFixed(1); pen = true; } else pen = false; });
+      const Yc = (v) => Y(tope !== null && v > hi ? hi : v);
+      s.data.forEach((v, i) => { if (ok(v)) { d += (pen ? 'L' : 'M') + X(i).toFixed(1) + ',' + Yc(v).toFixed(1); pen = true; } else pen = false; });
       el('path', { d, fill: 'none', stroke: s.color, 'stroke-width': 2, 'stroke-dasharray': s.dash ? '5 4' : '', 'stroke-linejoin': 'round' }, svg);
-      if (!s.ref) s.data.forEach((v, i) => { if (ok(v)) el('circle', { cx: X(i), cy: Y(v), r: 3.2, fill: s.color, stroke: CARD(), 'stroke-width': 2 }, svg); });
+      if (!s.ref) s.data.forEach((v, i) => { if (ok(v)) el('circle', { cx: X(i), cy: Yc(v), r: 3.2, fill: s.color, stroke: CARD(), 'stroke-width': 2 }, svg); });
+      if (!s.ref && tope !== null) s.data.forEach((v, i) => { if (ok(v) && v > hi) txt(svg, X(i) + (i === n - 1 ? -6 : 6), m.t + 11, '▲ ' + (o.fmt || corto)(v), { 'text-anchor': i === n - 1 ? 'end' : 'start' }); });
+      if (!s.ref && o.marcas) o.marcas.forEach((t, i) => { if (t && !ok(s.data[i])) txt(svg, X(i), m.t + ih - 6, t, { 'text-anchor': 'middle', 'fill-opacity': 0.6 }); });
     });
     // cursor + tooltip
     const cruz = el('line', { y1: m.t, y2: m.t + ih, stroke: INK(), 'stroke-opacity': 0.25, 'stroke-width': 1, visibility: 'hidden' }, svg);
@@ -3321,7 +3361,7 @@ h4 .t2-ia,.t2-cxMf .t2-ia{white-space:nowrap;display:inline-block;vertical-align
     leyenda(cont, series, 'sq');
     const H = altoDe(cont, o, 220);
     const svg = el('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': o.titulo || 'gráfica' }, cont);
-    const m = { l: 50, r: 10, t: 10, b: 24 }, iw = W - m.l - m.r, ih = H - m.t - m.b;
+    const gq = esTrim(o.labels), m = { l: 50, r: 10, t: 10, b: gq ? 36 : 24 }, iw = W - m.l - m.r, ih = H - m.t - m.b;
     const vals = series.flatMap((s) => s.data.filter(ok));
     if (!vals.length) { txt(svg, W / 2, H / 2, 'Sin datos', { 'text-anchor': 'middle' }); return; }
     const tk = ticks(Math.min(0, ...vals), Math.max(0, ...vals), 4), lo = tk[0], hi = tk[tk.length - 1];
@@ -3329,9 +3369,10 @@ h4 .t2-ia,.t2-cxMf .t2-ia{white-space:nowrap;display:inline-block;vertical-align
     const bw = Math.max(3, Math.min(26, (banda * 0.72) / series.length - 2));
     tk.forEach((v) => { el('line', { x1: m.l, x2: W - m.r, y1: Y(v), y2: Y(v), class: v === 0 ? 'cero' : 'rej' }, svg); txt(svg, m.l - 6, Y(v) + 4, (o.fmt || corto)(v), { 'text-anchor': 'end' }); });
     const paso = Math.ceil(n / Math.floor(iw / 40));
+    if (gq) ejeTrim(svg, o.labels, (i) => m.l + banda * i + banda / 2, m, H, W, ih);
     o.labels.forEach((l, i) => {
       const cx = m.l + banda * i + banda / 2;
-      if (i % paso === 0 || i === n - 1) txt(svg, cx, H - 6, l, { 'text-anchor': 'middle' });
+      if (!gq && (i % paso === 0 || i === n - 1)) txt(svg, cx, H - 6, l, { 'text-anchor': 'middle' });
       const g0 = cx - (series.length * (bw + 2)) / 2;
       series.forEach((s, k) => {
         const v = s.data[i]; if (!ok(v)) return;
@@ -3498,7 +3539,7 @@ h4 .t2-ia,.t2-cxMf .t2-ia{white-space:nowrap;display:inline-block;vertical-align
   'use strict';
   const $ = (s, r) => (r || document).querySelector(s), $$ = (s, r) => Array.from((r || document).querySelectorAll(s)), ok = MW.ok;
   let emp = null;
-  const nuevoSt = () => ({ pant: 'dash', area: 'Liquidity', met: 0, fin: 'crec', estado: 'is', sec: 0, pag: 0, vertical: false, editar: false, compacto: false, lado: 'lab', lab: { ser: [], f: '', tr: 'val', tipo: 'linea' } });
+  const nuevoSt = () => ({ pant: 'dash', area: 'Liquidity', met: 0, fin: 'crec', estado: 'is', sec: 0, pag: 0, vertical: false, editar: false, compacto: false, lado: 'lab', lab: { ser: [], f: '', tr: 'val', tipo: 'linea' }, per: 'anual' });
   let st = nuevoSt();
   const fN = (v) => (ok(v) ? v.toLocaleString('es-MX', { maximumFractionDigits: 0 }) : '–');
   const fC = (v) => { if (!ok(v)) return '–'; const a = Math.abs(v); return a >= 1e9 ? (v / 1e9).toFixed(2) + 'B' : a >= 1e6 ? (v / 1e6).toFixed(1) + 'M' : a >= 1e4 ? (v / 1e3).toFixed(0) + 'K' : v.toLocaleString('es-MX', { maximumFractionDigits: 2 }); };
@@ -3537,13 +3578,18 @@ h4 .t2-ia,.t2-cxMf .t2-ia{white-space:nowrap;display:inline-block;vertical-align
   const keys = (k, ops, cur, cls) => `<span class="keys seg ${cls || ''}" data-k="${k}">${ops.map((o) => { const [v, t] = Array.isArray(o) ? o : [o, o]; return `<button class="k ${String(v) === String(cur ?? emp.sel[k]) ? 'on' : ''}" data-v="${v}">${t}</button>`; }).join('')}</span>`;
 
   // ---------- métricas por área ----------
-  function yoyS(s) { return s.map((v, i) => (i && ok(v) && ok(s[i - 1]) && s[i - 1] !== 0 ? (v - s[i - 1]) / Math.abs(s[i - 1]) : null)); }
+  let lagYoy = 1; // v35: por trimestre, el crecimiento es contra el mismo trimestre del año anterior
+  function yoyS(s) { const k = lagYoy; return s.map((v, i) => (i >= k && ok(v) && ok(s[i - k]) && s[i - k] !== 0 ? (v - s[i - k]) / Math.abs(s[i - k]) : null)); }
   function areas() {
     const C = R.B.c, Z = R.R, y = R.B.anios, M = Z.market, q = M.map((m) => m.periodo), col = (k) => M.map((m) => m[k]);
     const m = (n, s, fmt, ax, f, filas, extra) => Object.assign({ n, s, fmt, ax, f, filas: filas || [], lab: y }, extra || {});
     // v17 · razones de mercado por año fiscal: la última columna es «Hoy» (precio actual con el último año)
     const MA = Z.mercadoA, hoy = (s) => s.concat([s.length ? s[s.length - 1] : null]);
-    const mm = (n, s, fmt, ax, f, filas, extra) => m(n, s, fmt, ax, f, filas, Object.assign({ lab: MA.lab, sC: s.slice(0, -1), fmtFila: fC }, extra || {}));
+    const MULT = { 'P / E': 'ni', 'P / Sales': 'rev', 'P / Book': 'eq', 'P / FCF': 'fcf', 'EV / EBITDA': 'ebitda', 'EV / Sales': 'rev' };
+    const mm = (n, s, fmt, ax, f, filas, extra) => { const r = m(n, s, fmt, ax, f, filas, Object.assign({ lab: MA.lab, sC: s.slice(0, -1), fmtFila: fC }, extra || {})); const dk = MULT[n];
+      if (dk) { const den = dk === 'ebitda' ? MA.ebitda : hoy(C[dk]); r.mult = true; r.neg = den.map((d, j) => ok(d) && d <= 0 && ok(MA.cap[j])); r.marcas = r.neg.map((x) => (x ? 'neg.' : ''));
+        const pv = s.filter((v) => ok(v) && v > 0).sort((a, b) => a - b); if (pv.length >= 3) r.tope = Math.max(pv[Math.floor(pv.length / 2)] * 4, 10); }
+      return r; }; /* v34: market */
     const filaP = [['Price · ' + MA.moneda, MA.precio, fX]].concat(MA.moneda !== MA.monedaEstados ? [[MA.monedaEstados + ' por 1 ' + MA.moneda, MA.tasa, (v) => fX(v, 4)]] : []);
     return {
       Liquidity: { d: 'Capacidad de pagar lo de corto plazo con lo de corto plazo.', mets: [
@@ -3572,8 +3618,8 @@ h4 .t2-ia,.t2-cxMf .t2-ia{white-space:nowrap;display:inline-block;vertical-align
         m('Payable days', Z.efficiency.apDays, fD, CH.FMT.dias, 'Avg. payables ÷ COGS × 365', [['Avg. payables', Z.efficiency.avgAP], ['Cost of goods sold', C.cogs]]),
         m('Cash conversion cycle', Z.efficiency.ccc, fD, CH.FMT.dias, 'Inv. days + Rec. days − Pay. days', [['Inventory days', Z.efficiency.invDays], ['Receivable days', Z.efficiency.arDays], ['Payable days', Z.efficiency.apDays]], { fmtFila: fD }),
       ] },
-      Market: { d: 'Precio contra utilidades, flujo, valor en libros y ventas. Cada año fiscal usa el cierre de ' + MESES[MA.mes - 1] + '; «Hoy», el precio actual con el último año. EV usa el pasivo total: los estados no separan la deuda financiera.' + (MA.ajuste.some(Boolean) ? ' Acciones de años anteriores a un split llevadas a la base de hoy.' : '') + (MA.falta.length ? ' ' + MA.falta.join(' ') : ''), mets: [
-        mm('Market cap', MA.cap, fC, CH.FMT.num, 'Precio × acciones, en la escala de los estados (' + MA.monedaEstados + ')', filaP.concat([['Shares', MA.acciones, fC]]), { barras: [['Market cap', MA.cap]] }),
+      Market: { d: 'Precio contra utilidades, flujo, valor en libros y ventas. Cada año fiscal usa el cierre de ' + MESES[MA.mes - 1] + '; «Hoy», el precio actual con el último año. EV usa el pasivo total: los estados no separan la deuda financiera.' + (MA.ajuste.some(Boolean) ? ' Antes de un split, precio y acciones salen como se reportaron ese año; el market cap ya es comparable entre años.' : '') + (MA.falta.length ? ' ' + MA.falta.join(' ') : ''), mets: [
+        mm('Market cap', MA.cap, fC, CH.FMT.num, 'Precio × acciones, en la escala de los estados (' + MA.monedaEstados + ')', filaP.concat([['Shares', hoy(C.shares), fC]]), { barras: [['Market cap', MA.cap]] }),
         mm('P / E', MA.pe, fX, CH.FMT.x, 'Market cap ÷ Net income', filaP.concat([['Market cap', MA.cap], ['Net income', hoy(C.ni)]])),
         mm('P / Sales', MA.ps, fX, CH.FMT.x, 'Market cap ÷ Revenue', filaP.concat([['Market cap', MA.cap], ['Revenue', hoy(C.rev)]])),
         mm('P / Book', MA.pb, fX, CH.FMT.x, 'Market cap ÷ Total equity', filaP.concat([['Market cap', MA.cap], ['Total equity', hoy(C.eq)]])),
@@ -3729,6 +3775,7 @@ h4 .t2-ia,.t2-cxMf .t2-ia{white-space:nowrap;display:inline-block;vertical-align
     const res = ok(k.hist) && ok(k.ind) ? k.hist * 0.55 + k.ind * 0.45 : null;
     const nCols = Math.min(12, m.lab.length), desde = m.lab.length - nCols, fF = m.fmtFila || fC;
     const anual = /^\d{4}$/.test(String(m.lab[0]));
+    let medN = 0; const med5 = (() => { if (!m.mult) return null; const v = (m.sC || m.s).filter((x) => ok(x) && x > 0).sort((a, b) => a - b); medN = v.length; return v.length ? (v.length % 2 ? v[(v.length - 1) / 2] : (v[v.length / 2 - 1] + v[v.length / 2]) / 2) : null; })(), vsMed = ok(u) && ok(med5) ? u / med5 - 1 : null, vsMedT = vsMed === null ? '–' : (vsMed >= 0 ? '+' : '') + fP(vsMed);
     const cagrN = (n) => { const s = m.sC || m.s; if (!anual || s.length - 1 - n < 0) return null; return MW.cagr(s, n); };
     const nt = notas[st.area] || { t: '', f: '' };
     return `<div class="ana5">
@@ -3746,18 +3793,18 @@ h4 .t2-ia,.t2-cxMf .t2-ia{white-space:nowrap;display:inline-block;vertical-align
           <span>Anterior</span><b>${m.fmt(prev)}</b>
           <span>Máximo (${m.lab[imax] || ''})</span><b>${m.fmt(m.s[imax])}</b>
           <span>Mínimo (${m.lab[imin] || ''})</span><b>${m.fmt(m.s[imin])}</b>
-          ${anual ? `<span>CAGR 3 años</span><b class="${sg(cagrN(3))}">${cg(cagrN(3))}</b><span>CAGR 5 años</span><b class="${sg(cagrN(5))}">${cg(cagrN(5))}</b>` : ''}
+          ${m.mult ? `<span>Mediana ${medN} años</span><b>${m.fmt(med5)}</b><span>Hoy vs mediana</span><b class="${sg(vsMed === null ? null : -vsMed)}">${vsMedT}</b>` : anual ? `<span>CAGR 3 años</span><b class="${sg(cagrN(3))}">${cg(cagrN(3))}</b><span>CAGR 5 años</span><b class="${sg(cagrN(5))}">${cg(cagrN(5))}</b>` : ''}
           ${acep != null ? `<span>Periodos que cumplen</span><b>${vals.filter((v) => cumple(v)).length} / ${vals.length}</b><span>Aceptable ${dir === '<=' ? '≤' : '≥'}</span><input class="ed" data-acep="${m.acep}" value="${acep}">` : ''}
           <span class="full">${m.f}</span>
         </div></div></section>
       </div>
       <section class="p"><div class="ph"><h3>${m.n}</h3><span class="info">${m.f}</span><span class="sp"></span><span class="hint">arrastra para medir · doble clic borra</span></div>
-        <div class="kpis5"><div><small>Último · ${m.lab[iu] || ''}</small><b>${m.fmt(u)}</b></div><div><small>vs anterior</small><b class="${sg(ok(u) && ok(prev) ? u - prev : null)}">${ok(u) && ok(prev) ? (u - prev >= 0 ? '▲ ' : '▼ ') + m.fmt(Math.abs(u - prev)) : '–'}</b></div>${anual ? `<div><small>CAGR 5 años</small><b class="${sg(cagrN(5))}">${cg(cagrN(5))}</b></div>` : ''}${acep != null ? `<div><small>Aceptable ${dir === '<=' ? '≤' : '≥'} ${fX(acep)}</small><b class="${cumple(u) ? 'pos' : 'neg'}">${cumple(u) ? 'Cumple' : 'No cumple'}</b></div>` : ''}</div>
+        <div class="kpis5"><div><small>Último · ${m.lab[iu] || ''}</small><b>${m.fmt(u)}</b></div><div><small>vs anterior</small><b class="${sg(ok(u) && ok(prev) ? u - prev : null)}">${ok(u) && ok(prev) ? (u - prev >= 0 ? '▲ ' : '▼ ') + m.fmt(Math.abs(u - prev)) : '–'}</b></div>${m.mult ? `<div><small>vs mediana ${medN} años</small><b class="${sg(vsMed === null ? null : -vsMed)}">${vsMedT}</b></div>` : anual ? `<div><small>CAGR 5 años</small><b class="${sg(cagrN(5))}">${cg(cagrN(5))}</b></div>` : st.per === 'tri' || st.per === 'ttm' || st.per === 'est' ? kpiYoy(m, u, iu) : ''}${acep != null ? `<div><small>Aceptable ${dir === '<=' ? '≤' : '≥'} ${fX(acep)}</small><b class="${cumple(u) ? 'pos' : 'neg'}">${cumple(u) ? 'Cumple' : 'No cumple'}</b></div>` : ''}</div>
         <div class="pb"><div class="fill chart" id="gMet"></div></div></section>
-      <section class="p"><div class="ph"><h3>Datos</h3><span class="info">${m.lab.length > 12 ? (anual ? 'últimos 12 periodos · ' : 'últimos 12 trimestres · ') : ''}con la calculadora abierta, clic en un número lo agrega</span></div><div class="pb" style="padding:0">
+      <section class="p"><div class="ph"><h3>Datos</h3><span class="info">${m.lab.length > 12 ? (anual ? 'últimos 12 periodos · ' : 'últimos 12 trimestres · ') + (anual ? '' : 'crecimiento contra el mismo trimestre del año anterior · ') : ''}con la calculadora abierta, clic en un número lo agrega</span></div><div class="pb" style="padding:0">
         <table class="grid"><thead><tr><th>Concepto</th>${m.lab.slice(desde).map((a) => `<th>${a}</th>`).join('')}</tr></thead><tbody>
         ${m.filas.map(([l, s, ff]) => `<tr><td class="rl">${l}</td>${s.slice(desde).map((v, j) => cv(v, m.pctFila && l === 'Crecimiento' ? fP(v) : (ff || fF)(v), l + ' ' + m.lab[desde + j], m.lab[desde + j])).join('')}</tr>`).join('')}
-        <tr class="key"><td>${m.n}</td>${m.s.slice(desde).map((v, j) => cv(v, m.fmt(v), m.n + ' ' + m.lab[desde + j], m.lab[desde + j], cumple(v) === false ? 'neg' : cumple(v) ? 'pos' : '')).join('')}</tr></tbody></table></div></section>
+        <tr class="key"><td>${m.n}</td>${m.s.slice(desde).map((v, j) => cv(v, !ok(v) && m.neg && m.neg[desde + j] ? 'neg.' : m.fmt(v), m.n + ' ' + m.lab[desde + j], m.lab[desde + j], cumple(v) === false ? 'neg' : cumple(v) ? 'pos' : '')).join('')}</tr></tbody></table></div></section>
       <section class="p libreta"><div class="ph"><h3>Apuntes · ${NOMBRE[st.area]}</h3><span class="info">justifica la calificación</span></div><div class="pb">
         <div class="lbar"><button class="k" data-nota="plantilla" title="Inserta una guía para ordenar tus ideas">Plantilla</button><button class="k" data-nota="dato" title="Inserta el dato que estás viendo">+ ${m.n} ${m.lab[iu] || ''}</button><button class="k" data-nota="calif" title="Inserta la calificación actual">+ Calificación</button></div>
         <textarea id="nota" data-area="${st.area}">${esc(nt.t)}</textarea>
@@ -3767,7 +3814,7 @@ h4 .t2-ia,.t2-cxMf .t2-ia{white-space:nowrap;display:inline-block;vertical-align
   function trasAna() {
     const mets = areas()[st.area].mets, m = mets[Math.min(st.met, mets.length - 1)], acep = m.acep ? emp.acep[m.acep] : null;
     if (m.barras) dibujar('gMet', [st.area, st.met, m.barras], (c) => CH.barras(c, { alto: 'fit', labels: m.lab, series: m.barras.map(([n, d]) => ({ name: n, data: d })), fmt: m.ax, onMedir: medida }));
-    else dibujar('gMet', [st.area, st.met, acep, m.s], (c) => CH.linea(c, { alto: 'fit', labels: m.lab, series: [{ name: m.n, data: m.s }], fmt: m.ax, ref: acep != null ? { value: acep, name: 'Aceptable' } : null, desdeCero: false, onMedir: medida }));
+    else dibujar('gMet', [st.area, st.met, acep, m.s], (c) => CH.linea(c, { alto: 'fit', labels: m.lab, series: [{ name: m.n, data: m.s }], fmt: m.ax, ref: acep != null ? { value: acep, name: 'Aceptable' } : null, desdeCero: false, onMedir: medida, tope: m.tope, marcas: m.marcas }));
   }
 
   // ===================== ESTADOS =====================
@@ -3794,6 +3841,109 @@ h4 .t2-ia,.t2-cxMf .t2-ia{white-space:nowrap;display:inline-block;vertical-align
   const PRESETS = [['Margen bruto', ['m:gp', 'm:rev'], 'A / B'], ['Margen neto', ['m:ni', 'm:rev'], 'A / B'], ['Deuda ÷ capital', ['m:tl', 'm:eq'], 'A / B'], ['FCF ÷ utilidad', ['m:fcf', 'm:ni'], 'A / B'], ['Ventas vs utilidad', ['m:rev', 'm:ni'], '']];
   // línea editable que alimenta una cuenta del modelo (solo si la cuenta sale de una sola línea con signo +)
   const lineaUnica = (k) => { const m = emp.mapeo[k] || []; return m.length === 1 && (m[0].s || 1) === 1 ? m[0].l : null; };
+
+  // ---------- v36 · Estados financieros por trimestre ----------
+  function perEst() {
+    if (!triDatos() || st.editar) return '';
+    const tri = (st.estPer || 'anual') === 'tri';
+    return keys('_estPer', [['anual', 'Años'], ['tri', 'Trimestres']], tri ? 'tri' : 'anual') + (tri ? keys('_estAgr', [['anio', 'Por año'], ['trim', 'Por trimestre']], st.estAgr || 'anio') : '');
+  }
+  function tablaTri() {
+    const T = triDatos(), Rq = rPer('tri'); if (!T || !Rq) return '';
+    const labs = Rq.B.anios, C = Rq.B.c, agr = st.estAgr || 'anio', yoy = !!st.estYoy, vert = !!st.vertical && !yoy, esc0 = emp.escala || 1;
+    const anioDe = (l) => '20' + String(l).slice(2), idx = new Map(labs.map((l, i) => [l, i]));
+    const val = (k, y, t) => { const i = idx.get(t + 'T' + String(y).slice(2)); return i === undefined || !C[k] ? null : C[k][i]; };
+    const baseK = st.estado === 'is' ? 'rev' : st.estado === 'bs' ? 'ta' : 'cfo', flujo = st.estado !== 'bs';
+    const todos = [...new Set(labs.map(anioDe))].filter((y) => [1, 2, 3, 4].some((t) => ok(val(baseK, y, t)))).reverse();
+    const N = Math.max(1, Math.min(st.estN || 3, todos.length)), desde = Math.max(0, Math.min(st.estDesde || 0, todos.length - N)), ys = todos.slice(desde, desde + N); st._tqLen = todos.length;
+    if (!ys.length) return '';
+    const yU = ys[0], nU = [1, 2, 3, 4].reduce((n, t) => (ok(val(baseK, yU, t)) ? t : n), 0) || 4;
+    const prevY = (y) => String(+y - 1), tsDe = (y) => [1, 2, 3, 4].filter((t) => y !== yU || t <= nU);
+    const suma = (k, y, hasta) => { const v = [1, 2, 3, 4].filter((t) => t <= hasta).map((t) => val(k, y, t)); if (!v.length || !v.every(ok)) return null; const t0 = v.reduce((a, b) => a + b, 0); return k === 'shares' ? t0 / v.length : t0; }; // acciones: promedio, no suma
+    const fmtN = (v, k) => fC(ok(v) && k !== 'shares' ? v * esc0 : v); // por trimestre, siempre compacto: caben más años
+    const crec = (a, b) => (ok(a) && ok(b) && b !== 0 ? (a - b) / Math.abs(b) : null);
+    const fcrec = (d) => (ok(d) ? (d >= 0 ? '+' : '−') + fP(Math.abs(d)) : '–');
+    // columnas: {y, t (0 = total del año), ys: true si abre grupo}
+    const cols = [];
+    if (agr === 'trim') [1, 2, 3, 4].forEach((t) => ys.forEach((y, j) => cols.push({ y, t, ab: j === 0, grupo: t + 'T' })));
+    else ys.forEach((y) => { tsDe(y).forEach((t, j) => cols.push({ y, t, ab: j === 0, grupo: y })); if (flujo) cols.push({ y, t: 0, grupo: y }); });
+    const hasta = (c) => (c.y === yU ? nU : 4);
+    const celda = (k, lab, c) => {
+      const tot = c.t === 0, v = tot ? suma(k, c.y, hasta(c)) : val(k, c.y, c.t), cls = (c.ab ? 'ys ' : '') + (tot ? 'tqT' : '');
+      const nom = lab + ' ' + (tot ? (hasta(c) === 4 ? 'año ' : '1T–' + hasta(c) + 'T ') + c.y : c.t + 'T' + c.y.slice(2));
+      if (yoy) { const p = tot ? suma(k, prevY(c.y), hasta(c)) : val(k, prevY(c.y), c.t), d = crec(v, p); return cv(d, fcrec(d), nom + ' vs año anterior', c.y, cls + ' ' + sg(d)); }
+      if (vert) { const b = tot ? suma(baseK, c.y, hasta(c)) : val(baseK, c.y, c.t), p = MW.div(v, b); return cv(p, fP(p), nom + ' %', c.y, cls); }
+      return cv(v, fmtN(v, k), nom, c.y, cls).replace('<td ', `<td title="${ok(v) ? fN(v) : ''}" `);
+    };
+    const grupos = []; cols.forEach((c) => { const g = grupos[grupos.length - 1]; if (g && g.k === c.grupo) g.n++; else grupos.push({ k: c.grupo, n: 1 }); });
+    const enLab = (id) => st.lab.ser.findIndex((x) => x.id === id);
+    const filas = CLAVE[st.estado].map(([k, l, t]) => { const i = enLab('m:' + k);
+      return `<tr class="${t ? 'tot' : ''} ${MAYOR[k] ? 'mayor' : ''}"><td><button class="addser ${i >= 0 ? 'on' : ''}" data-ser="m:${k}" title="${i >= 0 ? 'Quitar de la gráfica' : 'Llevar a la gráfica'}">${i >= 0 ? LET[i] : '+'}</button><span class="lbl" title="${esc(l)}">${esc(l)}</span></td>${cols.map((c) => celda(k, l, c)).join('')}</tr>`; }).join('');
+    const cab2 = cols.map((c) => `<th class="${c.ab ? 'ys' : ''} ${c.t === 0 ? 'tqT' : ''}">${c.t === 0 ? (hasta(c) === 4 ? 'Año' : '1T–' + hasta(c) + 'T') : agr === 'trim' ? c.y : c.t + 'T'}</th>`).join('');
+    const nota = yoy ? 'cada trimestre contra el mismo trimestre del año anterior' : vert ? '% de ' + (baseK === 'rev' ? 'los ingresos' : baseK === 'ta' ? 'los activos' : 'el flujo de operación') + ' del mismo periodo' : 'montos en la escala del análisis';
+    return `<section class="p"><div class="ph"><h3>Por trimestre</h3><span class="info">${yoy || vert ? nota + ' · ' : ''}${esc(T.clase === 'agregador' ? 'Yahoo (agregador): revísalo contra el reporte' : 'SEC 10-Q / 10-K')}</span><span class="sp"></span>${navTri(todos, desde, N)}</div>
+      <div class="pb" style="padding:0"><div class="twrap"><table class="te tq compacto" data-cpy="${agr === 'trim' ? 4 : flujo ? 5 : 4}" data-total="${todos.length}"><thead>
+        <tr class="grp"><th></th>${grupos.map((g) => `<th class="ys" colspan="${g.n}">${g.k}</th>`).join('')}</tr>
+        <tr><th>Concepto</th>${cab2}</tr></thead><tbody>${filas}</tbody></table></div></div></section>`;
+  }
+
+  // v37: tira de años con flechas (lo más reciente a la izquierda; › = años anteriores)
+  function navTri(todos, desde, N) {
+    const ini = todos[Math.min(todos.length, desde + N) - 1], fin = todos[desde];
+    if (todos.length <= N) return `<span class="tqNav"><small>${ini}–${fin} · todos los años</small></span>`;
+    return `<span class="tqNav"><button class="tqF" data-tqnav="-1" ${desde === 0 ? 'disabled' : ''} title="Años más recientes (tecla ←)">‹ Recientes</button>`
+      + todos.map((y, i) => `<button class="tqY ${i >= desde && i < desde + N ? 'on' : ''}" data-tqy="${i}" title="Ver ${y}">’${y.slice(2)}</button>`).join('')
+      + `<button class="tqF" data-tqnav="1" ${desde + N >= todos.length ? 'disabled' : ''} title="Años anteriores (tecla →)">Anteriores ›</button><small>${ini}–${fin}</small></span>`;
+  }
+  function moverTri(paso, a) {
+    const len = st._tqLen || 0, N = Math.max(1, st.estN || 3), d0 = Math.max(0, Math.min(st.estDesde || 0, Math.max(0, len - N)));
+    let d = d0;
+    if (a !== undefined) { if (a < d0) d = a; else if (a >= d0 + N) d = a - N + 1; } else d = d0 + paso;
+    d = Math.max(0, Math.min(d, Math.max(0, len - N))); if (d === d0) return false;
+    st.estDesde = d; render(); return true;
+  }
+  // cuántos años caben: se mide el ancho natural de las columnas, una vez por cada forma de la pantalla
+  function ajustarTri() {
+    const w = $('.twrap'), tb = w && w.querySelector('table.tq'); if (!tb) return;
+    const k = [st.estAgr, st.estado, st.estYoy, st.vertical, w.clientWidth, st.compacto].join('|'); if (st._tqK === k) return; st._tqK = k;
+    const ths = tb.querySelectorAll('thead tr:last-child th'), cols = ths.length - 1; if (cols < 1) return;
+    const ancho0 = tb.style.width; tb.style.width = 'max-content'; const nat = tb.scrollWidth, fw = ths[0].offsetWidth; tb.style.width = ancho0;
+    const cpy = +tb.dataset.cpy || 4, colW = (nat - fw) / cols, total = +tb.dataset.total || 1;
+    const N = Math.max(1, Math.min(total, Math.floor((w.clientWidth - fw - 2) / (colW * cpy))));
+    if (N !== (st.estN || 3)) { st.estN = N; render(); }
+  }
+  document.addEventListener('click', (ev) => {
+    const b = ev.target.closest && ev.target.closest('[data-tqnav],[data-tqy]'); if (!b || b.disabled || !emp) return;
+    if (b.dataset.tqy !== undefined) moverTri(0, +b.dataset.tqy); else moverTri(+b.dataset.tqnav);
+  });
+  document.addEventListener('keydown', (ev) => {
+    if (!emp || st.pant !== 'est' || (st.estPer || 'anual') !== 'tri' || st.editar || (ev.key !== 'ArrowLeft' && ev.key !== 'ArrowRight')) return;
+    const a = document.activeElement; if (a && (a.tagName === 'INPUT' || a.tagName === 'TEXTAREA' || a.isContentEditable)) return;
+    if (document.querySelector('dialog[open], .modal.on, .dlg.on')) return;
+    if (moverTri(ev.key === 'ArrowRight' ? 1 : -1)) ev.preventDefault();
+  });
+  /* v37: años con flechas */
+  function estConTri() {
+    const html = est();
+    if ((st.estPer || 'anual') !== 'tri' || st.editar || !triDatos()) return html;
+    return html.replace(/<section class="p"><div class="ph"><h3>Secciones<\/h3>[\s\S]*?<\/table><\/div><\/div><\/section>/, () => tablaTri());
+  }
+  function trasEstTri() {
+    if ((st.estPer || 'anual') !== 'tri' || st.editar || !triDatos()) return trasEst();
+    const Rq = rPer('tri'); if (!Rq) return trasEst();
+    const R0 = R, L0 = st.lab.ser, g0 = lagYoy;
+    R = Rq; lagYoy = 4; st.lab.ser = L0.filter((x) => String(x.id).startsWith('m:')).map((x) => ({ id: x.id, l: x.l, d: (Rq.B.c[String(x.id).slice(2)] || []).slice() }));
+    try { trasEst(); } finally { R = R0; st.lab.ser = L0; lagYoy = g0; }
+    ajustarTri();
+  }
+  function datosAgrupados(html) { // tabla «Datos» de Análisis en Trimestres y 12 meses: encabezado por año
+    return html.replace(/<thead><tr><th>Concepto<\/th>((?:<th>[1-4]T\d\d<\/th>)+)<\/tr><\/thead>/, (todo, ths) => {
+      const labs = ths.match(/[1-4]T\d\d/g) || [], grupos = [];
+      labs.forEach((l) => { const y = '20' + l.slice(2), g = grupos[grupos.length - 1]; if (g && g.y === y) g.n++; else grupos.push({ y, n: 1 }); });
+      return `<thead><tr class="grp"><th></th>${grupos.map((g) => `<th class="ys" colspan="${g.n}">${g.y}</th>`).join('')}</tr><tr><th>Concepto</th>${labs.map((l) => `<th>${l[0]}T</th>`).join('')}</tr></thead>`;
+    });
+  }
+  /* v36: trimestres en estados */
   function est() {
     const an = R.B.anios.slice().reverse(), C = R.B.c, ix = (a) => R.B.anios.indexOf(a), secs = secciones(st.estado), u = usos(), L = st.lab, ed = st.editar;
     const fmtN = (v) => (st.compacto ? fC(ok(v) ? v * (emp.escala || 1) : v) : fN(v));
@@ -3825,8 +3975,8 @@ h4 .t2-ia,.t2-cxMf .t2-ia{white-space:nowrap;display:inline-block;vertical-align
           <div class="lpie"><span>${nt.f ? 'Guardado · ' + nt.f : ''}</span><span></span></div></div></section>`}</div>` : '<button class="ladoMin" data-accion="lado">Gráficas · Apuntes</button>';
     return `<div class="est7 ${st.lado ? '' : 'sinlado'}">
       <div class="anaH"><div class="t"><small><a data-ir-dash>Dashboard</a> / Estados financieros</small><h1>${NOMEST[st.estado]}</h1></div>
-        ${keys('_est', [['is', 'Income statement'], ['bs', 'Balance sheet'], ['cf', 'Cash flow']], st.estado)}<span class="sp"></span>
-        ${keys('_vert', [['0', 'Valores'], ['1', '% vertical']], st.vertical ? '1' : '0')}
+        ${keys('_est', [['is', 'Income statement'], ['bs', 'Balance sheet'], ['cf', 'Cash flow']], st.estado)}${perEst()}<span class="sp"></span>
+        ${keys('_vert', [['0', 'Valores'], ['1', '% vertical']].concat((st.estPer || 'anual') === 'tri' && triDatos() && !st.editar ? [['2', '% vs año ant.']] : []), st.estYoy && (st.estPer || 'anual') === 'tri' ? '2' : st.vertical ? '1' : '0')}
         <span class="seg"><button class="k ${ed ? 'on' : ''}" data-accion="editar" title="Capturar o corregir números">Editar</button>${ed ? '<button class="k" data-accion="pegar">Pegar de Excel</button><button class="k" data-accion="anio">+ Año</button>' : ''}</span></div>
       <section class="p"><div class="ph"><h3>Secciones</h3><span class="keys" data-k="_sec">${[`<button class="k ${st.sec === 0 ? 'on' : ''}" data-v="0">Resumen del modelo</button>`].concat(secs.map((x, i) => `<button class="k ${st.sec === i + 1 ? 'on' : ''}" data-v="${i + 1}">${esc(x.t.length > 24 ? x.t.slice(0, 22) + '…' : x.t)}</button>`)).join('')}</span></div>
         <div class="pb" style="padding:0">${vacio && !ed ? `<div class="estVacio"><b>Este análisis aún no tiene estados financieros.</b><br>Pídele a tu agente «llena Meisterwerk ${esc(emp.ticker || emp.nombre)}», o usa Editar → Pegar de Excel.</div>` : ''}<div class="twrap"><table class="te ${st.compacto ? 'compacto' : ''}"><thead><tr><th>Concepto</th>${an.map((a) => `<th>${a}</th>`).join('')}<th>Δ ${an[0] || ''}</th><th>CAGR 5a</th></tr></thead><tbody>${filas}</tbody></table></div></div></section>
@@ -4060,7 +4210,84 @@ h4 .t2-ia,.t2-cxMf .t2-ia{white-space:nowrap;display:inline-block;vertical-align
     addEventListener('mouseup', () => { d = null; }); })();
 
   // ===================== render y eventos =====================
-  const VISTA = { tesis: [tsVista, tsTras], dash: [dash, trasDash], ana: [anaSeguro, trasAna], est: [est, trasEst], hist: [hist7, trasHist] };
+
+  // ---------- v35 · trimestres: Años · Trimestres · 12 meses · Estacionalidad ----------
+  const FLUJO_T = ['rev', 'cogs', 'opex', 'opInc', 'int', 'tax', 'da', 'ni', 'cfo', 'capex', 'div'];
+  const RQc = {};
+  function triDatos() { const T = emp && emp.trimestres; return T && Array.isArray(T.periodos) && T.periodos.length >= 2 && T.cuentas && typeof T.cuentas === 'object' ? T : null; }
+  const labT = (id) => { const x = /^(\d{4})T([1-4])$/.exec(String(id)); return x ? x[2] + 'T' + x[1].slice(2) : String(id); };
+  const ordT = (id) => { const x = /^(\d{4})T([1-4])$/.exec(String(id)); return x ? +x[1] * 4 + +x[2] : NaN; };
+  function rPer(per) {
+    const T = triDatos(); if (!T) return null;
+    const k = [emp.id, T.actualizado, (T.periodos || []).length, emp.escala].join('|'); if (RQc[per] && RQc[per].k === k) return RQc[per].R;
+    // todos los trimestres entre el primero y el último (un hueco queda vacío): así «el mismo trimestre del año anterior» siempre está 4 lugares atrás
+    const tiene = T.periodos.map((p) => p.id).filter((id) => Number.isFinite(ordT(id))).map(ordT), ids0 = [], cu = T.cuentas;
+    if (tiene.length) for (let o = Math.min(...tiene); o <= Math.max(...tiene); o++) { const y = Math.floor((o - 1) / 4); ids0.push(y + 'T' + (o - y * 4)); }
+    const v = (c, id) => { const x = (cu[c] || {})[id]; return ok(x) ? x : null; };
+    let ids = ids0, val = v;
+    if (per === 'ttm') {
+      const pos = new Map(ids0.map((id, i) => [id, i]));
+      val = (c, id) => { const i = pos.get(id); if (!(i >= 3) || ordT(id) - ordT(ids0[i - 3]) !== 3) return null; const u4 = ids0.slice(i - 3, i + 1).map((q) => v(c, q));
+        if (c === 'shares') { const sh = u4.filter(ok); return sh.length ? sh.reduce((a, b) => a + b, 0) / sh.length : null; }
+        if (FLUJO_T.includes(c)) return u4.every(ok) ? u4.reduce((a, b) => a + b, 0) : null;
+        return v(c, id); };
+      ids = ids0.filter((id, i) => i >= 3 && ordT(id) - ordT(ids0[i - 3]) === 3);
+    }
+    if (ids.filter((id) => ok(val('rev', id)) || ok(val('ni', id))).length < 2) { RQc[per] = { k, R: null }; return null; }
+    const labs = ids.map(labT), lineas = [], mapeo = {};
+    for (const [c] of MW.CUENTAS) {
+      const vv = {}; ids.forEach((id, i) => { let x = val(c, id);
+        if (!ok(x) && (c === 'tangEq' || c === 'tangA')) { const b = val(c === 'tangEq' ? 'eq' : 'ta', id), it = val('intang', id); x = ok(b) ? b - (ok(it) ? it : 0) : null; }
+        if (ok(x)) vv[labs[i]] = x; });
+      if (Object.keys(vv).length) { lineas.push({ id: 'q_' + c, fila: lineas.length + 1, label: c, tipo: 'linea', v: vv }); mapeo[c] = [{ l: 'q_' + c, s: 1 }]; }
+    }
+    let Rq = null;
+    try { Rq = MW.calcular(Object.assign({}, emp, { anios: labs, estados: { is: lineas, bs: [], cf: [] }, mapeo, trimestral: [], compatExcel: false, sinCero: true }), {}); } catch (e) { Rq = null; }
+    RQc[per] = { k, R: Rq }; return Rq;
+  }
+  function estFilas(m) { const f = {}; m.lab.forEach((l, i) => { const x = /^([1-4])T(\d\d)$/.exec(l); if (!x) return; const y = '20' + x[2]; (f[y] = f[y] || [null, null, null, null])[+x[1] - 1] = m.s[i]; }); return f; }
+  function estSeries(m) { const f = estFilas(m), ys = Object.keys(f).sort().slice(-5); return ys.map((y, i) => ({ name: y, data: f[y], color: i === ys.length - 1 ? css('--acc') : i === ys.length - 2 ? css('--ink2') : css('--muted') })); }
+  function estTabla(m) {
+    const f = estFilas(m), ys = Object.keys(f).sort().slice(-8).reverse(); if (!ys.length) return '';
+    const pct = m.ax === CH.FMT.pct, suma = m.ax === CH.FMT.num;
+    const agg = (a) => { if (!a.length || !a.every(ok)) return null; const t = a.reduce((p, q) => p + q, 0); return suma ? t : t / a.length; };
+    const nU = f[ys[0]].reduce((n, x, i) => (ok(x) ? i + 1 : n), 0) || 4, ytd = (y) => agg(f[y].slice(0, nU));
+    const cambio = (a, b) => (!ok(a) || !ok(b) ? null : pct ? a - b : b !== 0 ? (a - b) / Math.abs(b) : null);
+    const fcam = (d) => (!ok(d) ? '–' : (d >= 0 ? '+' : '−') + (pct ? fX(Math.abs(d) * 100, 1) + ' pp' : fP(Math.abs(d))));
+    const rango = nU === 1 ? '1T' : nU === 4 ? 'año completo' : '1T–' + nU + 'T';
+    return `<section class="p"><div class="ph"><h3>Por trimestre y año</h3><span class="info">años fiscales · «En el año» = ${suma ? 'suma' : 'promedio'} de ${rango} de cada año, para comparar lo mismo</span></div><div class="pb" style="padding:0">
+        <table class="grid"><thead><tr><th>Año</th><th>1T</th><th>2T</th><th>3T</th><th>4T</th><th>En el año · ${rango}</th><th>vs año anterior</th></tr></thead><tbody>
+        ${ys.map((y, r) => { const yt = ytd(y), d = cambio(yt, ys[r + 1] ? ytd(ys[r + 1]) : null);
+          return `<tr class="${r === 0 ? 'key' : ''}"><td class="rl">${y}</td>${f[y].map((x, i) => cv(x, m.fmt(x), m.n + ' ' + (i + 1) + 'T' + y.slice(2), y)).join('')}${cv(yt, m.fmt(yt), m.n + ' ' + rango + ' ' + y, y)}<td class="n ${sg(d)}">${fcam(d)}</td></tr>`; }).join('')}
+        </tbody></table></div></section>`;
+  }
+  function kpiYoy(m, u, iu) {
+    if (!(iu >= 4) || !ok(u) || !ok(m.s[iu - 4])) return '';
+    const a = m.s[iu - 4], pct = m.ax === CH.FMT.pct, d = pct ? u - a : a !== 0 ? (u - a) / Math.abs(a) : null; if (!ok(d)) return '';
+    return `<div><small>vs ${m.lab[iu - 4]} (mismo trimestre)</small><b class="${sg(d)}">${(d >= 0 ? '▲ ' : '▼ ') + (pct ? fX(Math.abs(d) * 100, 1) + ' pp' : fP(Math.abs(d)))}</b></div>`;
+  }
+  function perSw() {
+    const T = triDatos(), mk = st.area === 'Market', hay = { anual: true, tri: !!(T && rPer('tri')), est: !!(T && rPer('tri')), ttm: !!(T && rPer('ttm')) };
+    const per = mk || !hay[st.per || 'anual'] ? 'anual' : st.per || 'anual', n = T ? T.periodos.length : 0;
+    const tit = !T ? 'Sin trimestres todavía: se bajan solos al abrir el análisis (SEC 10-Q o Yahoo)' : mk ? 'Market va por año fiscal: usa el precio al cierre de cada año' : n + ' trimestres · ' + (T.fuente || '') + (hay.ttm ? '' : ' · «12 meses» necesita 5 trimestres seguidos');
+    return `<span class="perSw" title="${esc(tit)}"><small>Ver por</small>${[['anual', 'Años'], ['tri', 'Trimestres'], ['ttm', '12 meses'], ['est', 'Estacionalidad']].map(([v, t]) => `<button class="${per === v ? 'on' : ''}" data-per="${v}"${mk && v !== 'anual' || !hay[v] ? ' disabled' : ''}>${t}</button>`).join('')}</span>`;
+  }
+  function porPeriodo(fn, tras) {
+    return function () {
+      const per = st.per || 'anual';
+      if (st.pant !== 'ana' || per === 'anual' || st.area === 'Market') return fn();
+      const Rq = rPer(per === 'est' ? 'tri' : per); if (!Rq) return fn();
+      const R0 = R, L0 = lagYoy; R = Rq; lagYoy = 4;
+      try {
+        if (per !== 'est') { const h = fn(); return tras || typeof h !== 'string' ? h : datosAgrupados(h); }
+        const A = areas()[st.area], m = A.mets[Math.min(st.met, A.mets.length - 1)];
+        if (tras) { dibujar('gMet', ['est', st.area, st.met, m.s], (c) => CH.linea(c, { alto: 'fit', labels: ['1T', '2T', '3T', '4T'], series: estSeries(m), fmt: m.ax, desdeCero: false, onMedir: medida })); return undefined; }
+        return fn().replace(/<section class="p"><div class="ph"><h3>Datos<\/h3>[\s\S]*?<\/table><\/div><\/section>/, () => estTabla(m));
+      } finally { R = R0; lagYoy = L0; }
+    };
+  }
+  /* v35: trimestres */
+  const VISTA = { tesis: [tsVista, tsTras], dash: [dash, trasDash], ana: [porPeriodo(anaSeguro), porPeriodo(trasAna, true)], est: [estConTri, trasEstTri], hist: [hist7, trasHist] };
   function anaSeguro() { if (!R.B.anios.length || !(R.B.c.rev || []).some(ok)) return `<div class="vacioApp"><div><h2>${NOMBRE[st.area]}</h2><p>Faltan los estados financieros de este análisis.</p><button class="k on" data-accion="datos">Actualizar datos</button></div></div>`; return ana(); }
   let ult = '';
 
@@ -4100,6 +4327,7 @@ h4 .t2-ia,.t2-cxMf .t2-ia{white-space:nowrap;display:inline-block;vertical-align
     async buscarPrecio(q, moneda, nombre) { return this.modo === 'disco' ? this.api('GET', '/api/precio/buscar?q=' + encodeURIComponent(q) + (moneda ? '&moneda=' + encodeURIComponent(moneda) : '') + (nombre ? '&nombre=' + encodeURIComponent(nombre) : '')) : []; },
     async preciosVarios(tk, pistas) { if (this.modo !== 'disco') return { precios: {}, siguiente: 3600 }; const l = (tk || []).map((x) => String(x || '').trim().toUpperCase()).filter(Boolean); if (!l.length) return { precios: {}, siguiente: 300 }; const P = pistas || {}, hay = l.some((t) => P[t]); return this.api('GET', '/api/precios?tickers=' + l.map(encodeURIComponent).join(',') + (hay ? '&monedas=' + l.map((t) => encodeURIComponent((P[t] || {}).moneda || '')).join(',') + '&nombres=' + encodeURIComponent(l.map((t) => String((P[t] || {}).nombre || '').replace(/[|,]/g, ' ')).join('|')) : '')); },
     async intradia(t, r) { return this.modo === 'disco' ? this.api('GET', '/api/historico?ticker=' + encodeURIComponent(t) + '&rango=' + (r === '5d' ? '5d' : '1d')) : null; },
+    async trimestres(t, cik, esc) { return this.modo === 'disco' ? this.api('GET', '/api/trimestres?ticker=' + encodeURIComponent(t) + (cik ? '&cik=' + encodeURIComponent(cik) : '') + '&escala=' + encodeURIComponent(esc || 1)) : null; },
     async historicoMes(t, cik) { return this.modo === 'disco' ? this.api('GET', '/api/historico?ticker=' + encodeURIComponent(t) + '&intervalo=1mo' + (cik ? '&cik=' + encodeURIComponent(cik) : '')) : null; },
     async sellos() { return this.modo === 'disco' ? this.api('GET', '/api/sellos') : null; },
     get auto() { return !!(this.info && this.info.auto); },
@@ -4332,6 +4560,15 @@ h4 .t2-ia,.t2-cxMf .t2-ia{white-space:nowrap;display:inline-block;vertical-align
         if (h && nrm(h.ticker) === c.tickerFX && Array.isArray(h.precios) && h.precios.length) { t.emp.cambioMes = h.precios.slice(-300); t.emp.cambioMesMeta = { ticker: c.tickerFX, actualizado: new Date().toISOString() }; }
       }
     } catch (e) { /* sin histórico mensual, el área Market dice qué falta */ }
+    // v35: trimestres (SEC 10-Q o Yahoo): al abrir, si faltan o tienen más de 3 días
+    try {
+      const T = t.emp.trimestres, edad = T && Date.parse(T.actualizado);
+      if (t.emp.ticker && (!T || !Number.isFinite(edad) || Date.now() - edad > 3 * 864e5)) {
+        const fd = t.emp.fuenteDatos, cik = fd && typeof fd === 'object' ? fd.cik : null;
+        const h = await Almacen.trimestres(t.emp.ticker, cik, t.emp.escala || 1); if (!vigente()) return;
+        if (h && Array.isArray(h.periodos) && h.periodos.length && h.cuentas) t.emp.trimestres = h;
+      }
+    } catch (e) { /* sin trimestres: el análisis sigue por año */ }
     if (vigente() && t === tabAct) render();
   }
   // v18: el precio lo lleva el latido; esto solo repasa símbolo e históricos cada 5 minutos, con el análisis a la vista
@@ -6520,7 +6757,7 @@ h4 .t2-ia,.t2-cxMf .t2-ia{white-space:nowrap;display:inline-block;vertical-align
     $('#tk').textContent = emp.ticker || '—'; $('#nm').textContent = emp.nombre; $('#pr').textContent = (R.B.anios.length ? R.B.anios[0] + '–' + R.B.anios[R.B.anios.length - 1] + ' · ' : '') + emp.moneda;
     $$('#nav button').forEach((b) => b.classList.toggle('on', b.dataset.p === st.pant));
     const an = $('#areasNav'); an.style.display = st.pant === 'ana' || st.pant === 'tesis' ? '' : 'none'; /* MW v29 tesis2 */ an.classList.toggle('t2-pasos', st.pant === 'tesis'); if (st.pant === 'tesis') { try { T2.pasos(an); } catch (e) { /* aún sin tesis */ } } else if (an.dataset.t2h) { delete an.dataset.t2h; an.innerHTML = ''; }
-    if (st.pant === 'ana') { const h = EJES.map(([t2, a]) => { const r = R.D.areas.find((x) => x.area === a); return `<button class="${a === st.area ? 'on' : ''}" data-ir="${a}">${t2}<span class="sc ${!ok(r.resultado) ? '' : r.resultado >= 8 ? 'pos' : r.resultado >= 5 ? 'mid' : 'neg'}">${ok(r.resultado) ? fX(r.resultado, 1) : '–'}</span>${notas[a] && notas[a].t && notas[a].t.trim() ? '<span class="notaDot"></span>' : ''}</button>`; }).join(''); const tmp = document.createElement('div'); tmp.innerHTML = h; if (an.childNodes.length === tmp.childNodes.length) Array.from(tmp.childNodes).forEach((n, i) => morph(an.childNodes[i], n)); else an.innerHTML = h; }
+    if (st.pant === 'ana') { const h = EJES.map(([t2, a]) => { const r = R.D.areas.find((x) => x.area === a); return `<button class="${a === st.area ? 'on' : ''}" data-ir="${a}">${t2}<span class="sc ${!ok(r.resultado) ? '' : r.resultado >= 8 ? 'pos' : r.resultado >= 5 ? 'mid' : 'neg'}">${ok(r.resultado) ? fX(r.resultado, 1) : '–'}</span>${notas[a] && notas[a].t && notas[a].t.trim() ? '<span class="notaDot"></span>' : ''}</button>`; }).join('') + perSw(); const tmp = document.createElement('div'); tmp.innerHTML = h; if (an.childNodes.length === tmp.childNodes.length) Array.from(tmp.childNodes).forEach((n, i) => morph(an.childNodes[i], n)); else an.innerHTML = h; }
     const clave = [tabAct.id, st.pant, st.area, st.estado, st.met, st.fin, st.sec, st.vertical].join('|'), pa = $('#pant'), [f, g] = VISTA[st.pant] || VISTA.dash;
     const nueva = clave.split('|').slice(0, 4).join('|') !== ult.split('|').slice(0, 4).join('|');
     if (nueva || !pa.firstElementChild) { pa.classList.add('anim'); pa.innerHTML = f(); }
@@ -6529,6 +6766,7 @@ h4 .t2-ia,.t2-cxMf .t2-ia{white-space:nowrap;display:inline-block;vertical-align
     requestAnimationFrame(() => requestAnimationFrame(g));
   }
   function irArea(a) { st.pant = 'ana'; st.area = a; st.met = 0; render(); }
+  document.addEventListener('click', (ev) => { const b = ev.target.closest && ev.target.closest('[data-per]'); if (!b || b.disabled || !emp) return; st.per = b.dataset.per; render(); }); /* v35: trimestres */
   function notaEscribir(txt) { const t = $('#nota'); if (!t) return; const p = t.selectionStart ?? t.value.length, pre = t.value.slice(0, p), sep = pre && !pre.endsWith('\n') ? '\n' : ''; t.value = pre + sep + txt + t.value.slice(p); t.focus(); const np = (pre + sep + txt).length; t.setSelectionRange(np, np); t.dispatchEvent(new Event('input', { bubbles: true })); }
   document.addEventListener('input', (ev) => {
     if (ev.target.id === 'nota') {
@@ -7007,7 +7245,7 @@ El programa es ${mw} (Python 3.9 o más nuevo, sin dependencias; en Mac o Linux 
     const k = g.dataset.k; if (!k) return;
     const v = b.dataset.v;
     if (k === '_labT') st.lab.tipo = v; else if (k === '_labTr') st.lab.tr = v; else if (k === '_lado') { st.lado = v || null; st.compacto = false; }
-    else if (k === '_fin') st.fin = v; else if (k === '_est') { st.estado = v; st.sec = 0; st.compacto = false; } else if (k === '_vert') st.vertical = v === '1'; else if (k === '_sec') st.sec = +v;
+    else if (k === '_fin') st.fin = v; else if (k === '_est') { st.estado = v; st.sec = 0; st.compacto = false; } else if (k === '_vert') { st.vertical = v === '1'; st.estYoy = v === '2'; } else if (k === '_sec') st.sec = +v; else if (k === '_estPer') { st.estPer = v; st.compacto = false; if (v !== 'tri') st.estYoy = false; } else if (k === '_estAgr') { st.estAgr = v; st.compacto = false; }
     else emp.sel[k] = /^\d+$/.test(v) && k !== 'mAnio' ? +v : v;
     render();
   });

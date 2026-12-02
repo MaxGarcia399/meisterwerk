@@ -1,5 +1,13 @@
 # Cambios
 
+## 1.6
+
+- **Estados trimestrales automáticos:** al abrir un análisis, Meisterwerk baja solo sus trimestres (de la SEC, 10-Q, unos 12 años; o de Yahoo, los últimos 5 a 8, para empresas de fuera de EE.UU.) y los renueva cada 3 días. El cuarto trimestre se calcula como el año menos los 9 meses.
+- **Análisis › «Ver por»:** Años · Trimestres · 12 meses · Estacionalidad. Por trimestre, el crecimiento es contra el mismo trimestre del año anterior; «12 meses» suma los últimos 4 trimestres; «Estacionalidad» pone una línea por año sobre 1T–4T y una tabla con «En el año» contra lo mismo del año anterior. Las gráficas por trimestre llevan el año debajo y una banda por año.
+- **Estados financieros › Trimestres:** por año (con su total) o por trimestre (el mismo trimestre de cada año lado a lado), en valores, % vertical o % contra el año anterior. Se recorren todos los años con «‹ Recientes» / «Anteriores ›», la tira de años o las teclas ← →.
+- **Market más claro:** si la empresa no reporta utilidad de operación, el EBITDA se aproxima (utilidad neta + impuestos + intereses + D&A) y lo dice, en vez de tomarla como cero; los múltiplos con utilidad o flujo negativos dicen «neg.»; los picos ya no aplastan la gráfica; la lectura de los múltiplos compara contra su mediana histórica.
+- **Herramienta nueva para tu IA:** `trimestres` (y `meisterwerk trimestres TICKER`).
+
 ## 1.5
 
 - **Meisterwerk en Mac:** se instala con un comando en la Terminal (`curl -fsSL https://maxgarcia399.github.io/meisterwerk/install.sh | bash`). Crea el comando `meisterwerk` y la app **Meisterwerk** en tus Aplicaciones (Spotlight y Launchpad), y conecta tus IA igual que en Windows.

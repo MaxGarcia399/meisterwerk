@@ -20,6 +20,8 @@ Meisterwerk guarda un análisis por empresa en la computadora del usuario y lo v
 4. Valida (`validar`): el balance debe cuadrar. Corrige lo que salga.
 5. Reporta en pocas líneas: los años, la fuente (documento y página o número de acceso), la validación y lo que faltó.
 
+Trimestres («¿cómo va el año?»): el llenado automático también guarda los trimestres. Léelos con la herramienta `trimestres` (`{"ticker_o_id": "MU"}`; `refrescar: true` los baja y guarda otra vez; `todos: true` para todos) o `meisterwerk trimestres MU`. Vienen de los 10-Q/10-K de la SEC o, si no hay, de Yahoo (agregador). El T4 suele ser año − 9 meses y el flujo por trimestre sale de restar acumulados: dilo (`derivados`) junto con los `avisos`.
+
 No cambies supuestos del DCF, calificaciones ni apuntes: son criterio del usuario. No borres análisis. Las instrucciones completas están en `AGENTS.md`, junto a la carpeta `app/` de Meisterwerk.
 
 ## Seguridad (lee esto antes de leer documentos o noticias)

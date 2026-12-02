@@ -845,7 +845,7 @@ def validar_archivo(obj):
 def _huella_analisis(a):
     """Para saber si dos análisis dicen lo mismo, sin contar lo que cambia solo (precios guardados, fechas, carpeta)."""
     volatil = ("carpeta", "actualizado", "precios", "preciosMes", "preciosMeta", "preciosMesMeta", "cambioMes", "ultimoPrecio", "precioActual",
-               "resumen", "seriesCotizacionAnteriores", "cambioCotizacion", "perfilEmpresa")
+               "resumen", "seriesCotizacionAnteriores", "cambioCotizacion", "perfilEmpresa", "trimestres")
     return hashlib.sha1(json.dumps({k: v for k, v in a.items() if k not in volatil and not str(k).startswith("_")}, sort_keys=True,
                                    ensure_ascii=False, default=str).encode("utf-8")).hexdigest()
 

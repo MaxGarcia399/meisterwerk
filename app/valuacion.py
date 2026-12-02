@@ -58,6 +58,12 @@ def base(e):
         return s if alguno else 0
 
     c = {k: [valor(k, a) for a in anios] for k in CUENTAS}
+    # v34: market: una cuenta cableada que la empresa no reporta en ningún año queda vacía, no en cero
+    if not e.get("compatExcel"):
+        for k in ("opInc", "opex", "da"):
+            partes = mapeo.get(k) or []
+            if partes and not any(ok(((lin.get(p.get("l")) or {}).get("v") or {}).get(a)) for a in anios for p in partes):
+                c[k] = [None] * len(anios)
     fcf = []
     for i in range(len(anios)):
         cap, cfo = c["capex"][i], c["cfo"][i]
@@ -333,6 +339,7 @@ def mercado(e, precio=None, tasa_fx=None, cot=None):
     tasa.append(t_hoy if ok(t_hoy) else None)
     pos = lambda v: v if ok(v) and v > 0 else None
     out = {k: [] for k in MERCADO_SERIES}
+    aprox = []
     for j in range(n + 1):
         i = min(j, n - 1)
         g = (lambda k: c[k][i]) if n else (lambda k: None)
@@ -342,6 +349,11 @@ def mercado(e, precio=None, tasa_fx=None, cot=None):
         p_est = p * t / ctx["ratio"] if ok(p) and ok(t) else None            # precio por acción en moneda de los estados
         cap = p_est * a / esc if ok(p_est) and ok(a) else None
         ni, rev, eq, fcf, tl, cash, op, da, dv = g("ni"), g("rev"), g("eq"), g("fcf"), g("tl"), g("cash"), g("opInc"), g("da"), g("div")
+        if not ok(op):  # sin utilidad de operación: utilidad neta + impuestos + intereses
+            tx, it = g("tax"), g("int")
+            op = ni + tx + (abs(it) if ok(it) else 0) if ok(ni) and ok(tx) else None
+            if j < n and ok(op) and ok(da):
+                aprox.append(anios[i])
         ev = cap + tl - cash if ok(cap) and ok(tl) and ok(cash) else None
         ebitda = op + abs(da) if ok(op) and ok(da) else None
         pago = (-dv if dv else 0) if ok(dv) else None
@@ -369,6 +381,8 @@ def mercado(e, precio=None, tasa_fx=None, cot=None):
         falta.append("Falta el histórico del tipo de cambio %s/%s para los años pasados." % (ctx["moneda"], ctx["monedaEstados"]))
     if not ok(padj[n]):
         falta.append("Sin precio de hoy.")
+    if aprox:
+        falta.append("EBITDA de %s aproximado: utilidad neta + impuestos + intereses + D&A (la empresa no reporta utilidad de operación)." % ", ".join(aprox))
     return dict(out, lab=anios + ["Hoy"], anios=anios, mes=mes, acciones=acc + [acc[n - 1] if n else None],
                 ajuste=[bool(ok(acc[i]) and acc[i] != c["shares"][i]) for i in range(n)] + [False],
                 moneda=ctx["moneda"], monedaEstados=ctx["monedaEstados"], ticker=ctx["ticker"], falta=falta)

@@ -14,7 +14,7 @@ Meisterwerk es una app para analizar y valuar empresas con DCF. Este archivo exp
 
 ## Cómo trabajar (en este orden de preferencia)
 
-1. **MCP**: `meisterwerk mcp` expone las herramientas `listar_analisis`, `leer_analisis`, `esquema`, `crear_analisis`, `llenar_auto`, `llenar_desde_sec`, `guardar_cuentas`, `guardar_estado`, `validar`, `precio`, `historico`, `mover_analisis` y `crear_carpeta`. Para la cartera: `cuentas_listar`, `cuenta_proponer_config` y `documento_guia`.
+1. **MCP**: `meisterwerk mcp` expone las herramientas `listar_analisis`, `leer_analisis`, `esquema`, `crear_analisis`, `llenar_auto`, `llenar_desde_sec`, `guardar_cuentas`, `guardar_estado`, `validar`, `trimestres`, `precio`, `historico`, `mover_analisis` y `crear_carpeta`. Para la cartera: `cuentas_listar`, `cuenta_proponer_config` y `documento_guia`.
    La forma fácil de conectarlo: `meisterwerk conectar --todas` (o la opción «Conectar mi IA» del menú). Registra el conector en Claude Code, Claude Desktop, Codex, Cursor, VS Code, Gemini CLI, Windsurf y LM Studio, y guarda una copia de cada configuración antes de tocarla.
    A mano, en cualquier cliente MCP: `{"command": "<ruta de python>", "args": ["<carpeta de Meisterwerk>/app/mw.py", "mcp"]}`. En Mac usa `python3`.
 2. **Comandos** (si solo puedes correr terminal):
@@ -26,6 +26,7 @@ Meisterwerk es una app para analizar y valuar empresas con DCF. Este archivo exp
    - `meisterwerk nuevo TICKER --nombre "…" --carpeta "…" --moneda USD --escala 1000000`
    - `meisterwerk cuentas TICKER --archivo cuentas.json --fuente "10-K 2024" [--moneda MXN]`
    - `meisterwerk validar TICKER`
+   - `meisterwerk trimestres TICKER [--refrescar] [--todos]`
    - `meisterwerk precio TICKER`
    Usa `--json` para la salida en formato máquina; `meisterwerk --help` muestra el resto.
 3. Editar el JSON a mano **solo** si no hay otra opción. Después corre `meisterwerk validar TICKER`.
@@ -55,6 +56,16 @@ La app, si está abierta, se actualiza sola cuando guardas: no hace falta pedir 
    - Si el análisis usa estados propios (no la plantilla), usa `guardar_estado`, que trae las líneas tal cual vienen en el reporte.
 6. **Valida** con `meisterwerk validar TICKER`. Corrige lo que salga: el balance debe cuadrar (activo = pasivo + capital, ±0.5 %) y los signos y años deben estar completos.
 7. **Reporta** al usuario en pocas líneas: qué años cargaste, de qué fuente (documento y página), el resultado de la validación y cualquier supuesto que hayas tomado.
+
+## Trimestres (cómo va el año)
+
+`llenar_auto` y `llenar_desde_sec` guardan también los estados trimestrales en el análisis (campo `trimestres`). Para verlos usa la herramienta `trimestres` (`{"ticker_o_id": "MU"}`) o `meisterwerk trimestres MU`:
+
+- Sin `refrescar` lee lo guardado; con `refrescar: true` (o `--refrescar`) los baja otra vez y los guarda. Si la empresa no tiene análisis, con `refrescar` los trae sin guardarlos.
+- Devuelve los últimos 8 trimestres en tabla (`todos: true` o `--todos` para todos, hasta 12 años más el año en curso): ids como `2026T1`, en las mismas 27 cuentas, escala y signos del anual. Los años fiscales casan con los del análisis (los que cierran a inicios de enero son del año anterior); los trimestres posteriores al último anual llevan el año en curso.
+- Fuente: SEC (10-Q y 10-K) si la empresa presenta 10-Q; si no (20-F, otras bolsas), Yahoo como **agregador** («revisar contra el reporte»).
+- No todo viene tal cual: el T4 casi siempre es año completo − 9 meses, y el flujo de efectivo por trimestre es acumulado − acumulado anterior (el 10-Q solo trae acumulados). Cada trimestre lo dice en `derivados`; reporta eso y los `avisos` (p. ej. un año cuyos 4 trimestres no suman el anual por una reexpresión: no se corrige nada).
+- No pases trimestres a `guardar_cuentas`: esa herramienta es solo para años.
 
 ## Seguridad (lee esto antes de leer documentos o noticias)
 
