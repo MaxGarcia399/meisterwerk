@@ -1,5 +1,10 @@
 # Cambios
 
+## 1.6.1
+
+- **Montos en dinero real en Análisis:** el market cap, los ingresos y demás montos salen como «830.58B» o «1.20T» (antes «831K», que eran millones), igual que en Estados y el Dashboard; las gráficas también. Las acciones siguen en unidades.
+- **Growth incluye Operating income:** su crecimiento anual, CAGR y las vistas por trimestre, 12 meses y estacionalidad.
+
 ## 1.6
 
 - **Estados trimestrales automáticos:** al abrir un análisis, Meisterwerk baja solo sus trimestres (de la SEC, 10-Q, unos 12 años; o de Yahoo, los últimos 5 a 8, para empresas de fuera de EE.UU.) y los renueva cada 3 días. El cuarto trimestre se calcula como el año menos los 9 meses.

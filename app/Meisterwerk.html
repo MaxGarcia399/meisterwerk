@@ -3542,7 +3542,11 @@ h4 .t2-ia,.t2-cxMf .t2-ia{white-space:nowrap;display:inline-block;vertical-align
   const nuevoSt = () => ({ pant: 'dash', area: 'Liquidity', met: 0, fin: 'crec', estado: 'is', sec: 0, pag: 0, vertical: false, editar: false, compacto: false, lado: 'lab', lab: { ser: [], f: '', tr: 'val', tipo: 'linea' }, per: 'anual' });
   let st = nuevoSt();
   const fN = (v) => (ok(v) ? v.toLocaleString('es-MX', { maximumFractionDigits: 0 }) : '–');
-  const fC = (v) => { if (!ok(v)) return '–'; const a = Math.abs(v); return a >= 1e9 ? (v / 1e9).toFixed(2) + 'B' : a >= 1e6 ? (v / 1e6).toFixed(1) + 'M' : a >= 1e4 ? (v / 1e3).toFixed(0) + 'K' : v.toLocaleString('es-MX', { maximumFractionDigits: 2 }); };
+  const fC = (v) => { if (!ok(v)) return '–'; const a = Math.abs(v); return a >= 1e12 ? (v / 1e12).toFixed(2) + 'T' : a >= 1e9 ? (v / 1e9).toFixed(2) + 'B' : a >= 1e6 ? (v / 1e6).toFixed(1) + 'M' : a >= 1e4 ? (v / 1e3).toFixed(0) + 'K' : v.toLocaleString('es-MX', { maximumFractionDigits: 2 }); };
+  /* v38: cifras en dinero real */ // montos guardados en la escala del análisis → dinero real; las acciones, en unidades
+  const escE = () => (emp && emp.escala) || 1, fCu = fC;
+  const fE = (v) => (ok(v) ? fC(v * escE()) : '–');
+  const axE = (v) => CH.FMT.num(ok(v) ? v * escE() : v);
   const fX = (v, d = 2) => (ok(v) ? v.toLocaleString('es-MX', { minimumFractionDigits: d, maximumFractionDigits: d }) : '–');
   const fP = (v, d = 1) => (ok(v) ? (v * 100).toLocaleString('es-MX', { minimumFractionDigits: d, maximumFractionDigits: d }) + '%' : '–');
   const fD = (v) => (ok(v) ? fX(v, 1) + ' d' : '–');
@@ -3581,6 +3585,16 @@ h4 .t2-ia,.t2-cxMf .t2-ia{white-space:nowrap;display:inline-block;vertical-align
   let lagYoy = 1; // v35: por trimestre, el crecimiento es contra el mismo trimestre del año anterior
   function yoyS(s) { const k = lagYoy; return s.map((v, i) => (i >= k && ok(v) && ok(s[i - k]) && s[i - k] !== 0 ? (v - s[i - k]) / Math.abs(s[i - k]) : null)); }
   function areas() {
+    const A = areas0();
+    for (const k in A) for (const x of A[k].mets) {
+      if (x.ax === CH.FMT.num) { x.ax = axE; x.monto = true; }
+      if (x.fmt === fC) x.fmt = fE;
+      if (!x.fmtFila || x.fmtFila === fC) x.fmtFila = fE;
+      x.filas = x.filas.map((f) => (/^Shares/.test(String(f[0])) ? [f[0], f[1], fCu] : f[2] === fC ? [f[0], f[1], fE] : f));
+    }
+    return A;
+  }
+  function areas0() {
     const C = R.B.c, Z = R.R, y = R.B.anios, M = Z.market, q = M.map((m) => m.periodo), col = (k) => M.map((m) => m[k]);
     const m = (n, s, fmt, ax, f, filas, extra) => Object.assign({ n, s, fmt, ax, f, filas: filas || [], lab: y }, extra || {});
     // v17 · razones de mercado por año fiscal: la última columna es «Hoy» (precio actual con el último año)
@@ -3619,7 +3633,7 @@ h4 .t2-ia,.t2-cxMf .t2-ia{white-space:nowrap;display:inline-block;vertical-align
         m('Cash conversion cycle', Z.efficiency.ccc, fD, CH.FMT.dias, 'Inv. days + Rec. days − Pay. days', [['Inventory days', Z.efficiency.invDays], ['Receivable days', Z.efficiency.arDays], ['Payable days', Z.efficiency.apDays]], { fmtFila: fD }),
       ] },
       Market: { d: 'Precio contra utilidades, flujo, valor en libros y ventas. Cada año fiscal usa el cierre de ' + MESES[MA.mes - 1] + '; «Hoy», el precio actual con el último año. EV usa el pasivo total: los estados no separan la deuda financiera.' + (MA.ajuste.some(Boolean) ? ' Antes de un split, precio y acciones salen como se reportaron ese año; el market cap ya es comparable entre años.' : '') + (MA.falta.length ? ' ' + MA.falta.join(' ') : ''), mets: [
-        mm('Market cap', MA.cap, fC, CH.FMT.num, 'Precio × acciones, en la escala de los estados (' + MA.monedaEstados + ')', filaP.concat([['Shares', hoy(C.shares), fC]]), { barras: [['Market cap', MA.cap]] }),
+        mm('Market cap', MA.cap, fC, CH.FMT.num, 'Precio × acciones, en ' + MA.monedaEstados, filaP.concat([['Shares', hoy(C.shares), fC]]), { barras: [['Market cap', MA.cap]] }),
         mm('P / E', MA.pe, fX, CH.FMT.x, 'Market cap ÷ Net income', filaP.concat([['Market cap', MA.cap], ['Net income', hoy(C.ni)]])),
         mm('P / Sales', MA.ps, fX, CH.FMT.x, 'Market cap ÷ Revenue', filaP.concat([['Market cap', MA.cap], ['Revenue', hoy(C.rev)]])),
         mm('P / Book', MA.pb, fX, CH.FMT.x, 'Market cap ÷ Total equity', filaP.concat([['Market cap', MA.cap], ['Total equity', hoy(C.eq)]])),
@@ -3657,6 +3671,7 @@ h4 .t2-ia,.t2-cxMf .t2-ia{white-space:nowrap;display:inline-block;vertical-align
       ] },
       Growth: { d: 'Crecimiento de ventas, utilidad, balance y valores por acción.', mets: [
         m('Revenue', C.rev, fC, CH.FMT.num, 'Crecimiento anual y CAGR', [['Revenue', C.rev], ['Crecimiento', yoyS(C.rev)]], { barras: [['Revenue', C.rev]], fmtFila: fC, pctFila: 1 }),
+        m('Operating income', C.opInc, fC, CH.FMT.num, 'Crecimiento anual y CAGR', [['Operating income', C.opInc], ['Crecimiento', yoyS(C.opInc)]], { barras: [['Operating income', C.opInc]], fmtFila: fC, pctFila: 1 }), /* v39: operating income en growth */
         m('Net income', C.ni, fC, CH.FMT.num, 'Crecimiento anual y CAGR', [['Net income', C.ni], ['Crecimiento', yoyS(C.ni)]], { barras: [['Net income', C.ni]], fmtFila: fC, pctFila: 1 }),
         m('Equity', C.eq, fC, CH.FMT.num, 'Capital contable', [['Equity', C.eq], ['Crecimiento', yoyS(C.eq)]], { barras: [['Equity', C.eq], ['Liabilities', C.tl]], fmtFila: fC, pctFila: 1 }),
         m('EPS', Z.growth.eps, fX, CH.FMT.x, 'Net income × escala ÷ Shares', [['EPS', Z.growth.eps], ['Crecimiento', yoyS(Z.growth.eps)]], { fmtFila: fX, pctFila: 1 }),
@@ -4249,7 +4264,7 @@ h4 .t2-ia,.t2-cxMf .t2-ia{white-space:nowrap;display:inline-block;vertical-align
   function estSeries(m) { const f = estFilas(m), ys = Object.keys(f).sort().slice(-5); return ys.map((y, i) => ({ name: y, data: f[y], color: i === ys.length - 1 ? css('--acc') : i === ys.length - 2 ? css('--ink2') : css('--muted') })); }
   function estTabla(m) {
     const f = estFilas(m), ys = Object.keys(f).sort().slice(-8).reverse(); if (!ys.length) return '';
-    const pct = m.ax === CH.FMT.pct, suma = m.ax === CH.FMT.num;
+    const pct = m.ax === CH.FMT.pct, suma = !!m.monto || m.ax === CH.FMT.num;
     const agg = (a) => { if (!a.length || !a.every(ok)) return null; const t = a.reduce((p, q) => p + q, 0); return suma ? t : t / a.length; };
     const nU = f[ys[0]].reduce((n, x, i) => (ok(x) ? i + 1 : n), 0) || 4, ytd = (y) => agg(f[y].slice(0, nU));
     const cambio = (a, b) => (!ok(a) || !ok(b) ? null : pct ? a - b : b !== 0 ? (a - b) / Math.abs(b) : null);
