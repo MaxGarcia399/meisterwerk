@@ -76,7 +76,11 @@ class PruebaCertificados(unittest.TestCase):
         # SSL_CERT_FILE/DIR vacíos = un Python que no tiene dónde buscarlos (lo que pasa en el de python.org)
         sin = {"SSL_CERT_FILE": "", "SSL_CERT_DIR": ""}
         antes = self.correr("import ssl; print(ssl.create_default_context().cert_store_stats()['x509_ca'])", **sin)
-        self.assertEqual(antes.stdout.strip(), "0", antes.stderr)
+        if antes.stdout.strip() != "0":  # el Python 3.9 de Apple (LibreSSL) los encuentra igual: ahí no hay nada que arreglar
+            r = self.correr("import ssl, mw; print(mw.CERTIFICADOS, ssl.create_default_context().cert_store_stats()['x509_ca'])", **sin)
+            self.assertEqual(r.returncode, 0, r.stderr)
+            self.assertGreater(int(r.stdout.split()[-1]), 50)
+            return
         r = self.correr("import os, ssl, mw; print(mw.CERTIFICADOS); print(os.environ['SSL_CERT_FILE']);"
                         "print(ssl.create_default_context().cert_store_stats()['x509_ca'])", **sin)
         self.assertEqual(r.returncode, 0, r.stderr)
