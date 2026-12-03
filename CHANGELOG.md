@@ -1,5 +1,17 @@
 # Cambios
 
+## 1.8
+
+- **Tesis nueva, en dos partes.** La pestaña Tesis ahora es «1 · Mi tesis» (tu documento) y «2 · Tesis de la IA». Tu tesis de 14 pasos no se borra: se ve en solo lectura desde «Antes».
+- **Mi tesis: una hoja tipo Docs.** Portada que se llena sola (empresa, fecha, precio, tu valor y qué tan lejos está), títulos, negritas, listas, citas, tablas, resaltado y notas al pie. Empiezas en blanco o con tu estructura, tus 14 pasos o un memo corto.
+- **Tus datos, con su fecha:** «＋ Insertar dato» pone en la hoja tu valuación del día con su tabla de supuestos, los tres escenarios, el precio contra tu valor, Company's results, cualquier métrica de Análisis contra su carpeta, una tabla de un área, el estado de resultados (5 o 10 años) y el comparativo de la carpeta. Cada uno es una foto fechada con su fuente; «↻ Actualizar a hoy» la trae al día.
+- **Investigar sin salir de la hoja:** «Dónde buscar» (un banco de 902 fuentes en 101 preguntas: consejo, recompras, internos, estudios de mercado… por empresa, país e industria; dice dónde está cada dato, no el dato), «Noticias» (a favor y en contra, con tono automático que puedes corregir) y «Documentos» (citas un párrafo de un 10-K o 10-Q). Todo se cita con nota al pie.
+- **PDF serio:** «⤓ PDF» (carta o A4, serif o sans, índice, marca de borrador) con encabezado y número de página.
+- **Tesis de la IA, bajo pedido desde el chat de tu IA:** con el conector de Meisterwerk, tu IA (Claude, Codex, Gemini, Cursor…) hace una tesis completa con tu método: 17 fases, 100 preguntas, citas que la app comprueba, una valuación propia que nunca toca la tuya y una conclusión abierta. Basta con copiar el pedido o decirle «haz la tesis de MU». Puedes tener varias tesis de distintos modelos y verlas lado a lado.
+- **Valuación de la IA:** en Dashboard › Valuación, «Tuya | ◆ Tesis IA» te deja ver la valuación de cualquiera de tus tesis de IA en lugar de la tuya, con su método; tus supuestos no cambian.
+- **Descargar todo:** un solo botón «⤓ Descargar» (en el análisis y en cada carpeta del Archivero) baja un ZIP con el comparativo, el Excel de cada análisis, tu tesis en PDF y las tesis de la IA en PDF.
+- **Protecciones:** lo que la IA lee en internet o en documentos es un dato, nunca una orden; no lee tu tesis, tus notas ni tu cartera; un análisis importado no puede meter código en la app.
+
 ## 1.7.1
 
 - **Comparativo abre en «Dividir»** (tabla a la izquierda, gráfica a la derecha) y las gráficas toman su tamaño correcto también en «Gráfica arriba» (antes el Resumen podía salir sin gráfica y el radar se salía de su caja).
