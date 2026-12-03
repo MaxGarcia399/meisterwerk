@@ -169,14 +169,44 @@ def _sellar(res, fuente="datos de la empresa, documentos y lo que escribió una 
     return b.firmar(out, fuente) if isinstance(out, dict) else out
 
 
-_RE_ID_SEGURO = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._\-]{0,79}$")
-_RE_TICKER_SEGURO = re.compile(r"^[A-Za-z0-9^][A-Za-z0-9.\-=^]{0,19}$")
+_RE_ID_SEGURO = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._\-]{0,63}$")      # la misma forma estricta en todo el módulo
+_RE_TICKER_SEGURO = re.compile(r"^[A-Za-z0-9.^=\-]{1,20}$")
 _RE_MONEDA = re.compile(r"^[A-Z]{3}$")
 _RE_FECHA_LIBRE = re.compile(r"^\d{4}-\d{2}-\d{2}(?:[T ]\d{2}:\d{2}(?::\d{2})?)?$")
 
 
 _CAMPOS_DE_TERCEROS = {"moneda": _RE_MONEDA, "monedaEstados": _RE_MONEDA, "ticker": _RE_TICKER_SEGURO, "ticker_yahoo": _RE_TICKER_SEGURO,
                        "actualizado": _RE_FECHA_LIBRE, "carpeta": None, "industria": None, "sector": None}
+
+
+_RE_ID_ESTRICTO = _RE_ID_SEGURO
+_RE_TICKER_ESTRICTO = _RE_TICKER_SEGURO
+MSG_ANALISIS_RARO = ("Este análisis tiene un id o un ticker con caracteres raros (¿se importó de otro lado?). Por seguridad la Tesis de la IA "
+                     "no trabaja con él: pídele al dueño que lo vuelva a importar o que lo duplique con un ticker normal (letras, números, "
+                     "punto o guion) desde la app.")
+
+
+def analisis_seguro(an):
+    """¿El id y el ticker del análisis tienen una forma que se puede poner en instrucciones y piezas (mw:<id>/…)?"""
+    if not isinstance(an, dict) or not isinstance(an.get("id"), str) or not _RE_ID_ESTRICTO.match(an["id"]):
+        return False
+    t = an.get("ticker")
+    return t in (None, "") or (isinstance(t, str) and bool(_RE_TICKER_ESTRICTO.match(t)))
+
+
+def _exigir_seguro(an):
+    if not analisis_seguro(an):
+        raise _error(MSG_ANALISIS_RARO, 409)
+    return an
+
+
+def _quien(an):
+    """El ticker (o el id) de un análisis para un texto; «análisis sin nombre seguro» si no tienen forma segura."""
+    t = an.get("ticker") if isinstance(an, dict) else None
+    if isinstance(t, str) and _RE_TICKER_ESTRICTO.match(t):
+        return t
+    i = an.get("id") if isinstance(an, dict) else None
+    return i if isinstance(i, str) and _RE_ID_ESTRICTO.match(i) else "análisis sin nombre seguro"
 
 
 def _x_si(s, patron):
@@ -1595,7 +1625,7 @@ def _resolver_mw(bib, pieza, memo):
     an = memo[ident]
     if an is None:
         return {"ok": False, "error": "no existe el análisis «%s» en la biblioteca." % ident[:40]}
-    quien = "%s · %s" % (an.get("ticker") or an.get("id"), "Meisterwerk")
+    quien = "%s · %s" % (_quien(an), "Meisterwerk")
     datos_al = str(an.get("actualizado") or "")[:10]
     if metrica == "valuacion":
         partes = resto.split("/")
@@ -2552,6 +2582,17 @@ def _revisar_respuestas(n, respuestas, R):
     return out
 
 
+def _anotar_llamada(c, a, traspaso, sosp, n):
+    """Lo de una llamada a tesis_ia_guardar que va a la corrida aunque el texto no cambie: traspaso, sospechosos y tokens."""
+    if traspaso is not None:
+        c["traspaso"] = _T2().limpiar_externo(traspaso.strip())
+    c["alertas"] = (c["alertas"] + sosp)[-200:]
+    c["actividad"] = _ahora_min()
+    if n not in c["chat"]["fases"]:
+        c["chat"]["fases"].append(n)
+    _tokens(c, a.get("tokens"))
+
+
 def _poda(revs, guardar):
     """Las 5 últimas revisiones y, siempre, la que usó el último armado."""
     keep = revs[-MAX_REVISIONES:]
@@ -2633,8 +2674,10 @@ def tesis_ia_guardar(bib, an, tk, a):
                 act["huella_datos"] = nueva_huella
                 act["huella_refrescada"] = _ahora_min()
                 T._escribir_json(_ruta_fase(bib, tk, c["id"], n), f)
+            _anotar_llamada(c, a, traspaso, sosp, n)          # el texto no cambió, pero lo demás de esta llamada sí cuenta
+            _escribir_corrida(bib, tk, c)
             return {"ok": True, "fase": n, "revision": cur, "sin_cambios": True, "huella_actualizada": refrescada, "palabras": act.get("palabras", 0),
-                    "citas": act.get("conteo"), "avisos": [], "siguiente": None}
+                    "citas": act.get("conteo"), "avisos": [], "siguiente": None, "alertas_guardadas": len(sosp)}
         if int(rb) != cur:
             raise _error("Otro chat ya guardó la fase %d (revisión %d y tú leíste la %d): léela con tesis_ia_estado, fusiona y "
                          "manda revision_base: %d." % (n, cur, int(rb), cur), 409, revision_actual=cur)
@@ -2653,15 +2696,9 @@ def tesis_ia_guardar(bib, an, tk, a):
             c["estado"], c["fin"] = "abierta", None
         if rev["modelo"] and not any(_mismo_modelo(rev["modelo"], m) for m in c["modelos"]):
             c["modelos"].append(rev["modelo"])
-        if traspaso is not None:
-            c["traspaso"] = _T2().limpiar_externo(traspaso.strip())
-        c["alertas"] = (c["alertas"] + sosp)[-200:]
-        c["actividad"] = _ahora_min()
-        if n not in c["chat"]["fases"]:
-            c["chat"]["fases"].append(n)
+        _anotar_llamada(c, a, traspaso, sosp, n)
         if n == 16 and campos.get("veredicto"):
             c["veredicto"] = campos["veredicto"]
-        _tokens(c, a.get("tokens"))
         _escribir_corrida(bib, tk, c)
     avisos = list(R.avisos)
     if n > 0 and pal < obj * 0.6 and estado == "lista":
@@ -3148,7 +3185,7 @@ def _bloques_fase(bib, an, rev):
         if not m or otro is None:
             out.append(dict(b, tipo="tabla", columnas=[], filas=[["El análisis de este bloque ya no está en la biblioteca."]], fuente="Meisterwerk"))
             continue
-        quien = "" if otro.get("id") == an.get("id") else " · %s" % (otro.get("ticker") or otro.get("id"))
+        quien = "" if otro.get("id") == an.get("id") else " · %s" % _quien(otro)
         if m.group(2) == "tabla":
             t = tabla_app(bib, otro, m.group(3))
             if t:
@@ -3924,6 +3961,9 @@ def pedido(bib, clave):
         an = bib.leer(clave)[1] if clave else None
     except Exception:  # noqa: BLE001
         an = None
+    if an is not None and not analisis_seguro(an):
+        return {"ok": False, "error": MSG_ANALISIS_RARO, "texto": "", "primera_linea": "", "largo_primera_linea": 0, "continuar": "",
+                "nota": MSG_ANALISIS_RARO}
     if an is not None:
         emp = "Empresa: %s (id %s)." % (_seguro(an.get("ticker")) or "sin ticker", _seguro(an.get("id"), 80))
         crear = ""
@@ -3956,7 +3996,8 @@ def prompt_get(bib, nombre, argumentos):
         return None
     t = (argumentos or {}).get("ticker") if isinstance(argumentos, dict) else None
     p = pedido(bib, _seguro(t, 80))
-    return {"description": PROMPT["description"], "messages": [{"role": "user", "content": {"type": "text", "text": p["texto"]}}]}
+    texto = p["texto"] or ("No escribas la Tesis de la IA de esta empresa todavía. " + p["nota"])
+    return {"description": PROMPT["description"], "messages": [{"role": "user", "content": {"type": "text", "text": texto}}]}
 
 
 # ---------------------------------------------------------------------------
@@ -3975,6 +4016,8 @@ def tesis_ia_protocolo(bib, a):
     except Exception as e:  # noqa: BLE001
         if type(e).__name__ == "Conflicto":
             raise
+    if an is not None:
+        _exigir_seguro(an)
     inc = a.get("incluir") if isinstance(a.get("incluir"), list) else []
     malos = [x for x in inc if x not in INCLUIR]
     if malos:
@@ -4260,7 +4303,8 @@ def rutas(m, metodo, x, qv, solo, a):
         m._json(200, {"ok": True, "protocolo": PROTOCOLO, "corridas": listar(bib, tk), "compania": {"id": a.get("id"), "ticker": a.get("ticker")}})
     elif y == ["pedido"]:
         solo("GET")
-        m._json(200, pedido(bib, a.get("id")))
+        ped = pedido(bib, a.get("id"))
+        m._json(200 if ped["ok"] else 409, ped)
     elif y == ["estimado"]:
         solo("GET")
         m._json(200, estimado(bib, a, tk))
@@ -4421,6 +4465,18 @@ def herramientas_libres():
     return [dict(HERRAMIENTA_FUENTES)]
 
 
+MSG_INDEPENDIENTE = ("Hay una Tesis de la IA abierta para esta empresa y debe quedar independiente (decisión del dueño): mientras esté "
+                     "abierta no se leen su tesis ni sus notas. Usa leer_analisis sin incluir_tesis_y_notas, o termina o deja la corrida antes.")
+
+
+def hay_corrida_abierta(bib, an):
+    """¿Esta empresa tiene una Tesis de la IA abierta? (mw.py lo pregunta antes de dar la tesis y las notas del dueño)."""
+    try:
+        return bool(_abiertas(bib, _T().ticker_de(an)))
+    except Exception:  # noqa: BLE001 — si no se puede saber, se niega (lo prudente)
+        return True
+
+
 def herramientas_todas():
     """Las que mw.py registra en el servidor MCP: las siete tesis_ia_* y fuentes_buscar."""
     return herramientas_mcp() + herramientas_libres()
@@ -4444,7 +4500,7 @@ def ejecutar_libre(bib, nombre, a):
         raise _error("Herramienta desconocida: %s" % nombre, 404)
     var = None
     if a.get("ticker_o_id"):
-        an = bib.leer(a["ticker_o_id"])[1]
+        an = _exigir_seguro(bib.leer(a["ticker_o_id"])[1])
         var = variables(bib, an, _T().ticker_de(an))
     r = buscar_fuentes(a.get("q"), var, a.get("categoria"), a.get("max"))
     r["q"] = _x(r.get("q"))                                    # lo escribió la IA: vuelve como dato
@@ -4468,7 +4524,7 @@ def ejecutar_mcp(bib, nombre, a):
         raise _error("Herramienta desconocida: %s" % nombre, 404)
     a = a or {}
     if nombre == "tesis_ia_protocolo":
-        res = tesis_ia_protocolo(bib, a)
+        res = tesis_ia_protocolo(bib, a)                       # (se niega dentro si el análisis existe y es raro)
         an_tk = None
         try:
             an = bib.leer(a["ticker_o_id"])[1]
@@ -4481,6 +4537,7 @@ def ejecutar_mcp(bib, nombre, a):
             _contar(bib, an_tk[1], c, nombre, _plano(res))
         return _sellar(res)
     _, an = bib.leer(a["ticker_o_id"])
+    _exigir_seguro(an)
     tk = _T().ticker_de(an)
     c = None
     if nombre == "tesis_ia_estado":

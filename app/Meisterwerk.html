@@ -4144,7 +4144,7 @@ h4 .t2-ia,.t2-cxMf .t2-ia{white-space:nowrap;display:inline-block;vertical-align
   const verVar = (v, t) => (!ok(v) ? '–' : t === 'p' ? +(v * 100).toFixed(2) + '%' : String(+(+v).toFixed(2)));
   const qv = (l, v, cls, d) => `<div class="${cls}"><small>${l}</small><b class="cv" data-v="${ok(v) ? v : ''}" data-l="${esc(l)}">${fM(v)}</b>${d !== undefined ? `<em class="${sg(d)}">${ok(d) ? (d >= 0 ? '+' : '') + fP(d) + ' vs precio' : ''}</em>` : ''}</div>`;
   function dash() {
-    const D = R.D, s = emp.sel, P = D.precio, pivs = ok(P) && ok(D.iv) ? (D.iv - P) / P : null, psm = ok(P) && ok(D.sm) ? (D.sm - P) / P : null;
+    const D = R.D, s = tzEmpVal(emp).sel, P = D.precio, pivs = ok(P) && ok(D.iv) ? (D.iv - P) / P : null, psm = ok(P) && ok(D.sm) ? (D.sm - P) / P : null;
     const colA = (v) => (!ok(v) ? '' : v >= 8 ? 'pos' : v >= 5 ? 'mid' : 'neg');
     const perK = st.fin === 'crec' ? 'per1' : st.fin === 'rat' ? 'per2' : 'per3';
     const esc0 = s.escenario, ini = { N: 'Normal', O: 'Optimista', P: 'Pesimista' };
@@ -4186,7 +4186,7 @@ h4 .t2-ia,.t2-cxMf .t2-ia{white-space:nowrap;display:inline-block;vertical-align
     </div>`;
   }
   function trasDash() {
-    const s = emp.sel, D = R.D, mercado = R.opt.mercado, t = tabAct;
+    const s = tzEmpVal(emp).sel, D = R.D, mercado = R.opt.mercado, t = tabAct;
     const lin = [{ name: 'Intrinsic value', value: D.iv, color: css('--iv') }, { name: 'Margin of safety', value: D.sm, color: css('--sm') }];
     const v = t && t.vivo, late = mercado.origen === 'en vivo' && ok(D.precio) && !!v && estadoCot(v, VIVO.sinRed).vivo; // el punto late solo si de verdad está en vivo
     const gp = document.getElementById('gPrecio'), bajoCursor = !!(gp && gp.firstChild && gp.matches(':hover')); // no se redibuja mientras mides o lees un punto
@@ -4877,7 +4877,7 @@ h4 .t2-ia,.t2-cxMf .t2-ia{white-space:nowrap;display:inline-block;vertical-align
     abiertos.push(t); activar(t);
   }
   async function cerrarTab(t) {
-    if (!t) return; await guardarYa(t);
+    if (!t) return; try { TZ.flush(); } catch (e) { /* sin hoja abierta */ } await guardarYa(t);
     const i = abiertos.indexOf(t); abiertos.splice(i, 1);
     if (t === tabAct) { tabAct = null; emp = null; if (abiertos.length && !secc) activar(abiertos[Math.max(0, i - 1)]); else if (abiertos.length) { tabAct = abiertos[Math.max(0, i - 1)]; emp = tabAct.emp; st = tabAct.st; notas = emp.notas = emp.notas || {}; recordarAbiertos(); render(); } else { recordarAbiertos(); irSeccion('inicio'); } }
     else { recordarAbiertos(); pintarDocs(); }
@@ -5343,10 +5343,16 @@ h4 .t2-ia,.t2-cxMf .t2-ia{white-space:nowrap;display:inline-block;vertical-align
     function limpiar(html) { const t = document.createElement('template'); t.innerHTML = String(html || ''); limpiarNodo(t.content); const d = document.createElement('div'); d.appendChild(t.content); return d.innerHTML; }
 
     // ---------- gráficas en claro (para la hoja y el PDF)
+    // lo que trae un bloque guardado no es de fiar (un análisis importado): colores, trazos y números se validan al dibujar
+    const colOk = (c, def) => (/^#[0-9a-f]{3,8}$/i.test(String(c || '')) ? String(c) : (def || '#6B6E74'));
+    const dashOk = (d) => (/^[0-9]{1,2}( [0-9]{1,2}){0,3}$/.test(String(d || '')) ? String(d) : '');
+    const nOk = (v) => (typeof v === 'number' && isFinite(v) ? v : null);
+    const serieOk = (s) => Object.assign({}, s, { color: colOk(s && s.color), dash: s && s.dash ? dashOk(s.dash) : '', ancho: Math.min(4, Math.max(0.5, +(s && s.ancho) || 2)), data: Array.isArray(s && s.data) ? s.data.map(nOk) : [], txt: Array.isArray(s && s.txt) ? s.txt.map((x) => String(x ?? '')) : null, name: String((s && s.name) ?? '') });
     const COL = { yo: '#C8371F', med: '#2F6FD0', mej: '#0F8A55', otros: ['#C8371F', '#2F6FD0', '#0F8A55', '#B7791F', '#7A4CC2', '#C2417A', '#3B8C8C', '#6B6E74', '#8A5A2B', '#4A6FA5'] };
     const TX = '#6B6E74', REJ = '#EEE9E2', FNT = "IBM Plex Sans,Segoe UI,Arial,sans-serif";
     function ticks(min, max, n) { if (!ok(min) || !ok(max)) return []; if (min === max) { min -= Math.abs(min) * 0.1 || 1; max += Math.abs(max) * 0.1 || 1; } const paso0 = (max - min) / n, p10 = Math.pow(10, Math.floor(Math.log10(paso0))), paso = [1, 2, 2.5, 5, 10].map((k) => k * p10).find((k) => k >= paso0) || paso0; const a = Math.floor(min / paso) * paso, out = []; for (let v = a; v <= max + paso * 0.001; v += paso) out.push(+v.toFixed(10)); if (out[out.length - 1] < max) out.push(out[out.length - 1] + paso); return out; }
     function svgLineas(o) {
+      o = Object.assign({}, o, { series: (o.series || []).map(serieOk), labels: Array.isArray(o.labels) ? o.labels : [] });
       const w = o.w || 640, h = o.h || 210, L = 46, R = o.etq ? 110 : 14, T = 10, B = 22, iw = w - L - R, ih = h - T - B, n = o.labels.length;
       const todos = o.series.flatMap((s) => s.data.filter(ok)); if (!todos.length) return '';
       const tk = ticks(Math.min(...todos, o.cero ? 0 : Infinity), Math.max(...todos), 4), mn = tk[0], mx = tk[tk.length - 1];
@@ -5363,19 +5369,21 @@ h4 .t2-ia,.t2-cxMf .t2-ia{white-space:nowrap;display:inline-block;vertical-align
       return `<svg viewBox="0 0 ${w} ${h}" width="100%" style="display:block" xmlns="http://www.w3.org/2000/svg">${g}</svg>`;
     }
     function svgBarras(o) {
+      o = Object.assign({}, o, { filas: (o.filas || []).map((f) => Object.assign({}, f, { v: nOk(f.v), c: colOk(f.c, '#C8371F') })), linea: nOk(o.linea) });
       const w = o.w || 640, h = o.h || 170, L = 90, R = 150, T = 6, B = 6, n = o.filas.length, fh = Math.min(30, (h - T - B) / n), vmax = Math.max(...o.filas.map((f) => f.v).filter(ok), 0.0001);
       let g = ''; o.filas.forEach((f, i) => { const y = T + 10 + i * fh, bw = ok(f.v) ? Math.max(1, (w - L - R) * f.v / vmax) : 0; g += `<text x="${L - 8}" y="${(y + fh * 0.62).toFixed(1)}" text-anchor="end" font-size="10.5" fill="#1C1D20" font-family="${FNT}" font-weight="${f.b ? 700 : 500}">${esc(f.n)}</text><rect x="${L}" y="${(y + fh * 0.18).toFixed(1)}" width="${bw.toFixed(1)}" height="${(fh * 0.64).toFixed(1)}" fill="${f.c || COL.yo}"/><text x="${(L + bw + 6).toFixed(1)}" y="${(y + fh * 0.62).toFixed(1)}" font-size="10" fill="#1C1D20" font-family="${FNT}" font-weight="600">${esc(f.t)}</text>`; });
       if (ok(o.linea)) { const x = L + (w - L - R) * o.linea / vmax; g += `<line x1="${x.toFixed(1)}" x2="${x.toFixed(1)}" y1="${T + 10}" y2="${T + 10 + n * fh}" stroke="#111" stroke-dasharray="4 3"/><text x="${x.toFixed(1)}" y="${T + 7}" text-anchor="middle" font-size="9" font-weight="700" fill="#111" font-family="${FNT}">${esc(o.lineaT || '')}</text>`; }
       return `<svg viewBox="0 0 ${w} ${T + 10 + n * fh + B + 4}" width="100%" style="display:block" xmlns="http://www.w3.org/2000/svg">${g}</svg>`;
     }
     function svgRadar(o) {
+      o = Object.assign({}, o, { series: (o.series || []).map(serieOk), ejes: Array.isArray(o.ejes) ? o.ejes : [] });
       const w = o.w || 300, h = o.h || 250, cx = w / 2, cy = h / 2 + 4, r = Math.min(w, h) / 2 - 34, n = o.ejes.length, A = (i) => -Math.PI / 2 + (2 * Math.PI * i) / n, P = (i, v) => [cx + r * (v / 10) * Math.cos(A(i)), cy + r * (v / 10) * Math.sin(A(i))];
       let g = ''; [2, 4, 6, 8, 10].forEach((k) => { g += `<polygon points="${o.ejes.map((_, i) => P(i, k).map((x) => x.toFixed(1)).join(',')).join(' ')}" fill="none" stroke="${REJ}"/>`; });
       o.ejes.forEach((e, i) => { const [x, y] = P(i, 11.6); g += `<line x1="${cx}" y1="${cy}" x2="${P(i, 10)[0].toFixed(1)}" y2="${P(i, 10)[1].toFixed(1)}" stroke="${REJ}"/><text x="${x.toFixed(1)}" y="${(y + 3).toFixed(1)}" text-anchor="middle" font-size="9" fill="${TX}" font-family="${FNT}">${esc(e)}</text>`; });
       o.series.forEach((s) => { const pts = s.data.map((v, i) => P(i, ok(v) ? v : 0).map((x) => x.toFixed(1)).join(',')).join(' '); g += `<polygon points="${pts}" fill="${s.color}" fill-opacity="${s.dash ? 0 : 0.12}" stroke="${s.color}" stroke-width="${s.dash ? 1.4 : 2}" ${s.dash ? `stroke-dasharray="${s.dash}"` : ''}/>`; });
       return `<svg viewBox="0 0 ${w} ${h}" width="100%" style="display:block;max-width:${w}px;margin:0 auto" xmlns="http://www.w3.org/2000/svg">${g}</svg>`;
     }
-    const leyenda = (series) => `<div class="mwd-pie" style="margin:0 0 4px">${series.map((s) => `<span style="color:${s.color};font-weight:700">${s.dash ? '┄' : '━'}</span> ${esc(s.name)}`).join(' &nbsp; ')}</div>`;
+    const leyenda = (series) => `<div class="mwd-pie" style="margin:0 0 4px">${(series || []).map(serieOk).map((s) => `<span style="color:${s.color};font-weight:700">${s.dash ? '┄' : '━'}</span> ${esc(s.name)}`).join(' &nbsp; ')}</div>`;
 
     // ---------- bloques: se guardan los DATOS (foto con fecha) y se dibujan aquí, igual en la hoja y en el PDF
     function bloqueHtml(b) {
@@ -5390,7 +5398,7 @@ h4 .t2-ia,.t2-cxMf .t2-ia{white-space:nowrap;display:inline-block;vertical-align
       if (b.tipo === 'resultados') return tit(`Company's results de ${d.tk}`, d.sub) + `<div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:14px;align-items:center">${svgRadar({ ejes: d.ejes, series: d.series })}<table><thead><tr><th>Área</th><th>Resultado</th><th>Histórico</th><th>Industria</th></tr></thead><tbody>${d.filas.map((f) => `<tr><td>${esc(f[0])}</td><td><b>${esc(f[1])}</b></td><td>${esc(f[2])}</td><td>${esc(f[3])}</td></tr>`).join('')}</tbody></table></div>` + pie(d.pie);
       if (b.tipo === 'metrica') {
         const graf = d.como !== 'tabla' ? leyenda(d.series) + svgLineas({ labels: d.labels, series: d.series.map((s) => Object.assign({}, s)), fmt: null, etq: true, h: 200 }).replace(/>(-?[0-9.]+)<\/text>/g, (m0, v) => '>' + esc(d.ejeTxt[v] || v) + '</text>') : '';
-        const tabla = d.como !== 'grafica' ? `<table><thead><tr><th></th>${d.labels.map((l) => `<th>${esc(l)}</th>`).join('')}</tr></thead><tbody>${d.series.map((s) => `<tr><td style="color:${s.color};font-weight:700">${esc(s.name)}</td>${s.txt.map((x) => `<td>${esc(x)}</td>`).join('')}</tr>`).join('')}</tbody></table>` : '';
+        const tabla = d.como !== 'grafica' ? `<table><thead><tr><th></th>${d.labels.map((l) => `<th>${esc(l)}</th>`).join('')}</tr></thead><tbody>${(d.series || []).map(serieOk).map((s) => `<tr><td style="color:${s.color};font-weight:700">${esc(s.name)}</td>${(s.txt || []).map((x) => `<td>${esc(x)}</td>`).join('')}</tr>`).join('')}</tbody></table>` : '';
         return tit(`${d.metrica} de ${d.tk}${d.vs ? ' contra ' + d.vs : ''}`, d.sub) + graf + tabla + pie(d.pie);
       }
       if (b.tipo === 'area' || b.tipo === 'estado' || b.tipo === 'comparativo') {
@@ -5402,8 +5410,9 @@ h4 .t2-ia,.t2-cxMf .t2-ia{white-space:nowrap;display:inline-block;vertical-align
 
     // ---------- tomar la foto de cada tipo de dato (con lo que la app tiene abierto ahora)
     const fuente = (que) => `Fuente: Meisterwerk › ${que}, ${fCorta(hoyIso())}`;
+    const RT = () => { try { return typeof TZV !== 'undefined' ? TZV.rTuya(tabAct) : R; } catch (x) { return R; } };
     function fotoValuacion() {
-      const s = emp.sel || {}, met = s.metodo || 'Cash Flow', per10 = String(s.periodo) === '10', P = R.D.precio, ESC = ['Pesimista', 'Normal', 'Optimista'], NOMB = { Pesimista: 'Pesimista', Normal: 'Base', Optimista: 'Optimista' };
+      const R = RT(); const s = emp.sel || {}, met = s.metodo || 'Cash Flow', per10 = String(s.periodo) === '10', P = R.D.precio, ESC = ['Pesimista', 'Normal', 'Optimista'], NOMB = { Pesimista: 'Pesimista', Normal: 'Base', Optimista: 'Optimista' };
       const cols = ['Crec. 5 años'].concat(per10 ? ['Crec. 10 años'] : [], ['Descuento', 'Múltiplo terminal', 'Margen de seg.'], met === 'Dividend' ? ['Div. yield'] : []);
       const filas = ESC.map((e) => { const p = (emp.supuestos || {})[e] || {}, m = ((R.V.escenarios[e] || {}).metodos || {})[met] || {}, iv = per10 ? m.iv10 : m.iv5;
         return { n: NOMB[e], b: e === (s.escenario || 'Normal'), v: [pc1(p.g5)].concat(per10 ? [pc1(p.g10)] : [], [pc1(p.dr), ok(p.tm) ? p.tm + 'x' : '–', pc1(p.mos)], met === 'Dividend' ? [pc1(p.dy)] : []), iv: num2(iv) }; });
@@ -5411,11 +5420,12 @@ h4 .t2-ia,.t2-cxMf .t2-ia{white-space:nowrap;display:inline-block;vertical-align
         pie: `Precio ${num2(P)} · valor intrínseco ${num2(R.D.iv)} · compra hasta ${num2(R.D.sm)} (${pc1((emp.supuestos[s.escenario || 'Normal'] || {}).mos)} de margen) · ${fuente('Dashboard › Valuación')}` };
     }
     function fotoEscenarios() {
-      const s = emp.sel || {}, met = s.metodo || 'Cash Flow', per10 = String(s.periodo) === '10', P = R.D.precio;
+      const R = RT(); const s = emp.sel || {}, met = s.metodo || 'Cash Flow', per10 = String(s.periodo) === '10', P = R.D.precio;
       const filas = [['Optimista', '#0F8A55'], ['Normal', '#2F6FD0'], ['Pesimista', '#B7791F']].map(([e, c]) => { const m = ((R.V.escenarios[e] || {}).metodos || {})[met] || {}, v = per10 ? m.iv10 : m.iv5; return { n: e === 'Normal' ? 'Base' : e, v, t: num2(v) + (ok(v) && ok(P) ? ` (${v >= P ? '+' : ''}${Math.round((v / P - 1) * 100)} % vs precio)` : ''), c, b: e === (s.escenario || 'Normal') }; });
       return { tk: emp.ticker || emp.nombre, sub: `${per10 ? 10 : 5} años`, filas, precio: P, precioT: num2(P), pie: fuente('Dashboard › Valuación por escenario') };
     }
     function fotoPrecio() {
+      const R = RT();
       const p = (emp.precios || []).filter((x) => x && ok(x.c) && x.f).sort((a, b) => (a.f < b.f ? -1 : 1)), corte = new Date(Date.now() - 2 * 365 * 864e5).toISOString().slice(0, 10), q = p.filter((x) => x.f >= corte);
       const paso = Math.max(1, Math.ceil(q.length / 90)), m = q.filter((_, i) => i % paso === 0 || i === q.length - 1);
       const labels = m.map((x) => { const [y, mo] = x.f.split('-'); return MESES[+mo - 1].slice(0, 3) + ' ' + y.slice(2); }), n = m.length;
@@ -5496,7 +5506,7 @@ h4 .t2-ia,.t2-cxMf .t2-ia{white-space:nowrap;display:inline-block;vertical-align
       an.dataset.t2h = '1';
       const nIa = (E.ia && E.ia.length) || 0;
       const h = `<button class="${E.modo === 'mi' ? 'on' : ''}" data-tz="modo" data-v="mi">1 · Mi tesis <span class="tz-nsub">tu documento</span></button><button class="${E.modo === 'ia' ? 'on' : ''}" data-tz="modo" data-v="ia">2 · Tesis de la IA <span class="tz-nsub">${nIa ? nIa + (nIa === 1 ? ' tesis' : ' tesis') : 'bajo pedido'}</span></button><span class="tz-nsp"></span><span class="tz-nest" id="tzEst">${estadoTxt()}</span>`;
-      if (an.dataset.tzh !== h) { an.innerHTML = h; an.dataset.tzh = h; }
+      if (an.dataset.tzh !== h || !an.querySelector('[data-tz="modo"]')) { an.innerHTML = h; an.dataset.tzh = h; } // la app la vacía al salir de Tesis
     }
     function estadoTxt() { const d = docL(); if (E.modo === 'ia') return 'tu IA escribe en su espacio · tu tesis no se toca'; if (!d || !d.html) return 'hoja en blanco · se guarda sola'; return `${(d.palabras || 0).toLocaleString('en-US')} palabras · se guarda sola${tabAct && tabAct.hora ? ' · ' + tabAct.hora : ''}`; }
     function pintarEstado() { const x = document.getElementById('tzEst'); if (x) x.textContent = estadoTxt(); }
@@ -5525,7 +5535,7 @@ h4 .t2-ia,.t2-cxMf .t2-ia{white-space:nowrap;display:inline-block;vertical-align
         <span class="tz-sep"></span><a class="tz-ins" data-tz="panel" data-v="ins">＋ Insertar dato</a><span class="tz-sp"></span>
         <a class="tz-letra" data-tz="letra" title="Letra del documento">Aa ${docL() && docL().letra === 'sans' ? 'Sans' : 'Serif'}</a><a class="tz-pdf" data-tz="pdf">⤓ PDF</a></div>`;
     }
-    function pintarPortada() { const p = document.getElementById('tzPortada'); if (p) p.innerHTML = portadaHtml(emp, R); }
+    function pintarPortada() { const p = document.getElementById('tzPortada'); if (p) p.innerHTML = portadaHtml(emp, RT()); }
     function pintarBloques() {
       const d = docL(); if (!d) return;
       document.querySelectorAll('#tzEd figure.tz-b[data-b]').forEach((f) => {
@@ -5660,7 +5670,7 @@ h4 .t2-ia,.t2-cxMf .t2-ia{white-space:nowrap;display:inline-block;vertical-align
     }
     function nombreArchivo(e) { return `${(e.ticker || e.nombre || 'empresa').replace(/[^A-Za-z0-9._-]+/g, '_')}_tesis_${hoyIso()}`; }
     async function bajarPdf() {
-      const d = docL(), html = imprimible(emp, R, { indice: E.pdfIdx }), nombre = nombreArchivo(emp);
+      const d = docL(), html = imprimible(emp, RT(), { indice: E.pdfIdx }), nombre = nombreArchivo(emp);
       cerrarModal(); toast('Preparando el PDF…');
       try {
         const r = await fetch('/api/pdf', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ html, nombre: nombre + '.pdf' }) });
@@ -5799,9 +5809,10 @@ h4 .t2-ia,.t2-cxMf .t2-ia{white-space:nowrap;display:inline-block;vertical-align
     async function cargarNoticias(refrescar) {
       if (P.cargando === 'not') return; P.cargando = 'not'; repintar();
       try {
-        const [n, t] = await Promise.all([api('GET', `/api/tesis/${encodeURIComponent(emp.id)}/noticias${refrescar ? '?refrescar=1' : ''}`), api('GET', `/api/tesis/${encodeURIComponent(emp.id)}/tonos`).catch(() => ({ tonos: {} }))]);
+        const id = emp.id, [n, t] = await Promise.all([api('GET', `/api/tesis/${encodeURIComponent(id)}/noticias${refrescar ? '?refrescar=1' : ''}`), api('GET', `/api/tesis/${encodeURIComponent(id)}/tonos`).catch(() => ({ tonos: {} }))]);
+        if (!emp || emp.id !== id) return; // cambió de empresa mientras llegaban: no se mezclan
         const out = []; for (const [g, l] of Object.entries(n.grupos || {})) (l || []).forEach((x) => { if (x && x.titulo && !out.some((y) => y.id === x.id)) out.push(Object.assign({ grupo: g }, x)); });
-        out.sort((a, b) => String(b.fecha || '').localeCompare(String(a.fecha || ''))); P.not = out; P.notId = emp.id; P.tonos = (t && t.tonos) || {}; P.notErr = '';
+        out.sort((a, b) => String(b.fecha || '').localeCompare(String(a.fecha || ''))); P.not = out; P.notId = id; P.tonos = (t && t.tonos) || {}; P.notErr = '';
       } catch (x) { P.notErr = x.message; P.not = P.not || []; } finally { P.cargando = ''; repintar(); if (MWTZ) MWTZ.pintarPanel && document.querySelector('.tz-tabs') && actualizarTab(); }
     }
     function actualizarTab() { const a = document.querySelector('.tz-tabs [data-v="not"]'); if (a && P.not) a.innerHTML = `Noticias <b>${P.not.length}</b>`; }
@@ -5822,21 +5833,23 @@ h4 .t2-ia,.t2-cxMf .t2-ia{white-space:nowrap;display:inline-block;vertical-align
     // ---------- documentos oficiales: lista → secciones → párrafos con «citar»
     async function cargarDocs() {
       if (P.cargando === 'doc') return; P.cargando = 'doc'; repintar();
-      try { P.docs = await api('GET', `/api/tesis/${encodeURIComponent(emp.id)}/documentos`); P.docsId = emp.id; P.docsErr = ''; }
-      catch (x) { P.docsErr = x.message; P.docs = { documentos: [] }; P.docsId = emp.id; } finally { P.cargando = ''; repintar(); }
+      const id = emp.id;
+      try { const r = await api('GET', `/api/tesis/${encodeURIComponent(id)}/documentos`); if (emp && emp.id === id) { P.docs = r; P.docsId = id; P.docsErr = ''; } }
+      catch (x) { if (emp && emp.id === id) { P.docsErr = x.message; P.docs = { documentos: [] }; P.docsId = id; } } finally { P.cargando = ''; repintar(); }
     }
     async function abrirDoc(id) {
-      P.cargando = 'doc'; repintar();
+      P.cargando = 'doc'; repintar(); const eid = emp.id;
       try {
-        let r; try { r = await api('GET', `/api/tesis/${encodeURIComponent(emp.id)}/documento?doc=${encodeURIComponent(id)}`); }
-        catch (x) { await api('POST', `/api/tesis/${encodeURIComponent(emp.id)}/documentos/traer`, { doc: id }); r = await api('GET', `/api/tesis/${encodeURIComponent(emp.id)}/documento?doc=${encodeURIComponent(id)}`); }
+        let r; try { r = await api('GET', `/api/tesis/${encodeURIComponent(eid)}/documento?doc=${encodeURIComponent(id)}`); }
+        catch (x) { await api('POST', `/api/tesis/${encodeURIComponent(eid)}/documentos/traer`, { doc: id }); r = await api('GET', `/api/tesis/${encodeURIComponent(eid)}/documento?doc=${encodeURIComponent(id)}`); }
+        if (!emp || emp.id !== eid || P.docsId !== eid) return;
         P.doc = r; P.sec = null; P.docsErr = '';
       } catch (x) { P.docsErr = x.status === 428 ? 'Para bajar documentos de la SEC hace falta tu contacto: ponlo en la pestaña Tesis anterior › configuración, o pídeselo a tu IA.' : x.message; }
       finally { P.cargando = ''; repintar(); }
     }
-    async function abrirSec(id) { P.cargando = 'doc'; repintar(); try { P.sec = await api('GET', `/api/tesis/${encodeURIComponent(emp.id)}/documento/seccion?doc=${encodeURIComponent(P.doc.doc.id)}&seccion=${encodeURIComponent(id)}&desde=1&n=120`); } catch (x) { P.docsErr = x.message; } finally { P.cargando = ''; repintar(); } }
+    async function abrirSec(id) { P.cargando = 'doc'; repintar(); const eid = emp.id, doc = P.doc; try { const r = await api('GET', `/api/tesis/${encodeURIComponent(eid)}/documento/seccion?doc=${encodeURIComponent(doc.doc.id)}&seccion=${encodeURIComponent(id)}&desde=1&n=120`); if (emp && emp.id === eid && P.doc === doc) P.sec = r; } catch (x) { P.docsErr = x.message; } finally { P.cargando = ''; repintar(); } }
     function pintarDocs(x) {
-      if (!P.docs || P.docsId !== emp.id) { x.innerHTML = '<div class="tz-vacio">Buscando sus documentos…</div>'; P.doc = null; P.sec = null; cargarDocs(); return; }
+      if (!P.docs || P.docsId !== emp.id) { x.innerHTML = '<div class="tz-vacio">Buscando sus documentos…</div>'; P.doc = null; P.sec = null; P.docs = null; cargarDocs(); return; }
       const err = P.docsErr ? `<div class="tz-nota">${esc(P.docsErr)}</div>` : '';
       if (P.sec && P.doc) {
         const d = P.doc.doc || {};
@@ -6189,7 +6202,7 @@ h4 .t2-ia,.t2-cxMf .t2-ia{white-space:nowrap;display:inline-block;vertical-align
     async function tesisHtml(ids) {
       const out = {};
       for (const id of ids) {
-        try { const t = abiertos.find((x) => x.id === id), e = t ? t.emp : await Almacen.leer(id); if (e && e.tesisDoc && e.tesisDoc.html && e.tesisDoc.html.replace(/<[^>]+>/g, '').trim()) out[id] = TZ.imprimible(e, t && t.emp === emp ? R : null, {}); } catch (x) { /* la que no abre no se incluye */ }
+        try { const t = abiertos.find((x) => x.id === id), e = t ? t.emp : await Almacen.leer(id); if (e && e.tesisDoc && e.tesisDoc.html && e.tesisDoc.html.replace(/<[^>]+>/g, '').trim()) out[id] = TZ.imprimible(e, t && t === tabAct ? TZV.rTuya(t) : null, {}); } catch (x) { /* la que no abre no se incluye */ }
       }
       return out;
     }
@@ -8497,7 +8510,7 @@ El programa es ${mw} (Python 3.9 o más nuevo, sin dependencias; en Mac o Linux 
     </div><div class="mf"><button class="k" data-accion="cerrarModal">Cancelar</button><button class="k on" data-accion="aplicarSug">Aplicar</button></div>`);
   }
   function verCalculo() {
-    const s = emp.sel, E = R.V.escenarios[s.escenario] || R.V.escenarios.Optimista, p = E.p, N = s.periodo === 10 ? 10 : 5, esc2 = emp.escala || 1;
+    const s = tzEmpVal(emp).sel, E = R.V.escenarios[s.escenario] || R.V.escenarios.Optimista, p = E.p, N = s.periodo === 10 ? 10 : 5, esc2 = emp.escala || 1;
     const m = E.metodos[s.metodo] || E.metodos.Dividend, iv = N === 10 ? m.iv10 : m.iv5, sm = N === 10 ? m.sm10 : m.sm5, tv = N === 10 ? E.tv10 : E.tv5, pvTv = N === 10 ? E.pvTv10 : E.pvTv5;
     const bk = s.inicial === 'Net Income' ? 'ni' : s.inicial === 'Free Cash Flow' ? 'fcf' : 'ni2', bn = { ni: 'Utilidad neta', fcf: 'Free cash flow', ni2: 'Ventas × margen' }[bk];
     const ua = +R.B.anios[R.B.anios.length - 1], flujo = s.metodo === 'Dividend' ? E.dv : s.metodo === 'Cash Flow' ? E.pv : null, porAcc = s.tipo !== 'Cashflows';
@@ -8571,7 +8584,7 @@ El programa es ${mw} (Python 3.9 o más nuevo, sin dependencias; en Mac o Linux 
     exportar1: () => { cerrarMenu(); if (emp) exportarIds([emp.id]); }, importar: () => { cerrarMenu(); $('#fImp').click(); },
     cerrarTab: () => { cerrarMenu(); cerrarTab(tabAct); }, borrar: () => { cerrarMenu(); if (emp) borrarIds([emp.id]); },
     tema: () => { aplicarTema(document.documentElement.dataset.modo === 'claro' ? 'oscuro' : 'claro'); if (emp) render(); },
-    cerrarModal: () => cerrarModal(), version: () => { if (emp) formVersion(); }, datos: () => { if (emp) formDatos(); },
+    cerrarModal: () => cerrarModal(), version: () => { if (!emp) return; if (TZV.activa()) { toast('Estás viendo la valuación de la IA: elige «Tuya» para guardar una versión de la tuya'); return; } formVersion(); }, datos: () => { if (emp) formDatos(); },
     traerSec: async () => {
       const b = $('#bSec'), m = $('#secEstado'), t = tabAct; if (!t || !b) return;
       b.disabled = true; m.className = 'estadoF on'; m.textContent = Almacen.auto ? 'Buscando los estados…' : 'Consultando la SEC…';

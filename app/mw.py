@@ -4334,7 +4334,8 @@ class ServidorMCP:
             self.tools["trimestres"] = self._tq.herramienta_mcp()
         self._tia = _modulo("tesis_ia") if self._tesis is not None else None  # --- tesis IA: sus herramientas, fuentes_buscar y el prompt
         if self._tia is not None and not all(hasattr(self._tia, k) for k in ("herramientas_todas", "ejecutar_mcp_mw", "contar_lectura",
-                                                                             "prompts_lista", "prompt_get", "INSTRUCCION_SERVIDOR")):
+                                                                             "prompts_lista", "prompt_get", "INSTRUCCION_SERVIDOR",
+                                                                             "hay_corrida_abierta", "MSG_INDEPENDIENTE")):
             self._tia = None  # uno a medias no engancha nada
         self._tia_nombres = set()
         if self._tia is not None:
@@ -4378,6 +4379,8 @@ class ServidorMCP:
             e, d = b.leer(a["id_o_ticker"])
             if a.get("incluir_tesis_y_notas") is not True:  # --- tesis IA: la tesis y las notas del dueño no salen si no las pide
                 d = {k: v for k, v in d.items() if k not in ("tesis", "tesisDoc", "notas")}
+            elif getattr(self, "_tia", None) is not None and self._tia.hay_corrida_abierta(b, d):  # --- tesis IA: con una corrida abierta, nunca
+                raise MWError(self._tia.MSG_INDEPENDIENTE, 409)
             return {"id": e["id"], "archivo": e["archivo"], "cuentas": calcular_cuentas(d), "analisis": d}
         if nombre in getattr(self, "_tia_nombres", ()):  # --- tesis IA: tesis_ia_* y fuentes_buscar (se protegen solas)
             return self._tia.ejecutar_mcp_mw(b, nombre, a)
