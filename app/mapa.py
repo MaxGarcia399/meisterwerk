@@ -11,8 +11,12 @@ Tres cosas viven aquí:
 Solo biblioteca estándar. Nunca inventa datos de mercado: lo que no se sabe va en None.
 """
 import bisect
+import collections
 import datetime
 import json
+import math
+import os
+import random
 import sys
 import threading
 import time
@@ -26,6 +30,17 @@ PERIODOS = ("1D", "1S", "1M", "3M", "6M", "YTD", "1A", "3A", "5A", "10A")
 YAHOO_BUSCAR = "https://query2.finance.yahoo.com/v1/finance/search?q=%s&quotesCount=%d&newsCount=0"
 DIAS_PERFIL = 30            # el perfil se vuelve a pedir, como mucho, una vez al mes
 CASI = 15.0                 # «casi»: al precio le falta 15 % o menos para llegar a tu compra
+# Pulso (precios lo más en vivo posible): mientras alguien mira y alguna bolsa está abierta, una consulta por cada 20
+# símbolos trae el precio de todos. La cotización completa de cada ticker (moneda, estado, nombre) baja a metadatos.
+PULSO = 5                   # s entre pulsos (lo más seguido)
+MIRANDO = 60                # s que dura «alguien mirando» después de la última petición del mapa o la terminal
+META_PULSO = 120            # s mínimos entre cotizaciones completas de un ticker que el pulso ya mantiene al día
+TECHO = 30                  # consultas a Yahoo por minuto, sumando todo; si se llega, el pulso se alarga
+RESERVA_META = 6            # de esas 30, las que el pulso deja libres para cotizaciones completas
+LOTE_PULSO = 20             # símbolos por consulta del pulso (lo más que acepta Yahoo)
+REINTENTO_RED = 60          # s para volver a probar el pulso si falló por la red (mientras, uno por uno)
+REINTENTO_RARO = 900        # … y si respondió algo raro (4xx o un formato que no se entiende)
+SIMULA = 0.003              # simulador (MW_PRECIOS_SIMULADOS=1, solo pruebas): ±0.3 % sobre la última cotización real
 PESADAS = ("precios", "preciosMes", "cambioMes", "seriesCotizacionAnteriores", "notas", "historial", "trimestral", "trimestres")
 
 # Sectores de Yahoo Finance (los 11 que usa) en español.
@@ -139,16 +154,43 @@ class Vivo:
         self._tareas = {}     # clave → función (historia, perfiles); se corren de pocas en pocas
         self._hilo = None
         self._ultimas = []
+        # --- pulso (vivo v1)
+        self.reloj = None               # pruebas: una función que da la hora en segundos (None = time.time)
+        self.auto_pulso = True          # pruebas: False para mover el pulso a mano con vuelta_pulso()
+        self.simulado = os.environ.get("MW_PRECIOS_SIMULADOS", "").strip() == "1"   # solo pruebas; apagado por defecto
+        self._seguidos = ((), ())       # (principales, acompañantes) que alguien está mirando
+        self._mirando = 0.0             # cuándo pidió algo por última vez el mapa o la terminal
+        self._hilo_pulso = None
+        self._parar = threading.Event()
+        self._ult_pulso = -1e18
+        self._intervalo = float(PULSO)  # cada cuánto toca el pulso ahora (se alarga si hace falta para no pasar del techo)
+        self._k = 0                     # consultas por pulso (una por cada 20 símbolos)
+        self._spark = {"ok": None, "t": 0.0, "espera": 0.0, "aviso": ""}
+        self._pulsado = {}              # ticker → cuándo lo puso al día el pulso
+        self._cambio = {}               # ticker → cuándo cambió su precio, previo u hora (epoch ms)
+        self._sim = {}                  # ticker → (epoch ms, cotización inventada por el simulador)
+        self._uso = collections.deque()       # cuándo salió cada consulta de este Vivo a Yahoo (último minuto)
+        self._uso_meta = collections.deque()  # … las de cotizaciones completas que solo refrescan
+        self._ver = 0                   # sube con cada precio nuevo (la terminal espera a que suba)
+        self._azar = random.Random()
+
+    def _ahora(self):
+        return (self.reloj or time.time)()
 
     # ---------- cotizaciones
-    def _ttl(self, q):
+    def _ttl(self, q, t=None, ahora=None):
         if not isinstance(q, dict) or "error" in q:
             return 600 if isinstance(q, dict) and not q.get("red") else 90
         m = _mw()
         try:
-            return m.ttl_precio(q) if m is not None else 60
+            ttl = m.ttl_precio(q, ahora) if m is not None else 60
         except Exception:  # noqa: BLE001
-            return 60
+            ttl = 60
+        # el pulso mantiene al día el precio: la cotización completa solo trae metadatos (moneda, estado, nombre)
+        if t is not None and ahora is not None and q.get("estado_mercado") == "abierto" and \
+                ahora - self._pulsado.get(t, -1e18) < max(30.0, 3 * self._intervalo):
+            return max(ttl, META_PULSO)
+        return ttl
 
     def cot(self, ticker):
         """La última cotización buena de un ticker ({precio, moneda, previo…}) o None. Si el último intento falló
@@ -171,7 +213,7 @@ class Vivo:
 
     def pedir(self, tickers, pistas=None):
         """Encarga las cotizaciones que falten o ya estén viejas. No espera."""
-        ahora = time.time()
+        ahora = self._ahora()
         with self._lock:
             for t in tickers:
                 t = str(t or "").strip().upper()
@@ -181,17 +223,32 @@ class Vivo:
                 if isinstance(p, dict) and (p.get("nombre") or p.get("moneda")):
                     self._pistas[t] = {"nombre": p.get("nombre") or None, "moneda": p.get("moneda") or None}
                 u = self._ult.get(t)
-                if (u is None or ahora - u[0] >= self._ttl(u[1])) and t not in self._cola:
+                if (u is None or ahora - u[0] >= self._ttl(u[1], t, ahora)) and t not in self._cola:
                     self._cola.append(t)
         self._arrancar()
 
     def poner(self, ticker, q):
         """Guarda una cotización ya obtenida (la usa el propio hilo y las pruebas)."""
         t = str(ticker).upper()
+        ahora = self._ahora()
         with self._lock:
-            self._ult[t] = (time.time(), q if isinstance(q, dict) else {"error": "sin respuesta"})
+            self._ult[t] = (ahora, q if isinstance(q, dict) else {"error": "sin respuesta"})
             if isinstance(q, dict) and "error" not in q and ok(q.get("precio")) and q["precio"] > 0:
-                self._bueno[t] = (time.time(), q)
+                viejo = self._bueno.get(t)
+                self._bueno[t] = (ahora, q)
+                self._marcar(t, viejo[1] if viejo else None, q, ahora)
+
+    def _marcar(self, t, viejo, nuevo, ahora):
+        """Anota cuándo cambió lo que se ve de un ticker (para /api/mapa/precios?desde=…). Con el candado tomado."""
+        clave = lambda q: (q.get("precio"), q.get("previo"), q.get("hora"), q.get("moneda")) if isinstance(q, dict) else None
+        if clave(viejo) != clave(nuevo):
+            self._cambio[t] = int(ahora * 1000)
+            self._ver += 1
+
+    def version(self):
+        """Un número que sube cada vez que llega un precio distinto (sirve para esperar sin preguntar a cada rato)."""
+        with self._lock:
+            return self._ver
 
     def _lote(self, tickers):
         p = self.precios
@@ -215,6 +272,236 @@ class Vivo:
             self.poner(t, res.get(t) or {"error": "sin respuesta"})
         with self._lock:
             self._ultimas = [res.get(t) for t in tickers]
+        self._arrancar_pulso()          # llegó una bolsa abierta y alguien mira: arranca el pulso
+
+    # ---------- pulso: todos los tickers seguidos con pocas consultas (vivo v1)
+    def mirar(self, principales, acompanantes=()):
+        """Alguien (el mapa del navegador, la terminal) está mirando estos tickers. Mientras siga mirando (vuelve a pedir
+        antes de MIRANDO s) y la bolsa de alguno de los `principales` esté abierta, el pulso trae a todos juntos cada
+        PULSO s. Los `acompanantes` (tipos de cambio, índices) van en el mismo pulso, pero no lo encienden: el dólar
+        cotiza casi siempre y con él el pulso no pararía nunca."""
+        norm = lambda l: tuple(dict.fromkeys(str(x or "").strip().upper() for x in l if str(x or "").strip()))
+        with self._lock:
+            self._seguidos = (norm(principales), norm(acompanantes))
+            self._mirando = self._ahora()
+            self._parar.clear()
+        self._arrancar_pulso()
+
+    def parar(self):
+        """Apaga el pulso ya (al cerrar, o en pruebas). Vuelve a encenderse con mirar()."""
+        with self._lock:
+            self._mirando = 0.0
+        self._parar.set()
+
+    def _debe_pulsar(self, ahora):
+        """¿Toca pulso? Alguien mira y alguna bolsa de los principales está abierta (o el simulador). Con candado."""
+        princ = self._seguidos[0]
+        if not princ or ahora - self._mirando > MIRANDO:
+            return False
+        if self.simulado:
+            return any(t in self._bueno for t in princ)
+        if not hasattr(self.precios, "pulso"):
+            return False
+        return any((self._bueno.get(t) or (0, {}))[1].get("estado_mercado") == "abierto" for t in princ)
+
+    def _spark_sano(self, ahora):
+        s = self._spark
+        return s["ok"] is not False or ahora >= s["t"] + s["espera"]
+
+    def _pulso_en_marcha(self, ahora):
+        return self._debe_pulsar(ahora) and (self.simulado or self._spark_sano(ahora))
+
+    def estado_pulso(self):
+        """{modo, cada, aviso}. modo: «lotes» (el pulso de Yahoo trae todo junto), «uno_por_uno» (el pulso falló:
+        se sigue como antes, una consulta por ticker; `aviso` dice por qué), «simulado» o «apagado» (nadie mira o
+        todas las bolsas están cerradas)."""
+        ahora = self._ahora()
+        with self._lock:
+            if not self._debe_pulsar(ahora):
+                modo = "apagado"
+            elif self.simulado:
+                modo = "simulado"
+            else:
+                modo = "lotes" if self._spark_sano(ahora) else "uno_por_uno"
+            return {"modo": modo, "cada": round(self._intervalo, 1) if modo in ("lotes", "simulado") else None,
+                    "aviso": self._spark["aviso"] if modo == "uno_por_uno" else ""}
+
+    def _arrancar_pulso(self):
+        if not self.auto_pulso:
+            return
+        with self._lock:
+            if self._hilo_pulso is not None and self._hilo_pulso.is_alive():
+                return
+            if not self._debe_pulsar(self._ahora()):
+                return
+            self._hilo_pulso = threading.Thread(target=self._pulsar, name="mw-pulso", daemon=True)
+            self._hilo_pulso.start()
+
+    def _pulsar(self):
+        yo = threading.current_thread()
+        while True:
+            try:
+                espera = self.vuelta_pulso()
+            except Exception:  # noqa: BLE001 — el pulso nunca tumba nada: se reintenta más tarde
+                espera = float(REINTENTO_RED)
+            if espera is None or self._parar.wait(max(0.2, espera)):
+                with self._lock:
+                    if self._hilo_pulso is yo:
+                        self._hilo_pulso = None
+                return
+
+    # cupo: no más de TECHO consultas a Yahoo por minuto, sumando todo
+    def _contar(self, n, ahora, meta=False):
+        with self._lock:
+            for _ in range(max(0, int(n))):
+                self._uso.append(ahora)
+                if meta:
+                    self._uso_meta.append(ahora)
+
+    def _usados(self, ahora):
+        """Consultas a Yahoo del último minuto: las de este Vivo o, si la fuente las cuenta, todas (historia, la app…)."""
+        with self._lock:
+            for d in (self._uso, self._uso_meta):
+                while d and d[0] <= ahora - 60:
+                    d.popleft()
+            propias = len(self._uso)
+        f = getattr(self.precios, "uso_yahoo", None)
+        try:
+            fuente = int(f()) if callable(f) else 0
+        except Exception:  # noqa: BLE001
+            fuente = 0
+        return max(propias, fuente)
+
+    def _libre_en(self, ahora, sobran):
+        """En cuántos segundos se libera el cupo para `sobran` consultas más."""
+        with self._lock:
+            if 0 < sobran <= len(self._uso):
+                return max(0.5, min(60.0, self._uso[sobran - 1] + 60 - ahora + 0.05))
+        return 2.0
+
+    def _cupo_refrescos(self, ahora):
+        """Cuántas cotizaciones completas que solo refrescan (el ticker ya tiene precio) caben ahora. Con el pulso en
+        marcha usan solo lo que el pulso deja (≥ RESERVA_META por minuto): así entre los dos no pasan de TECHO."""
+        libre = TECHO - self._usados(ahora)
+        with self._lock:
+            if self._k and not self.simulado and self._pulso_en_marcha(ahora):
+                libre = min(libre, int(TECHO - 60.0 * self._k / self._intervalo + 1e-6) - len(self._uso_meta))
+        return max(0, libre)
+
+    def _con_cupo(self, lote):
+        """Lo nuevo sale siempre (la primera cotización de cada ticker: sin ella no hay nada que mostrar); lo que solo
+        se refresca respeta el techo: lo que no cabe se queda con su cotización y se vuelve a pedir en la siguiente vuelta."""
+        ahora = self._ahora()
+        with self._lock:
+            nuevos = [t for t in lote if t not in self._bueno]
+            refr = sorted((t for t in lote if t in self._bueno), key=lambda t: (self._ult.get(t) or (0.0,))[0])
+        if refr:
+            refr = refr[:self._cupo_refrescos(ahora)]
+            self._contar(len(refr), ahora, meta=True)
+        self._contar(len(nuevos), ahora)
+        return nuevos + refr
+
+    def vuelta_pulso(self):
+        """Un paso del pulso: encarga las cotizaciones completas que toquen y, si ya es hora y hay cupo, trae el precio
+        de todos los seguidos con una consulta por cada 20. Devuelve en cuántos segundos dar el siguiente paso, o None
+        si ya nadie mira o todas las bolsas están cerradas (entonces el pulso se apaga hasta el siguiente mirar())."""
+        ahora = self._ahora()
+        with self._lock:
+            if not self._debe_pulsar(ahora):
+                if self._hilo_pulso is threading.current_thread():
+                    self._hilo_pulso = None
+                return None
+            princ, acomp = self._seguidos
+            todos = list(dict.fromkeys(princ + acomp))
+        self.pedir(todos)       # metadatos cada META_PULSO s; si el pulso falla, el camino de siempre (uno por uno)
+        if self.simulado:
+            self._simular(princ, ahora)
+            self._intervalo = float(PULSO)
+            return float(PULSO)
+        with self._lock:
+            bases = {t: self._bueno[t][1] for t in todos if t in self._bueno and ok(self._bueno[t][1].get("divisor"))}
+            k = -(-len({str(b.get("ticker") or t).upper() for t, b in bases.items()}) // LOTE_PULSO)
+            self._k = k
+            # el pulso usa a lo más TECHO − RESERVA_META consultas por minuto: con muchos símbolos, se alarga
+            self._intervalo = max(float(PULSO), 60.0 * k / (TECHO - RESERVA_META)) if k else float(PULSO)
+            intervalo, sp = self._intervalo, dict(self._spark)
+        if not k:
+            return intervalo                        # las bases todavía no llegan (vienen por el camino de siempre)
+        if sp["ok"] is False and ahora < sp["t"] + sp["espera"]:
+            return max(1.0, min(float(REINTENTO_RED), sp["t"] + sp["espera"] - ahora))
+        falta = self._ult_pulso + intervalo - ahora
+        if falta > 0.05:
+            return falta
+        usados = self._usados(ahora)
+        if usados + k > TECHO:                      # se llegó al techo: el pulso espera a que haya cupo
+            return self._libre_en(ahora, usados + k - TECHO)
+        self._ult_pulso = ahora
+        self._contar(k, ahora)
+        try:
+            res = self.precios.pulso(list(bases), bases)
+        except Exception as e:  # noqa: BLE001 — sin pulso se sigue uno por uno, y se dice
+            red = type(e).__name__ == "ErrorRed"
+            espera = float(REINTENTO_RED if red else REINTENTO_RARO)
+            try:
+                espera = max(espera, float(self.precios._en_pausa()))
+            except Exception:  # noqa: BLE001
+                pass
+            with self._lock:
+                self._spark = {"ok": False, "t": ahora, "espera": espera,
+                               "aviso": "El pulso de precios no respondió (%s): sigo con una consulta por empresa." % str(getattr(e, "mensaje", e)).rstrip(".")}
+            return max(1.0, min(float(REINTENTO_RED), espera))
+        with self._lock:
+            for t, q in (res or {}).items():
+                t = str(t).upper()
+                if isinstance(q, dict) and "error" not in q and ok(q.get("precio")) and q["precio"] > 0:
+                    self._poner_pulso(t, q, ahora)
+            self._spark = {"ok": True, "t": ahora, "espera": 0.0, "aviso": ""}
+        return intervalo
+
+    def _poner_pulso(self, t, q, ahora):
+        """Guarda lo que trajo el pulso. Si cambió la sesión (abrió o cerró), la cotización completa se pide ya para
+        traer lo demás (pre/post, la siguiente apertura). Con el candado tomado."""
+        viejo = self._bueno.get(t)
+        u = self._ult.get(t)
+        cuando = u[0] if u else 0.0
+        # solo entre dos pulsos: si la cotización completa y el pulso no coinciden, manda la siguiente completa (no se insiste)
+        de_pulso = self._pulsado.get(t, -1e18) >= cuando
+        if de_pulso and (viejo[1] if viejo else {}).get("estado_mercado") != q.get("estado_mercado"):
+            cuando = -1e18
+        self._ult[t] = (cuando, q)
+        self._bueno[t] = (ahora, q)
+        self._pulsado[t] = ahora
+        self._marcar(t, viejo[1] if viejo else None, q, ahora)
+
+    def _simular(self, principales, ahora):
+        """Simulador (solo pruebas): ±SIMULA sobre la última cotización REAL, con la hora de ahora. Vive aparte: no lo
+        ven las valuaciones, la cartera ni los impuestos, solo /api/mapa/precios (con simulado: true)."""
+        ms = int(ahora * 1000)
+        with self._lock:
+            for t in principales:
+                b = self._bueno.get(t)
+                if not b:
+                    continue
+                real = b[1]
+                f = 1 + self._azar.uniform(-SIMULA, SIMULA)
+                tz = None
+                try:
+                    tz = datetime.datetime.fromisoformat(str(real.get("hora"))).tzinfo
+                except (ValueError, TypeError):
+                    pass
+                self._sim[t] = (ms, dict(real, precio=round(real["precio"] * f, 6), simulado=True, hora_ts=int(ahora),
+                                         hora=datetime.datetime.fromtimestamp(ahora, tz=tz or datetime.timezone.utc).isoformat(timespec="minutes")))
+            self._ver += 1
+
+    def cot_viva(self, ticker):
+        """(cotización, cuándo cambió en epoch ms) para la ruta ligera; con el simulador, la inventada."""
+        t = str(ticker or "").strip().upper()
+        with self._lock:
+            if self.simulado and t in self._sim:
+                ms, q = self._sim[t]
+                return dict(q), max(ms, self._cambio.get(t, 0))
+            cambio = self._cambio.get(t)
+        return self.cot(t), cambio
 
     def fx(self, de, a):
         """Unidades de `a` por 1 de `de`, con el último tipo de cambio de mercado conocido; None si no se sabe."""
@@ -354,7 +641,9 @@ class Vivo:
                     return
             try:
                 if lote:
-                    self._lote(lote)
+                    lote = self._con_cupo(lote)       # el techo de consultas por minuto (vivo v1)
+                    if lote:
+                        self._lote(lote)
                 else:
                     def una(par):
                         try:
@@ -384,12 +673,20 @@ class Vivo:
             time.sleep(0.02)
 
     def siguiente(self):
-        """En cuántos segundos conviene volver a preguntar."""
+        """En cuántos segundos conviene volver a preguntar: lo que dure el pulso (5 s) si alguien mira y hay una bolsa
+        abierta; si no, lo que diga la fuente (60 s en pre o post, hasta 5 min con todo cerrado). Mientras falten
+        precios que todavía no llegan nunca, 2 s (lo que solo se refresca no cuenta: el pulso ya lo mantiene)."""
+        ahora = self._ahora()
+        with self._lock:
+            if self._pulso_en_marcha(ahora) and not any(t not in self._bueno for t in self._cola):
+                return max(1, int(math.ceil(self._intervalo - 1e-9)))
         if self.pendientes():
             return 2
         p = self.precios
         with self._lock:
-            ult = [u[1] for u in self._ult.values()]
+            # si alguien mira, cuentan sus bolsas (el dólar cotiza casi siempre: no debe marcar el ritmo de la noche)
+            princ = self._seguidos[0] if ahora - self._mirando <= MIRANDO else ()
+            ult = [self._ult[t][1] for t in princ if t in self._ult] or [u[1] for u in self._ult.values()]
         if hasattr(p, "siguiente") and ult:
             try:
                 return int(p.siguiente(ult))
@@ -558,6 +855,8 @@ class Mapa:
         self._lock = threading.RLock()
         self._an = {}            # id → (mtime, datos fijos)
         self._perfil_falla = {}  # id → cuándo falló (para no insistir)
+        self._idx = None         # [(id, ticker, símbolo con que cotiza)] de la última vuelta (para /api/mapa/precios)
+        self._acomp = ()         # tipos de cambio que usó esa vuelta (van en el pulso)
 
     # ---------- lo que sale del archivo del análisis (se calcula una vez por versión del archivo)
     def _fijos(self, ent):
@@ -790,5 +1089,84 @@ class Mapa:
                 v.encargar(("perfil", ent["id"]), (lambda i=ent["id"], cu=cap_usd: self._actualizar_perfil(i, cu)))
         v.pedir([x for x in fxs if x])
         v.pedir_historia(hist)
-        return {"hora": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds"), "siguiente": v.siguiente(),
+        acomp = tuple(sorted(x for x in fxs if x))
+        with self._lock:
+            self._idx = [(ent["id"], ent.get("ticker") or "", d["cotiza"]) for ent, d in base if d["cotiza"]]
+            self._acomp = acomp
+        v.mirar(pedir, acomp)           # alguien mira el mapa: con una bolsa abierta, el pulso lo mantiene al día
+        # el mapa completo sigue a su ritmo de siempre (≥ 15 s); lo de cada pocos segundos va por /api/mapa/precios
+        sig = 2 if v.pendientes() else max(15, v.siguiente())
+        return {"hora": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds"), "siguiente": sig,
                 "pendientes": v.pendientes(), "periodos": per, "filas": filas, "moneda_local": local, "margen_venta": margen, "casi_pct": CASI}
+
+    # ---------- lo ligero: solo precios (GET /api/mapa/precios)
+    def cotizadas(self):
+        """([(id, ticker, símbolo con que cotiza)], tipos de cambio) de la última vuelta del mapa. Si todavía no hubo
+        vuelta, se arma una vez con lo fijo de cada análisis (sin valuar nada)."""
+        with self._lock:
+            if self._idx is not None:
+                return list(self._idx), tuple(self._acomp)
+        idx = []
+        for ent in self.bib.escanear()[1]:
+            try:
+                d = self._fijos(ent)
+            except Exception:  # noqa: BLE001
+                continue
+            if d["cotiza"]:
+                idx.append((ent["id"], ent.get("ticker") or "", d["cotiza"]))
+        with self._lock:
+            if self._idx is None:
+                self._idx = idx
+            return list(self._idx), tuple(self._acomp)
+
+    def precios_vivos(self, desde=None):
+        """Lo mínimo para mover el mapa entre una vuelta y otra: {hora (epoch ms), siguiente, mercado, precios: {id:
+        {ticker, precio, perf1D, hora, retraso_min}}, simulado, pulso}. Con `desde` (la `hora` de la respuesta anterior)
+        solo lo que cambió desde entonces. Cuesta milisegundos: no valúa, no lee archivos ni calcula históricos (eso
+        sigue en filas()). `perf1D` es contra el cierre anterior, como en el mapa; `retraso_min`, cuántos minutos tiene
+        el precio con la bolsa abierta si pasan de 10 (bolsas con datos diferidos), si no 0."""
+        v = self.vivo
+        ahora = v._ahora()
+        hora = int(ahora * 1000)    # se toma ANTES de leer: lo que cambie mientras tanto también sale en la siguiente
+        idx, acomp = self.cotizadas()
+        simbolos = list(dict.fromkeys(c for _, _, c in idx))
+        v.mirar(simbolos, acomp)
+        v.pedir(simbolos + list(acomp))
+        precios, estados = {}, []
+        for ident, ticker, cot in idx:
+            q, cuando = v.cot_viva(cot)
+            if not q or not ok(q.get("precio")) or q["precio"] <= 0:
+                continue
+            estados.append(q.get("estado_mercado"))
+            if desde is not None and (cuando is None or cuando < desde):
+                continue
+            sim = str(q.get("ticker_usado") or cot).upper()
+            p = q["precio"]
+            precios[ident] = {"ticker": ticker or cot, "precio": p,
+                              "perf1D": rendimientos(v, sim, p, q.get("previo"), ("1D",))["1D"],
+                              "hora": q.get("hora") or "", "retraso_min": retraso_min(q, ahora)}
+        return {"hora": hora, "siguiente": v.siguiente(), "mercado": mercado_junto(estados), "precios": precios,
+                "simulado": bool(v.simulado), "pulso": v.estado_pulso()}
+
+
+def retraso_min(q, ahora=None):
+    """Con la bolsa abierta, los minutos que tiene el precio si pasan de 10 (bolsas con datos diferidos, p. ej. la BMV
+    en Yahoo); si no, 0. Sirve para decir la verdad en la pantalla («precio de hace 20 min»)."""
+    if not isinstance(q, dict) or q.get("estado_mercado") != "abierto":
+        return 0
+    ts = q.get("hora_ts")
+    if not ok(ts):
+        try:
+            ts = datetime.datetime.fromisoformat(str(q.get("hora"))).timestamp()
+        except (ValueError, TypeError, OverflowError):
+            return 0
+    m = ((time.time() if ahora is None else ahora) - ts) / 60.0
+    return int(round(m)) if m > 10 else 0
+
+
+def mercado_junto(estados):
+    """«abierto», «pre», «post» o «cerrado» si todas las bolsas están igual; «mixto» si no; None si no se sabe."""
+    vistos = {e for e in estados if e}
+    if not vistos:
+        return None
+    return vistos.pop() if len(vistos) == 1 else "mixto"

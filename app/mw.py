@@ -37,7 +37,7 @@ from datetime import date, datetime, timedelta, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 VERSION = "1"
-VERSION_APP = "1.6.1"  # versión de Meisterwerk que ve la gente (la de arriba es la del formato)
+VERSION_APP = "1.7"  # versión de Meisterwerk que ve la gente (la de arriba es la del formato)
 EXT = ".mwk.json"
 MAX_VERSIONES = 10
 PUERTO = 8765
@@ -1538,6 +1538,8 @@ class Biblioteca:
 
 UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36"
 YAHOO = "https://query1.finance.yahoo.com/v8/finance/chart/%s?range=%s&interval=%s"
+YAHOO_SPARK = "https://query1.finance.yahoo.com/v8/finance/spark?symbols=%s&range=1d&interval=1m"  # --- vivo v1: muchos símbolos por consulta
+LOTE_SPARK = 20  # lo más que acepta Yahoo por consulta (con 21 responde 400)
 STOOQ = "https://stooq.com/q/l/?s=%s&f=sd2t2c&h&e=csv"
 
 # --- precios v17: resolución de símbolo, FT y cierres mensuales
@@ -1619,6 +1621,117 @@ def ttl_precio(q, ahora=None):
     return TTL_DUDA
 
 
+# --- vivo v1: pulso por lotes (spark de Yahoo)
+def leer_spark(d):
+    """La respuesta del spark de Yahoo → {SÍMBOLO: {cierre, ts, previo, inicio, fin}}, sin dividir (GBp sigue en peniques:
+    el divisor sale de la cotización completa). `cierre` es el último cierre no nulo y `ts` su hora (segundos Unix);
+    `inicio` y `fin`, la sesión normal que informa la fuente. Entiende la forma de hoy ({símbolo: {timestamp, close,
+    previousClose, start, end…}}) y la anterior ({spark: {result: [{symbol, response: [{meta, timestamp, indicators}]}]}}).
+    Un símbolo que la fuente no conoce simplemente no viene. Lanza _FallaRed si la respuesta no es ninguna de las dos."""
+    def raro(msg):
+        e = _FallaRed(msg)
+        e.formato = True
+        return e
+
+    if not isinstance(d, dict):
+        raise raro("el pulso respondió en un formato que no conozco")
+    items = []
+    if "spark" in d:
+        sp = d.get("spark") if isinstance(d.get("spark"), dict) else {}
+        res = sp.get("result")
+        if not isinstance(res, list):
+            err = sp.get("error") if isinstance(sp.get("error"), dict) else {}
+            raise raro("el pulso respondió: %s" % (err.get("description") or err.get("code") or "sin datos"))
+        for r in res:
+            resp = (r.get("response") or [None])[0] if isinstance(r, dict) and isinstance(r.get("response"), list) else None
+            if not isinstance(resp, dict):
+                continue
+            meta = resp.get("meta") if isinstance(resp.get("meta"), dict) else {}
+            ctp = meta.get("currentTradingPeriod") if isinstance(meta.get("currentTradingPeriod"), dict) else {}
+            reg = ctp.get("regular") if isinstance(ctp.get("regular"), dict) else {}
+            q = (((resp.get("indicators") or {}).get("quote")) or [{}])[0] or {}
+            items.append((r.get("symbol") or meta.get("symbol"), {
+                "timestamp": resp.get("timestamp"), "close": q.get("close") if isinstance(q, dict) else None,
+                "chartPreviousClose": meta.get("chartPreviousClose"), "previousClose": meta.get("previousClose"),
+                "start": reg.get("start"), "end": reg.get("end")}))
+    else:
+        items = [(k, v) for k, v in d.items() if isinstance(v, dict) and ("close" in v or "timestamp" in v)]
+        if d and not items:
+            raise raro("el pulso respondió en un formato que no conozco")
+    out = {}
+    for sim, v in items:
+        ts, cl = v.get("timestamp"), v.get("close")
+        if not sim or not isinstance(ts, list) or not isinstance(cl, list):
+            continue
+        ult = None
+        for s, c in zip(reversed(ts[:len(cl)]), reversed(cl[:len(ts)])):
+            if es_num(s) and es_num(c) and c > 0:
+                ult = (s, c)
+                break
+        if ult is None:
+            continue
+        prev = v.get("chartPreviousClose") if es_num(v.get("chartPreviousClose")) else v.get("previousClose")
+        out[str(v.get("symbol") or sim).strip().upper()] = {
+            "cierre": float(ult[1]), "ts": int(ult[0]), "previo": float(prev) if es_num(prev) else None,
+            "inicio": int(v["start"]) if es_num(v.get("start")) else None, "fin": int(v["end"]) if es_num(v.get("end")) else None}
+    return out
+
+
+def _zona_de(hora):
+    """La zona horaria de una hora ISO («2026-12-02T15:00-05:00»); UTC si no trae."""
+    try:
+        z = datetime.fromisoformat(str(hora)).tzinfo
+        return z or timezone.utc
+    except (ValueError, TypeError):
+        return timezone.utc
+
+
+def aplicar_pulso(base, s, ahora=None):
+    """La última cotización completa `base` puesta al día con un pulso `s` (de leer_spark): precio, previo y hora del
+    último cierre, y el estado de la sesión (abierta si ahora cae en la sesión que informa el pulso, o si hubo una
+    operación hace menos de 3 minutos, como en mercado_de). La moneda, el nombre, la zona y el divisor (GBp → GBP)
+    son los de la base; pre y post no los dice el pulso: se conservan. None si el pulso no trae precio."""
+    if not isinstance(base, dict) or not isinstance(s, dict) or not es_num(s.get("cierre")) or not es_num(s.get("ts")) or s["cierre"] <= 0:
+        return None
+    ahora = time.time() if ahora is None else ahora
+    div = base.get("divisor") if es_num(base.get("divisor")) and base.get("divisor") > 0 else 1
+    q = {k: v for k, v in base.items() if k not in ("viejo", "simulado")}
+    ts = int(s["ts"])
+    ini, fin = s.get("inicio"), s.get("fin")
+    sesion = es_num(ini) and es_num(fin) and fin > ini
+    antes_ts = base.get("hora_ts") if es_num(base.get("hora_ts")) else None
+    # El pulso trae barras de un minuto: la última puede empezar ANTES que la última operación que ya dio la cotización
+    # completa (Tokio en su pausa: barra 11:29, operación 11:30); entonces manda la completa. Si la fuente cree que la
+    # sesión ya acabó, pega el último punto al fin de la sesión aunque siga operando (México: una hora antes): ese
+    # punto sí es el precio de ahora, pero su hora no; se deja la hora que ya se sabía.
+    pegado = sesion and ts >= fin and ahora > fin
+    if antes_ts is None or ts >= antes_ts or pegado:
+        q["precio"] = _num(round(s["cierre"] / div, 6))
+        if antes_ts is None or ts >= antes_ts:
+            q["hora"] = datetime.fromtimestamp(ts, tz=_zona_de(base.get("hora"))).isoformat(timespec="minutes")
+            q["hora_ts"] = ts
+    if es_num(s.get("previo")) and s["previo"] > 0:
+        q["previo"] = _num(round(s["previo"] / div, 6))
+    if es_num(base.get("precio")) and es_num(q.get("precio")) and abs(q["precio"] - base["precio"]) > 1e-9:
+        q["movio_ts"] = ahora                         # el pulso vio moverse el precio
+    ultima = max(ts, antes_ts or ts)
+    antes = base.get("estado_mercado")
+    if (sesion and ini <= ahora < fin) or 0 <= ahora - ultima < 180:
+        estado = "abierto"
+    elif antes == "abierto" and es_num(q.get("movio_ts")) and 0 <= ahora - q["movio_ts"] < 180:
+        estado = "abierto"                            # se sigue operando aunque la fuente diga que su sesión acabó
+    elif antes in ("pre", "post"):
+        estado = antes                                # pre y post no los dice el pulso
+    else:
+        estado = "cerrado" if sesion else antes
+    q["estado_mercado"] = estado
+    if estado == "abierto" and sesion and ini <= ahora < fin:
+        q["abre"], q["cierra"] = int(ini), int(fin)
+    q["fresco"] = bool(estado == "abierto" and (not sesion or ultima >= ini))
+    q["fuente"] = "yahoo"
+    return q
+
+
 def precios_varios(precios, tickers, monedas=None, nombres=None):
     """Para la ruta /api/precios: varias cotizaciones de una vez. `monedas` (comas) y `nombres` (barras |) van en
     el mismo orden que los tickers y sirven de pista para encontrar el símbolo. También sirve con fuentes de prueba."""
@@ -1669,6 +1782,7 @@ class Precios:
         self._cache = {}
         self._pausa = {}    # fuente → (hasta cuándo no se le pregunta, cuántas veces seguidas pidió calma)
         self._fallos = 0    # vueltas seguidas en que ninguna fuente respondió
+        self._uso = []      # cuándo salió cada consulta a Yahoo (último minuto): el pulso no pasa del techo
 
     def _en_pausa(self, host=None):
         """Segundos que faltan de pausa (de una fuente, o la más larga de todas)."""
@@ -1677,10 +1791,29 @@ class Precios:
             hasta = pausas.get(host, (0, 0))[0] if host else max([v[0] for v in pausas.values()] or [0])
         return max(0, hasta - time.time())
 
+    def uso_yahoo(self, segundos=60):
+        """Cuántas consultas salieron a Yahoo en los últimos `segundos` (todas: precios, pulso, historia, perfiles)."""
+        with self._lock:
+            uso = getattr(self, "_uso", None)
+            if uso is None:
+                return 0
+            limite = time.time() - 60
+            while uso and uso[0] <= limite:
+                uso.pop(0)
+            desde = time.time() - segundos
+            return sum(1 for t in uso if t > desde)
+
     def _get(self, url):  # --- precios v18: en vivo
         host = urllib.parse.urlsplit(url).netloc
         if self._en_pausa(host) > 0:
             raise _FallaRed("en pausa %d s porque pidió menos consultas" % self._en_pausa(host))
+        if "yahoo." in host:  # --- vivo v1: se cuenta lo que de verdad sale a Yahoo
+            with self._lock:
+                if getattr(self, "_uso", None) is None:
+                    self._uso = []
+                self._uso.append(time.time())
+                if len(self._uso) > 2000:
+                    del self._uso[:1000]
         req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": "application/json,text/csv,*/*"})
         try:
             with urllib.request.urlopen(req, timeout=self.timeout) as r:
@@ -1693,13 +1826,15 @@ class Precios:
             e.close()
             if e.code == 404:
                 raise _SinDatos("no conoce el ticker")
-            if e.code in (429, 999):  # demasiadas consultas: se deja descansar a esa fuente, cada vez más
+            if e.code in (429, 403, 999):  # demasiadas consultas (o la fuente nos frena): se la deja descansar, cada vez más
                 with self._lock:
                     if not hasattr(self, "_pausa"):
                         self._pausa = {}
                     n = self._pausa.get(host, (0, 0))[1] + 1
                     self._pausa[host] = (time.time() + min(600, 30 * 2 ** (n - 1)), n)
-            raise _FallaRed("respondió HTTP %d" % e.code)
+            falla = _FallaRed("respondió HTTP %d" % e.code)
+            falla.codigo = e.code
+            raise falla
         except urllib.error.URLError as e:
             raise _FallaRed("sin conexión (%s)" % getattr(e, "reason", e))
         except (socket.timeout, TimeoutError):
@@ -1742,7 +1877,9 @@ class Precios:
             off = meta.get("gmtoffset") if es_num(meta.get("gmtoffset")) else 0
             hora = datetime.fromtimestamp(meta["regularMarketTime"], tz=timezone(timedelta(seconds=off))).isoformat(timespec="minutes")
         mon, div = MONEDA_MENOR.get(meta.get("currency"), (meta.get("currency"), 1))
-        return dict({"ticker": t, "precio": _num(round(p / div, 6)), "moneda": mon, "hora": hora, "fuente": "yahoo"}, **mercado_de(meta, div))
+        # divisor y hora_ts (vivo v1): el pulso por lotes trae el precio en la unidad de la bolsa (GBp) y sin zona
+        return dict({"ticker": t, "precio": _num(round(p / div, 6)), "moneda": mon, "hora": hora, "fuente": "yahoo", "divisor": div,
+                     "hora_ts": int(meta["regularMarketTime"]) if es_num(meta.get("regularMarketTime")) else None}, **mercado_de(meta, div))
 
     def _stooq_precio(self, t):
         s = t.lower()
@@ -2178,7 +2315,8 @@ class Precios:
             q = self._vivo(r["ticker"])
         except (_SinDatos, _FallaRed):
             return r
-        return dict(r, **{k: q[k] for k in ("precio", "hora", "moneda", "estado_mercado", "fresco", "previo", "abre", "cierra", "zona") if k in q})
+        return dict(r, **{k: q[k] for k in ("precio", "hora", "moneda", "estado_mercado", "fresco", "previo", "abre", "cierra", "zona",
+                                            "divisor", "hora_ts") if k in q})
 
     def _cache_precio(self, clave):
         with self._lock:
@@ -2243,6 +2381,84 @@ class Precios:
         res.update(malos)
         return {"precios": res, "siguiente": self.siguiente(res.values()),
                 "hora": datetime.now(timezone.utc).isoformat(timespec="seconds")}
+
+    # --- vivo v1: pulso por lotes
+    def _base_cacheada(self, t):
+        """La última cotización completa de un ticker que ya está en la caché (sin importar su edad), o None."""
+        with self._lock:
+            c = self._cache.get(("y", t))
+            if c is None:
+                c = next((v for k, v in self._cache.items() if isinstance(k, tuple) and len(k) > 1 and k[0] == "p" and k[1] == t), None)
+        return copy.deepcopy(c[1]) if c and isinstance(c[1], dict) and "error" not in c[1] else None
+
+    def _spark(self, simbolos):
+        raw = self._get(YAHOO_SPARK % ",".join(urllib.parse.quote(s, safe="") for s in simbolos))
+        try:
+            d = json.loads(raw.decode("utf-8"))
+        except (ValueError, UnicodeDecodeError):
+            e = _FallaRed("el pulso respondió algo que no es JSON")
+            e.formato = True
+            raise e
+        return leer_spark(d)
+
+    def pulso(self, tickers, bases=None):
+        """Precios casi en vivo de muchos tickers con pocas consultas: el spark de Yahoo, en lotes de ≤ 20 símbolos.
+        {TICKER: cotización} con la última cotización completa del ticker (`bases`, o la de la caché; si no hay, se
+        pide primero) al día en precio, previo, hora y estado de la sesión. Solo vienen los que el pulso trajo; un
+        ticker que Yahoo no conoce (o cuya base salió de otra fuente) no viene. Respeta la pausa de la fuente.
+        Si ningún lote respondió: ErrorRed (red, pausa) o MWError (respuesta rara o 4xx)."""
+        orden = []
+        for x in tickers or ():
+            try:
+                t = normalizar_ticker(x)
+            except MWError:
+                continue
+            if t not in orden:
+                orden.append(t)
+        bases = {str(k).strip().upper(): v for k, v in (bases or {}).items() if isinstance(v, dict) and "error" not in v}
+        for t in orden:
+            if t not in bases:
+                b = self._base_cacheada(t)
+                if b is None:
+                    try:
+                        b = self.precio(t)          # sin base todavía: primero la cotización completa
+                    except MWError:
+                        b = None
+                if b:
+                    bases[t] = b
+        por_sim = {}
+        for t in orden:
+            b = bases.get(t)
+            if not b or not es_num(b.get("divisor")):   # solo lo que Yahoo conoce con ese símbolo (la base lo dice)
+                continue
+            try:
+                por_sim.setdefault(normalizar_ticker(b.get("ticker") or t), []).append(t)
+            except MWError:
+                continue
+        sims, out, fallas, red, bien = list(por_sim), {}, [], False, 0
+        ahora = time.time()
+        for i in range(0, len(sims), LOTE_SPARK):
+            try:
+                datos = self._spark(sims[i:i + LOTE_SPARK])
+            except _FallaRed as e:
+                fallas.append(str(e))
+                cod = getattr(e, "codigo", None) or 0
+                # red, tiempo, pausa, 429/403 o 5xx: se reintenta pronto; un 4xx o un formato raro, mucho después
+                red = red or not (getattr(e, "formato", False) or (400 <= cod < 500 and cod not in (403, 429)))
+                continue
+            except _SinDatos as e:
+                fallas.append("no conoce el pulso (%s)" % e)
+                continue
+            bien += 1
+            for sim, s in datos.items():
+                for t in por_sim.get(sim, ()):
+                    q = aplicar_pulso(bases[t], s, ahora)
+                    if q is not None:
+                        out[t] = q
+        if sims and not bien:
+            msg = "El pulso de precios de Yahoo no respondió: %s." % "; ".join(dict.fromkeys(fallas))
+            raise ErrorRed(msg) if red else MWError(msg)
+        return out
 
     def intradia(self, ticker, rango="1d"):
         """Barras dentro del día para la gráfica en vivo: 1d = cada minuto de la sesión de hoy (o la última);
@@ -3301,7 +3517,9 @@ class Manejador(BaseHTTPRequestHandler):
         if len(r) == 2 and r[0] == "carpetas":
             if metodo == "PATCH":
                 cuerpo = self._cuerpo() or {}
-                return self._json(200, bib.renombrar_carpeta(r[1], cuerpo.get("nombre") if isinstance(cuerpo, dict) else None))
+                res = bib.renombrar_carpeta(r[1], cuerpo.get("nombre") if isinstance(cuerpo, dict) else None)
+                comparativos_renombrar(bib.raiz, res.get("anterior"), res.get("nombre"))  # --- comparativo v1: su comparativo la sigue
+                return self._json(200, res)
             if metodo == "DELETE":
                 return self._json(200, bib.borrar_carpeta(r[1]))
             solo("PATCH", "DELETE")
@@ -3331,6 +3549,29 @@ class Manejador(BaseHTTPRequestHandler):
             if metodo == "PUT":
                 return self._json(200, dict(tema_guardar(bib.raiz, self._cuerpo()), ok=True))
             return self._json(200, dict(tema_leer(bib.raiz), ok=True))
+        if r == ["tableros"]:  # --- comparativo v1: tableros (sirven en cualquier carpeta), en .config.json del perfil
+            solo("GET", "PUT")
+            if metodo == "PUT":
+                return self._json(200, {"ok": True, "tableros": tableros_guardar(bib.raiz, _cuerpo_tope(self, MAX_CUERPO_CONFIG, "La lista de tableros"))})
+            return self._json(200, {"ok": True, "tableros": tableros_leer(bib.raiz)})
+        if r == ["comparativos"]:  # --- comparativo v1: lo que la app recuerda de cada carpeta
+            solo("GET", "PUT")
+            if metodo == "PUT":
+                return self._json(200, {"ok": True, "comparativos": comparativos_guardar(bib.raiz, _cuerpo_tope(self, MAX_CUERPO_CONFIG, "Lo que se guarda del comparativo"))})
+            return self._json(200, {"ok": True, "comparativos": comparativos_leer(bib.raiz, bib.carpetas())})
+        if r == ["comparativo", "excel"]:  # --- comparativo v1: el Excel «análisis de mercado» (la app manda las tablas ya hechas)
+            solo("POST")
+            XL = _modulo("excel_export")
+            if XL is None:
+                raise MWError("Falta excel_export.py junto a mw.py.", 501)
+            cuerpo = _cuerpo_tope(self, MAX_CUERPO_MERCADO, "El análisis de mercado")
+            try:
+                datos = XL.validar_mercado(cuerpo)
+                xlsx = XL.exportar_mercado(datos)
+            except XL.DatosInvalidos as e:
+                raise MWError(str(e))
+            return self._enviar(200, xlsx, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                                {"Content-Disposition": _disposicion(nombre_mercado(datos["titulo"]))})
         if r == ["historico"]:
             solo("GET")
             if qv("intervalo") == "1mo":
@@ -3421,6 +3662,318 @@ def tema_guardar(raiz, obj):
         cfg["tema"] = t
         escribir_atomico(tema_ruta(raiz), json.dumps(cfg, ensure_ascii=False, allow_nan=False, indent=1).encode("utf-8"))
     return dict(t, guardado=True)
+
+
+# --- comparativo v1: lo que la app recuerda del comparativo, en <biblioteca DEL PERFIL>/.config.json (claves «tableros» y
+#     «comparativos»; las demás claves del archivo no se tocan). Cada perfil tiene los suyos: los de «Personal» viven en el
+#     .config.json de la instalación, junto al tema; los de otro perfil, en .perfiles/<id>/.config.json. Viajan con el perfil
+#     al compartirlo (perfiles.py). Contrato: src/CONTRATO_comparativo_v1.md.
+MAX_TABLEROS, MAX_METRICAS, MAX_NOMBRE_TABLERO, MAX_NOMBRE_METRICA = 30, 30, 40, 80
+MAX_COMPARATIVOS, MAX_IDS_COMPARATIVO, MAX_CLAVES_COMPARATIVO = 500, 400, 40
+MAX_CUERPO_CONFIG = 2 * 1024 * 1024        # PUT /api/tableros y /api/comparativos
+MAX_CUERPO_MERCADO = 8 * 1024 * 1024       # POST /api/comparativo/excel
+CMP_SELECCION = "*"                        # el comparativo de una selección suelta (no de una carpeta): siempre se lee
+_ID_TABLERO = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$")
+_CLAVE_CMP = re.compile(r"^[A-Za-z_][A-Za-z0-9_]{0,31}$")
+_CONTROL_CMP = re.compile(r"[\x00-\x1f\x7f]")
+_CMP_CORTOS = ("vista", "periodo", "dist", "area")     # elecciones de la app: textos cortos
+
+
+class _Salta(Exception):
+    """Un dato del comparativo que no sirve: al guardar es un 400; al leer del disco o de un archivo, se descarta."""
+
+
+def _cmp_mal(estricto, mensaje):
+    raise MWError(mensaje) if estricto else _Salta(mensaje)
+
+
+def _cmp_muestra(v):
+    if isinstance(v, str):
+        return "«%s»" % (v[:30] + "…" if len(v) > 30 else v)
+    return {bool: "sí/no", list: "una lista", dict: "un objeto", type(None): "null"}.get(type(v), repr(v)[:30])
+
+
+def _cmp_texto(v, largo):
+    """Texto de una línea, sin caracteres de control, de 1 a `largo` caracteres (sin espacios a los lados); None si no sirve."""
+    if not isinstance(v, str) or _CONTROL_CMP.search(v):
+        return None
+    t = v.strip()
+    return t if 0 < len(t) <= largo else None
+
+
+def _cmp_id(v):
+    """El id de un análisis tal cual (sin recortarlo); None si no sirve."""
+    return v if isinstance(v, str) and 0 < len(v) <= 200 and not _CONTROL_CMP.search(v) else None
+
+
+def config_ruta(raiz):
+    """El .config.json de ESA biblioteca (la del perfil; para «Personal» es el de la instalación)."""
+    return os.path.join(os.path.abspath(str(raiz)), ".config.json")
+
+
+def config_leer(raiz):
+    """El .config.json de la biblioteca como diccionario ({} si no existe o está dañado). Leer nunca lo crea."""
+    try:
+        with open(config_ruta(raiz), "rb") as f:
+            d = json.loads(f.read().decode("utf-8-sig"), parse_constant=lambda c: None)
+    except (OSError, ValueError):
+        return {}
+    return d if isinstance(d, dict) else {}
+
+
+def _config_editar(raiz, cambiar):
+    """Lee, cambia (cambiar(cfg) → False = no escribir) y guarda el .config.json de la biblioteca sin tocar las demás
+    claves. Con los mismos candados que el tema y la Tesis: en «Personal» es el mismo archivo."""
+    otro = getattr(_modulo("tesis"), "_LOCK_CONFIG", None) or threading.Lock()
+    with _LOCK_TEMA, otro:
+        cfg = config_leer(raiz)
+        if cambiar(cfg) is not False:
+            escribir_atomico(config_ruta(raiz), json.dumps(cfg, ensure_ascii=False, allow_nan=False, indent=1).encode("utf-8"))
+
+
+def tableros_limpiar(lista, estricto=True):
+    """[{id, nombre, metricas}] revisados. Estricto (al guardar): lo que no sirve es un error con un mensaje claro.
+    Si no (al leer del disco o de un archivo compartido): lo que no sirve se descarta sin fallar."""
+    if not isinstance(lista, list):
+        if estricto:
+            raise MWError('`tableros` debe ser una lista: {"tableros": [{"id": …, "nombre": …, "metricas": [ … ]}]}.')
+        return []
+    if len(lista) > MAX_TABLEROS:
+        if estricto:
+            raise MWError("Son demasiados tableros: %d (máximo %d)." % (len(lista), MAX_TABLEROS))
+        lista = lista[:MAX_TABLEROS]
+    out, vistos = [], set()
+    for n, t in enumerate(lista, 1):
+        try:
+            if not isinstance(t, dict):
+                _cmp_mal(estricto, "El tablero %d no es un objeto {id, nombre, metricas}." % n)
+            i = t.get("id")
+            if not isinstance(i, str) or not _ID_TABLERO.fullmatch(i):
+                _cmp_mal(estricto, "El tablero %d no tiene un id válido (letras, números, punto, guion y guion bajo; máximo 64)." % n)
+            if i in vistos:
+                _cmp_mal(estricto, "Hay dos tableros con el id «%s»." % i)
+            nombre = t.get("nombre")
+            if not isinstance(nombre, str) or not nombre.strip() or _CONTROL_CMP.search(nombre):
+                _cmp_mal(estricto, "El tablero %d no tiene nombre (un texto de una línea)." % n)
+            nombre = nombre.strip()
+            if len(nombre) > MAX_NOMBRE_TABLERO:
+                _cmp_mal(estricto, "El nombre del tablero «%s…» es muy largo: %d caracteres (máximo %d)." % (nombre[:MAX_NOMBRE_TABLERO], len(nombre), MAX_NOMBRE_TABLERO))
+            ms = t.get("metricas")
+            ms = [] if ms is None else ms
+            if not isinstance(ms, list):
+                _cmp_mal(estricto, "Las métricas del tablero «%s» deben ser una lista de nombres." % nombre)
+            if len(ms) > MAX_METRICAS:
+                if estricto:
+                    raise MWError("El tablero «%s» tiene demasiadas métricas: %d (máximo %d)." % (nombre, len(ms), MAX_METRICAS))
+                ms = ms[:MAX_METRICAS]
+            metricas = []
+            for m in ms:
+                x = _cmp_texto(m, MAX_NOMBRE_METRICA)
+                if x is None:
+                    if estricto:
+                        raise MWError("El tablero «%s» tiene una métrica que no sirve (%s): cada métrica es un nombre de hasta %d caracteres."
+                                      % (nombre, _cmp_muestra(m), MAX_NOMBRE_METRICA))
+                    continue
+                if x not in metricas:
+                    metricas.append(x)
+        except _Salta:
+            continue
+        vistos.add(i)
+        out.append({"id": i, "nombre": nombre, "metricas": metricas})
+    return out
+
+
+def _cmp_valor(k, v, donde, estricto):
+    """Un dato de lo que la app recuerda de una carpeta. Los conocidos con su forma; cualquier otro, un valor simple."""
+    if not isinstance(k, str) or not _CLAVE_CMP.fullmatch(k):
+        _cmp_mal(estricto, "%s trae una clave que no sirve (%s): usa letras, números y guion bajo (máximo 32)." % (donde[:1].upper() + donde[1:], _cmp_muestra(k)))
+    if v is None:
+        return None
+    if k in ("extra", "visibles"):
+        if not isinstance(v, list) or len(v) > MAX_IDS_COMPARATIVO:
+            _cmp_mal(estricto, "En %s, `%s` debe ser una lista de ids de análisis (máximo %d)." % (donde, k, MAX_IDS_COMPARATIVO))
+        ids = []
+        for x in v:
+            if _cmp_id(x) is None:
+                if estricto:
+                    raise MWError("En %s, `%s` trae un id de análisis que no sirve (%s)." % (donde, k, _cmp_muestra(x)))
+                continue
+            if x not in ids:
+                ids.append(x)
+        return ids
+    if k == "tablero":
+        if not isinstance(v, str) or not _ID_TABLERO.fullmatch(v):
+            _cmp_mal(estricto, "En %s, `tablero` debe ser el id de un tablero (llegó %s)." % (donde, _cmp_muestra(v)))
+        return v
+    if k == "metrica":
+        t = _cmp_texto(v, MAX_NOMBRE_METRICA)
+        if t is None:
+            _cmp_mal(estricto, "En %s, `metrica` debe ser el nombre de una métrica (hasta %d caracteres)." % (donde, MAX_NOMBRE_METRICA))
+        return t
+    if k == "tipo":
+        if not isinstance(v, dict) or len(v) > 20:
+            _cmp_mal(estricto, 'En %s, `tipo` debe ser un objeto {"<vista>": "<tipo de gráfica>"} (máximo 20).' % donde)
+        out = {}
+        for a, b in v.items():
+            ta, tb = _cmp_texto(a, 40), _cmp_texto(b, 40)
+            if ta is None or tb is None:
+                if estricto:
+                    raise MWError("En %s, `tipo` trae algo que no sirve (%s): van textos cortos (hasta 40)." % (donde, _cmp_muestra(a if ta is None else b)))
+                continue
+            out[ta] = tb
+        return out
+    if k in _CMP_CORTOS:
+        t = _cmp_texto(v, 40)
+        if t is None:
+            _cmp_mal(estricto, "En %s, `%s` debe ser un texto corto (hasta 40 caracteres; llegó %s)." % (donde, k, _cmp_muestra(v)))
+        return t
+    # cualquier otra elección que la app quiera recordar: sí/no, número, texto corto o lista de textos cortos
+    if isinstance(v, bool) or (isinstance(v, int) and abs(v) <= 10 ** 15) or (isinstance(v, float) and math.isfinite(v)):
+        return v
+    if isinstance(v, str) and len(v) <= 120 and not _CONTROL_CMP.search(v):
+        return v
+    if isinstance(v, list) and len(v) <= MAX_IDS_COMPARATIVO and all(_cmp_id(x) is not None for x in v):
+        return list(v)
+    _cmp_mal(estricto, "En %s, `%s` debe ser sí/no, un número, un texto (hasta 120) o una lista de textos (llegó %s)." % (donde, k, _cmp_muestra(v)))
+
+
+def comparativos_limpiar(mapa, estricto=True):
+    """{carpeta: {extra, visibles, vista, periodo, dist, tablero, metrica, tipo, …}} revisado (ver tableros_limpiar)."""
+    if not isinstance(mapa, dict):
+        if estricto:
+            raise MWError('`comparativos` debe ser un objeto: {"comparativos": {"<carpeta>": {…}}}.')
+        return {}
+    items = list(mapa.items())
+    if len(items) > MAX_COMPARATIVOS:
+        if estricto:
+            raise MWError("Son demasiadas carpetas en `comparativos`: %d (máximo %d)." % (len(items), MAX_COMPARATIVOS))
+        items = items[:MAX_COMPARATIVOS]
+    out = {}
+    for carpeta, e in items:
+        try:
+            if not isinstance(carpeta, str) or not carpeta or len(carpeta) > 120 or _CONTROL_CMP.search(carpeta):
+                _cmp_mal(estricto, "Una carpeta de `comparativos` tiene un nombre que no sirve (%s): va el nombre de la carpeta, hasta 120 caracteres." % _cmp_muestra(carpeta))
+            donde = "el comparativo de «%s»" % carpeta
+            if not isinstance(e, dict):
+                _cmp_mal(estricto, "%s debe ser un objeto {extra, visibles, vista, …}." % (donde[:1].upper() + donde[1:]))
+            if len(e) > MAX_CLAVES_COMPARATIVO:
+                _cmp_mal(estricto, "En %s hay demasiados datos: %d (máximo %d)." % (donde, len(e), MAX_CLAVES_COMPARATIVO))
+            limpio = {}
+            for k, v in e.items():
+                try:
+                    limpio[k] = _cmp_valor(k, v, donde, estricto)
+                except _Salta:
+                    continue
+        except _Salta:
+            continue
+        out[carpeta] = limpio
+    return out
+
+
+def tableros_leer(raiz):
+    """Los tableros guardados en la biblioteca ([] si no hay). Nunca falla."""
+    return tableros_limpiar(config_leer(raiz).get("tableros"), estricto=False)
+
+
+def comparativos_leer(raiz, carpetas=None):
+    """Lo que la app recuerda de cada carpeta. Con `carpetas` (las que existen), las demás se ignoran: así una carpeta
+    borrada o renombrada a mano no deja basura a la vista. El de una selección suelta («*») se lee siempre."""
+    m = comparativos_limpiar(config_leer(raiz).get("comparativos"), estricto=False)
+    if carpetas is None:
+        return m
+    canon, out = {c.lower(): c for c in carpetas}, {}
+    for k, v in m.items():
+        if k == CMP_SELECCION:
+            out[k] = v
+        elif k.lower() in canon and canon[k.lower()] not in out:
+            out[canon[k.lower()]] = v
+    return out
+
+
+def _cmp_cuerpo(cuerpo, clave, ejemplo):
+    if not isinstance(cuerpo, dict) or clave not in cuerpo:
+        raise MWError("Falta `%s` en el cuerpo: %s." % (clave, ejemplo))
+    return cuerpo[clave]
+
+
+def tableros_guardar(raiz, cuerpo):
+    """PUT /api/tableros: valida y reemplaza la lista completa. Devuelve lo guardado."""
+    t = tableros_limpiar(_cmp_cuerpo(cuerpo, "tableros", '{"tableros": [{"id": …, "nombre": …, "metricas": [ … ]}]}'), estricto=True)
+    _config_editar(raiz, lambda cfg: cfg.__setitem__("tableros", t))
+    return t
+
+
+def comparativos_guardar(raiz, cuerpo):
+    """PUT /api/comparativos: valida y reemplaza todo lo que se recuerda por carpeta. Devuelve lo guardado."""
+    m = comparativos_limpiar(_cmp_cuerpo(cuerpo, "comparativos", '{"comparativos": {"<carpeta>": {…}}}'), estricto=True)
+    _config_editar(raiz, lambda cfg: cfg.__setitem__("comparativos", m))
+    return m
+
+
+def comparativos_renombrar(raiz, viejo, nuevo):
+    """Al renombrar una carpeta desde la app, lo que se recordaba de ella la sigue. Nunca falla (ni frena el renombre)."""
+    if not (isinstance(viejo, str) and isinstance(nuevo, str) and viejo and nuevo) or viejo == nuevo:
+        return
+
+    def cambiar(cfg):
+        m = cfg.get("comparativos")
+        if not isinstance(m, dict):
+            return False
+        k = next((x for x in m if isinstance(x, str) and x.lower() == viejo.lower()), None)
+        if k is None or (nuevo in m and nuevo != k):
+            return False
+        cfg["comparativos"] = {(nuevo if x == k else x): v for x, v in m.items()}
+    try:
+        _config_editar(raiz, cambiar)
+    except Exception:  # noqa: BLE001 — la carpeta ya se renombró: esto es un extra
+        pass
+
+
+def config_comparativo(raiz, carpetas=None):
+    """Lo del comparativo que viaja con un perfil (compartir, copiar a un perfil nuevo): {tableros, comparativos}."""
+    return {"tableros": tableros_leer(raiz), "comparativos": comparativos_leer(raiz, carpetas)}
+
+
+def config_comparativo_limpiar(obj):
+    """Lo del comparativo que trae un archivo de perfil, revisado sin fallar (es un dato de fuera); None si no trae nada."""
+    if not isinstance(obj, dict):
+        return None
+    return {"tableros": tableros_limpiar(obj.get("tableros"), estricto=False), "comparativos": comparativos_limpiar(obj.get("comparativos"), estricto=False)}
+
+
+def config_comparativo_poner(raiz, datos):
+    """Pone los tableros y comparativos de un perfil (una clave en None se quita). Lo demás del archivo se conserva."""
+    def cambiar(cfg):
+        for k, limpiar in (("tableros", tableros_limpiar), ("comparativos", comparativos_limpiar)):
+            if k in datos:
+                if datos[k] is None:
+                    cfg.pop(k, None)
+                else:
+                    cfg[k] = limpiar(datos[k], estricto=False)
+    _config_editar(raiz, cambiar)
+
+
+def _cuerpo_tope(h, tope, que):
+    """El cuerpo JSON de la petición si no pasa de `tope` bytes (si pasa: 413, sin leerlo)."""
+    try:
+        n = int(h.headers.get("Content-Length") or 0)
+    except ValueError:
+        n = 0
+    if n > tope:
+        raise MWError("%s es demasiado grande (máximo %d MB)." % (que, max(1, tope // (1024 * 1024))), 413)
+    return h._cuerpo()
+
+
+def _disposicion(nombre):
+    """Content-Disposition con el nombre tal cual (filename*, en UTF-8) y uno de respaldo que el encabezado sí puede llevar."""
+    respaldo = "".join(ch if (32 <= ord(ch) < 127 or 160 <= ord(ch) < 256) and ch not in '"\\' else "_" for ch in nombre)
+    return "attachment; filename=\"%s\"; filename*=UTF-8''%s" % (respaldo, urllib.parse.quote(nombre, safe=""))
+
+
+def nombre_mercado(titulo):
+    """«<titulo> · análisis de mercado.xlsx», sin lo que un nombre de archivo no puede llevar."""
+    base = re.sub(r'[\x00-\x1f\x7f-\x9f/\\:*?"<>|]+', "_", str(titulo or "")).strip(" .") or "Comparativo"
+    return "%s · análisis de mercado.xlsx" % base[:80]
 
 
 def _modulo(nombre):

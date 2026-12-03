@@ -1,5 +1,15 @@
 # Cambios
 
+## 1.7
+
+- **Comparativo: una carpeta = una industria.** En el Archivero, «⧉ Comparar» junto a la carpeta abre una pestaña con 5 vistas (teclas 1 a 5): **Resumen** (puntaje 1–10 por área contra el grupo, con el Company's results de las empresas que elijas), **Por área**, **Por año** (años calendario), **Mi tablero** (tus métricas de cualquier área, guardadas con nombre) y **Análisis** (los valores empresa por empresa). Gráfica Radar · Barras · Líneas, «Gráfica arriba» o «Dividir», y puntaje con los últimos 12 meses o el promedio de 3 años.
+- **Empresas a un clic:** clic en el nombre la pone o la quita de la gráfica; «+ Agregar empresa» trae una de otra carpeta o descarga una nueva.
+- **✦ Sugerir:** llena la calificación de «Industria» de cada empresa (la mejor del grupo 10, la peor 1), con Deshacer.
+- **↓ Excel · análisis de mercado:** resumen, una hoja por área, tu tablero y la métrica por año.
+- **Mapa:** universo (todas, una carpeta o tu selección con Ctrl + clic, con «Ver solo estas», «Comparar» y «Guardar como carpeta») y colorear por cualquier métrica de Análisis y año.
+- **En el análisis de cada empresa:** «vs su carpeta» suma la mediana y la mejor del grupo a la gráfica y dice su lugar.
+- **Precios más en vivo:** con la bolsa abierta, el mapa y la terminal se actualizan cada 5 a 8 segundos (consultas por lotes a Yahoo); el pie dice «● en vivo · hace N s» y la ficha avisa si una bolsa da sus datos diferidos.
+
 ## 1.6.1
 
 - **Montos en dinero real en Análisis:** el market cap, los ingresos y demás montos salen como «830.58B» o «1.20T» (antes «831K», que eran millones), igual que en Estados y el Dashboard; las gráficas también. Las acciones siguen en unidades.

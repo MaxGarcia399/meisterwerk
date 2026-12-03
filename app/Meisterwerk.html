@@ -98,6 +98,121 @@ tr.go:hover .rl{color:var(--acc)}
 .areasNav button.on{background:var(--panel);color:var(--ink)}
 .areasNav button.on::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:var(--acc)}
 .areasNav .sc{font:600 .95em var(--fNum)}
+.cmp-vsg{display:inline-flex;align-items:center;height:22px;padding:0 10px;margin-right:10px;border:1px solid var(--acc);color:var(--acc);font:700 11px var(--fC);text-transform:uppercase;letter-spacing:.05em;cursor:pointer}
+.cmp-vsg.on{background:var(--acc);color:#000}
+.cmp-rk{color:var(--acc);margin-left:6px;font:600 10.5px var(--fNum)}
+.cmp-acc{color:var(--acc)!important}
+/* v42: mapa con universo · selección y color por métrica de Análisis */
+.l3-qM{position:relative}
+.l3-zg.l3-c4{grid-template-columns:repeat(4,1fr)}
+.l3-zb.mu-off{color:#59606C}.l3-zb.mu-ab{border-color:var(--l3azul);position:relative;z-index:1}
+.mu-elip{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.mu-nota{margin:4px 1px 0;font-size:10.5px;line-height:1.4;color:var(--muted)}.mu-nota b{color:var(--ink);font-weight:600}.mu-nota u{color:var(--acc);cursor:pointer;text-decoration:none}.mu-nota u:hover{color:#fff}
+.mu-carps{display:grid;max-height:150px;overflow:auto;border:1px solid var(--l3azul);border-top:0;background:#06080B}
+.mu-carps span{display:flex;align-items:center;gap:8px;min-height:24px;padding:0 9px;font:500 11px var(--fNum);color:var(--acc);cursor:pointer;border-top:1px solid var(--line2)}.mu-carps span:first-child{border-top:0}
+.mu-carps span b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500}.mu-carps span em{font-style:normal;color:var(--muted)}
+.mu-carps span:hover{background:var(--l3hov);color:#fff}.mu-carps span.l3-on{background:var(--acc);color:#000}.mu-carps span.l3-on em{color:#000}
+.mu-carps i{padding:6px 9px;color:var(--muted);font-style:normal;font-size:10.5px}
+.mu-ar .l3-zb{padding:0 3px;font-size:10.5px}
+.mu-me .l3-zb{padding:0 6px}.mu-me .l3-zb>span{min-width:0;overflow:hidden;text-overflow:ellipsis}.mu-me .l3-zb small{flex:none;opacity:.8}
+html[data-l3] .i2-fzm.l3-hayS .i2-fzt:not(.l3-sel){filter:grayscale(.75) brightness(.4)}
+html[data-l3] .i2-fzm.l3-hayS .i2-fzt:not(.l3-sel):hover{filter:grayscale(.3) brightness(.85)}
+html[data-l3] .i2-fzt.l3-sel{box-shadow:inset 0 0 0 3px var(--acc);z-index:3}
+html[data-l3] .i2-fzt.l3-sel:before{content:'✓';position:absolute;right:3px;top:3px;width:16px;height:16px;display:grid;place-items:center;background:var(--acc);color:#000;font:700 11px/1 var(--fNum)}
+html[data-l3] .i2-fzt.l3-sel.i2-mio:after{right:24px}
+.mu-bar{position:absolute;left:calc(150px + 50%);bottom:14px;transform:translateX(-50%);z-index:30;display:flex;align-items:stretch;height:42px;background:#0A0D12;border:1px solid var(--acc);box-shadow:0 10px 30px rgba(0,0,0,.6);font:600 11px var(--fNum);letter-spacing:.08em;text-transform:uppercase;white-space:nowrap}
+.mu-bar>*{display:flex;align-items:center;gap:7px;padding:0 16px;border-right:1px solid var(--line)}
+.mu-bar .mu-n{color:var(--acc)}.mu-bar .mu-n b{font-size:15px}
+.mu-bar a{color:#fff;cursor:pointer}.mu-bar a:hover{background:var(--l3hov)}
+.mu-bar a.mu-cmp{background:var(--acc);color:#000}.mu-bar a.mu-cmp:hover{background:var(--acc);filter:brightness(1.12)}
+.mu-bar a.mu-x{border-right:0;padding:0 15px;font-size:14px}
+.mu-td i{display:inline-block;width:8px;height:8px;margin-right:6px}
+.mu-dlg .mu-lb{display:block;margin-bottom:6px;color:var(--muted)}.mu-dlg .mu-err{margin:7px 0 0;color:var(--bad)}
+.mu-dlg .mu-sug{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin-top:10px}.mu-dlg .mu-sug small{color:var(--muted);margin-right:3px}
+.mu-dlg .mu-sug a{padding:3px 8px;border:1px solid var(--line);cursor:pointer;color:var(--acc)}.mu-dlg .mu-sug a:hover{border-color:var(--acc)}
+.mu-dlg table{margin-top:8px}
+@media(max-width:899px){.mu-bar{left:50%}}
+/* v41 · comparativo */
+.cmp{display:flex;flex-direction:column;height:100%;min-height:0;position:relative}
+.cmp .sp{flex:1}
+.cmp-cab{display:flex;align-items:center;gap:10px;height:46px;padding:0 14px;border-bottom:1px solid var(--line);flex:none}
+.cmp-ico{display:grid;place-items:center;width:30px;height:26px;background:var(--acc);color:#000;font:700 15px var(--fNum)}
+.cmp-cab b{font:700 19px var(--fC);color:var(--ink);letter-spacing:.02em}
+.cmp-sub{color:var(--muted);font:12px var(--fC)}
+.cmp-xls{display:inline-flex;align-items:center;height:28px;padding:0 14px;background:var(--acc);color:#000;font:700 12px var(--fC);letter-spacing:.06em;text-transform:uppercase;cursor:pointer}
+.cmp-partes{display:grid!important;grid-template-columns:repeat(5,1fr)!important;flex:none}
+.cmp-emp,.cmp-ctl{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:7px 12px;border-bottom:1px solid var(--line);background:#07090C;flex:none}
+.cmp-ctl{padding:5px 12px}
+.cmp-et{font:700 10.5px var(--fC);color:var(--muted);letter-spacing:.1em;text-transform:uppercase;margin-right:4px}
+.cmp-ayuda{font:500 11.5px var(--fC);color:var(--muted)}
+.cmp-pil{display:inline-flex;align-items:center;gap:7px;height:30px;padding:0 12px;border:1px solid #2B323D;color:var(--muted);font:700 12.5px var(--fC);cursor:pointer;user-select:none}
+.cmp-pil i{width:10px;height:10px;border-radius:50%;border:1.5px solid #4A515C;display:inline-block}
+.cmp-pil.on{color:var(--ink)}
+.cmp-pil:hover{color:var(--ink);border-color:var(--l3azul,#5AB0FF)}
+.cmp-add,.cmp-sug{display:inline-flex;align-items:center;height:30px;padding:0 12px;border:1px solid var(--acc);color:var(--acc);font:700 12px var(--fC);text-transform:uppercase;letter-spacing:.04em;cursor:pointer;margin-left:6px}
+.cmp-sug{background:var(--acc);color:#000;height:28px}
+.cmp-seg{display:inline-flex}
+.cmp-seg a{display:inline-flex;align-items:center;white-space:nowrap;height:28px;padding:0 11px;border:1px solid #2B323D;margin-left:-1px;color:var(--ink2);font:700 11.5px var(--fC);letter-spacing:.05em;text-transform:uppercase;cursor:pointer}
+.cmp-seg a:hover{color:#fff;background:var(--l3hov,#1A2433)}
+.cmp-seg a.on{background:var(--acc);border-color:var(--acc);color:#000}
+.cmp-tn a{height:30px}
+.cmp-tipos a{height:26px}
+.cmp-arr{display:grid;grid-template-rows:54% 1fr;gap:10px;padding:10px;flex:1;min-height:0}
+.cmp-div{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:10px;padding:10px;flex:1;min-height:0}
+.cmp-pan{display:flex;flex-direction:column;min-height:0}
+.cmp-pan .ph{display:flex;align-items:center}
+.cmp-gb{flex:1;min-height:0;display:flex;gap:10px}
+.cmp-gb>#cmpG{flex:1;min-width:0;min-height:0;height:100%}
+.cmp-gb.cmp-col{flex-direction:column}.cmp-gb.cmp-col>#cmpG{height:auto;flex:1}
+.cmp-lecs{display:flex;flex-direction:column;gap:10px;padding:6px 8px;min-width:240px;font:13px var(--fC)}
+.cmp-col .cmp-lecs{flex-direction:row;flex-wrap:wrap;min-width:0}
+.cmp-lec{border-left:3px solid;padding:3px 10px;color:var(--ink2)}
+.cmp-lec b{font-size:14px}
+.cmp-sc{padding:0!important;overflow:auto}
+.cmp-tb{width:100%}
+.cmp-tb th{text-align:right;padding-right:12px;white-space:nowrap}.cmp-tb th a{color:inherit;cursor:pointer}.cmp-tb th a:hover{color:var(--acc)}
+.cmp-tb .cmp-th0{text-align:left;padding-left:12px}
+.cmp-tb .cmp-sel-col{color:var(--acc);box-shadow:inset 0 -2px 0 var(--acc)}
+.cmp-tb td.cmp-n{white-space:nowrap;border-left:3px solid transparent;padding-left:10px;font-size:13.5px}
+.cmp-tb td.cmp-n span{color:var(--muted);display:inline-block;width:20px}
+.cmp-tb td.cmp-n a{color:var(--ink2);cursor:pointer}
+.cmp-tb td.cmp-p{font:600 14px var(--fNum);padding-right:12px}
+.cmp-tb td.cmp-v{padding:4px 12px 4px 4px;font:600 13.5px var(--fNum);color:var(--ink);line-height:1.25}
+.cmp-tb td.cmp-v small{display:block;font:600 11px var(--fNum)}
+.cmp-sel{padding:8px 12px 6px;border-bottom:1px solid var(--line);flex:none}
+.cmp-sel1,.cmp-sel2{display:flex;gap:6px;flex-wrap:wrap}
+.cmp-sel1 a{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 12px;border:1px solid #2B323D;color:var(--ink2);font:700 12px var(--fC);text-transform:uppercase;letter-spacing:.04em;cursor:pointer}
+.cmp-sel1 a b{color:var(--acc)}
+.cmp-sel1 a.on{background:var(--acc);border-color:var(--acc);color:#000}.cmp-sel1 a.on b{color:#000}
+.cmp-sel2{margin-top:7px;padding-left:10px;border-left:2px solid var(--acc)}
+.cmp-sel2 a{display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 11px;border:1px solid #2B323D;color:var(--ink2);font:600 12px var(--fC);cursor:pointer}
+.cmp-sel2 a i{width:12px;height:12px;border:1px solid #5A616C;color:#000;font:700 10px/12px var(--fC);text-align:center;font-style:normal}
+.cmp-sel2 a.on{border-color:var(--acc);background:rgba(221,79,18,.16);color:var(--ink)}.cmp-sel2 a.on i{background:var(--acc);border-color:var(--acc)}
+.cmp-sel1 a:hover,.cmp-sel2 a:hover{border-color:var(--l3azul,#5AB0FF);color:#fff}
+.cmp-tbs{display:flex;align-items:center;gap:8px;padding:8px 12px 0;flex-wrap:wrap}
+.cmp-lnk{color:var(--acc);font:700 12px var(--fC);cursor:pointer}
+.cmp-svg{display:block;font:11px var(--fNum,monospace)}
+.cmp-svg .cmp-tx{fill:#8C887A}.cmp-svg .cmp-et{fill:#B9B4A6;font-weight:600}
+.cmp-svg .cmp-rej{stroke:#1E242D}.cmp-svg .cmp-cero{stroke:#4A515C}.cmp-svg .cmp-pt{stroke:#0A0D12;stroke-width:1.5}
+.cmp-vacio{display:grid;place-items:center;height:100%;color:var(--muted);font:13px var(--fC)}
+.cmp-bcar{display:inline-flex;align-items:center;height:22px;padding:0 10px;margin:0 8px;background:var(--acc);color:#000!important;font:700 11px var(--fC);letter-spacing:.06em;text-transform:uppercase;cursor:pointer;vertical-align:middle}
+/* agregar empresa: cuadro centrado */
+.cmp-velo{position:absolute;inset:0;background:rgba(0,0,0,.55);z-index:50}
+.cmp-pop{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:51;width:min(620px,92%);max-height:80%;overflow:auto;background:#0A0D12;border:1px solid var(--acc);box-shadow:0 20px 60px rgba(0,0,0,.75);font:13px var(--fC)}
+.cmp-ph{display:flex;align-items:center;padding:12px 14px;border-bottom:1px solid var(--line)}
+.cmp-ph b{font:700 13px var(--fC);letter-spacing:.06em;text-transform:uppercase;color:var(--acc)}
+.cmp-ph a{display:grid;place-items:center;width:24px;height:24px;color:var(--muted);font-size:18px;cursor:pointer}.cmp-ph a:hover{background:#C2352F;color:#fff}
+.cmp-q{display:flex;align-items:center;gap:10px;margin:12px 14px;padding:0 12px;height:42px;border:1px solid var(--acc);color:var(--acc);font-size:16px}
+.cmp-q input{flex:1;background:transparent;border:0;outline:0;color:var(--ink);font:600 16px var(--fC)}
+.cmp-pg{padding:8px 14px 3px;font:700 10.5px var(--fC);color:var(--muted);letter-spacing:.1em;text-transform:uppercase}
+.cmp-pf{display:flex;align-items:center;gap:12px;padding:8px 14px;border-bottom:1px solid #1B2028}
+.cmp-pf b{width:96px;color:var(--ink)}.cmp-pf span{flex:1;min-width:0;color:var(--ink2);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.cmp-pf small{display:block;color:var(--muted)}
+.cmp-pf a{padding:5px 12px;border:1px solid var(--acc);color:var(--acc);font:700 11px var(--fC);text-transform:uppercase;cursor:pointer;white-space:nowrap}.cmp-pf a:hover{background:var(--acc);color:#000}
+.cmp-pmsg{margin:8px 14px;color:var(--warn,#E8C547)}
+.cmp-pie{padding:10px 14px;color:var(--muted);font-size:12px}
+
+.i2-retraso{margin:6px 10px 2px;color:var(--warn,#E8C547);font:600 11px var(--fC);letter-spacing:.03em}
 table tr.grp th{text-align:center!important;color:var(--ink);font-weight:700;border-bottom:1px solid var(--line)}
 .te th.ys,.te td.ys,table tr.grp th.ys{border-left:1px solid var(--line)}
 .te th.tqT,.te td.tqT{background:var(--panel2);font-weight:700}
@@ -4302,7 +4417,7 @@ h4 .t2-ia,.t2-cxMf .t2-ia{white-space:nowrap;display:inline-block;vertical-align
     };
   }
   /* v35: trimestres */
-  const VISTA = { tesis: [tsVista, tsTras], dash: [dash, trasDash], ana: [porPeriodo(anaSeguro), porPeriodo(trasAna, true)], est: [estConTri, trasEstTri], hist: [hist7, trasHist] };
+  const VISTA = { tesis: [tsVista, tsTras], dash: [dash, trasDash], ana: [vsgHtml(porPeriodo(anaSeguro)), vsgTras(porPeriodo(trasAna, true))], est: [estConTri, trasEstTri], hist: [hist7, trasHist] };
   function anaSeguro() { if (!R.B.anios.length || !(R.B.c.rev || []).some(ok)) return `<div class="vacioApp"><div><h2>${NOMBRE[st.area]}</h2><p>Faltan los estados financieros de este análisis.</p><button class="k on" data-accion="datos">Actualizar datos</button></div></div>`; return ana(); }
   let ult = '';
 
@@ -7789,7 +7904,7 @@ El programa es ${mw} (Python 3.9 o más nuevo, sin dependencias; en Mac o Linux 
     ['Mi cartera', [['ten', 'La tengo', [['Sí', (f) => f.tengo > 0], ['No', (f) => !(f.tengo > 0)]]], ['peso', 'Peso', [['> 5 %', (f) => patTotal() > 0 && (f.posicion_local || 0) / patTotal() > 0.05], ['> 10 %', (f) => patTotal() > 0 && (f.posicion_local || 0) / patTotal() > 0.10]]]]]];
   const MAPA_FD = {}; MAPA_F.forEach(([, fs]) => fs.forEach(([k, l, o]) => { MAPA_FD[k] = [l, o]; }));
   const MAPA_VISTAS = [['Mis oportunidades', { col: 'dist', f: { est: 0 } }], ['Calidad barata', { col: 'pot', f: { roe: 1, de: 1, pot: 1 } }], ['Mi cartera hoy', { col: 'perf', per: '1D', tam: 'pos', f: { ten: 0 } }], ['Lo que más cayó', { col: 'perf', per: '6M', f: { pf: 1 } }]];
-  const mapaPasan = () => IN.filas.filter((f) => Object.keys(MS.f).every((k) => MAPA_FD[k] && MAPA_FD[k][1][MS.f[k]] && MAPA_FD[k][1][MS.f[k]][1](f)));
+  const mapaPasan = () => mapaUni().filter((f) => Object.keys(MS.f).every((k) => MAPA_FD[k] && MAPA_FD[k][1][MS.f[k]] && MAPA_FD[k][1][MS.f[k]][1](f)));
   const mapaCoincide = (f, q) => !!q && ((f.ticker || '').toLowerCase().includes(q) || (f.nombre || '').toLowerCase().includes(q) || (f.cotiza || '').toLowerCase().includes(q));
   const mapaAvisos = () => { const o = {}; Object.keys((IN.cart || {}).objetivos || {}).forEach((id) => { const a = IN.cart.objetivos[id].aviso; if (a && ok(a.precio)) o[id] = a; }); Object.assign(o, I2.ui.avisos || {}); return o; };
 
@@ -7838,7 +7953,7 @@ El programa es ${mw} (Python 3.9 o más nuevo, sin dependencias; en Mac o Linux 
         h += `<div class="i2-fzt${f.tengo > 0 ? ' i2-mio' : ''}" data-id="${esc(f.id)}" style="left:${t.x.toFixed(1)}px;top:${t.y.toFixed(1)}px;width:${t.w.toFixed(1)}px;height:${t.h.toFixed(1)}px;background:${mapaColor(f)}${MV.animar ? ';animation-delay:' + Math.min(240, n * 2) + 'ms' : ''}"><b style="font-size:${fs.toFixed(1)}px">${t.w > 34 ? esc(f.ticker) : ''}</b>${t.h > 30 && t.w > 44 ? `<span style="font-size:${Math.max(8, fs * 0.62).toFixed(1)}px">${mapaTexto(f)}</span>` : ''}${t.h > 70 && t.w > 90 ? `<small style="font-size:${Math.max(9, fs * 0.46).toFixed(1)}px">${esc(f.nombre)}</small>` : ''}</div>`; n++; }
       h += '</div>';
     }
-    if (!lista.length) h = `<div class="i2-fzv">${IN.filas.length ? 'Ninguna empresa cumple todos los filtros. Quita alguno.' : 'Aún no hay empresas en tu biblioteca. Agrega la primera con «+ Agregar empresa» en Inicio.'}</div>`;
+    if (!lista.length) h = `<div class="i2-fzv">${IN.filas.length ? (mapaUni().length ? 'Ninguna empresa cumple todos los filtros. Quita alguno.' : 'No hay empresas en este universo. Elige «Todas» en el panel de la izquierda.') : 'Aún no hay empresas en tu biblioteca. Agrega la primera con «+ Agregar empresa» en Inicio.'}</div>`;
     el.classList.toggle('i2-sinA', !MV.animar); el.innerHTML = h + '<div class="i2-fc6" id="i2ficha"></div>';
     MV.tiles = {}; el.querySelectorAll('.i2-fzt').forEach((d) => { MV.tiles[d.dataset.id] = { el: d, sp: d.querySelector('span') }; });
     lista.forEach((f) => { const t = MV.tiles[f.id]; if (t) { t.c = mapaColor(f); t.x = mapaTexto(f); t.p = f.precio; } });
@@ -7870,7 +7985,7 @@ El programa es ${mw} (Python 3.9 o más nuevo, sin dependencias; en Mac o Linux 
   }
   function mapaFicha(id, fijar) {
     const fc = document.getElementById('i2ficha'), el = MV.el, f = IN.filas.find((x) => x.id === id), b = MV.cajas[id]; if (!fc || !el || !f || !b) return;
-    const t0 = performance.now(), h = mapaFichaHtml(f); if (fc.dataset.h !== h) { fc.dataset.h = h; fc.innerHTML = h; } fc.classList.toggle('i2-fij', !!fijar); MV.fichaId = id;
+    const t0 = performance.now(), h = mapaFichaHtml(f) + (f.retraso > 0 ? `<div class="i2-retraso">◷ precio de hace ${f.retraso} min · esa bolsa da sus datos diferidos</div>` : ''); if (fc.dataset.h !== h) { fc.dataset.h = h; fc.innerHTML = h; } fc.classList.toggle('i2-fij', !!fijar); MV.fichaId = id;
     const fw = fc.offsetWidth || 318, fh = fc.offsetHeight || 250, W = el.clientWidth, H = el.clientHeight; let L = b.x + b.w + 10; if (L + fw > W - 4) L = b.x - fw - 10; L = Math.max(4, Math.min(L, W - fw - 4)); const arriba = fijar ? 26 : 4, T = Math.max(arriba, Math.min(Math.max(arriba, b.y - 10), Math.max(arriba, H - fh - 6)));
     fc.style.left = L.toFixed(0) + 'px'; fc.style.top = T.toFixed(0) + 'px'; fc.classList.add('i2-ve'); MV.ms.ficha = +(performance.now() - t0).toFixed(2);
   }
@@ -7954,15 +8069,43 @@ El programa es ${mw} (Python 3.9 o más nuevo, sin dependencias; en Mac o Linux 
   };
   // en vivo: se vuelve a pedir el mapa al ritmo que diga el programa, solo con el Screener a la vista
   let tMapa = null;
+  /* v40: mapa en vivo */ // entre cargas completas (cada 60 s) solo se piden los precios que cambiaron
+  const VIVO2 = window.MW_VIVO2 = { ligero: null, desde: 0, ultimo: 0, ultFull: 0, mercado: '', simulado: false };
+  async function mapaPreciosLigeros() {
+    let r;
+    try { r = await api('GET', '/api/mapa/precios' + (VIVO2.desde ? '?desde=' + VIVO2.desde : '')); }
+    catch (e) { if (e.status === 404 || e.status === 501) { VIVO2.ligero = false; return null; } throw e; }
+    VIVO2.ligero = true; VIVO2.mercado = r.mercado || ''; VIVO2.simulado = !!r.simulado;
+    const t = typeof r.hora === 'number' ? r.hora : Date.parse(r.hora); VIVO2.desde = Number.isFinite(t) ? t : Date.now();
+    let n = 0;
+    for (const [id, p] of Object.entries(r.precios || {})) {
+      const f = IN.filas.find((x) => x.id === id); if (!f || !p || !ok(p.precio)) continue;
+      f.precio = p.precio; f.perf = f.perf || {}; if (ok(p.perf1D)) f.perf['1D'] = p.perf1D;
+      f.retraso = ok(p.retraso_min) ? p.retraso_min : 0; f.fresco = true; if (p.mercado) f.mercado = p.mercado;
+      f.dist = null; f.potencial = null; f.estado = ''; derivarFila(f); n++;
+    }
+    VIVO2.ultimo = Date.now();
+    if (n) { completarResumen(); MV.tic = true; if (secc === 'scr') pintarInicio(); mapaRevisaAvisos(); }
+    return ok(r.siguiente) ? r.siguiente : 15;
+  }
   async function mapaLatido() {
     clearTimeout(tMapa); tMapa = null; if (secc !== 'scr') return; let sig = 60;
     try {
       if (!document.hidden && conV2() && !IN.cargando) {
-        await cargarMapa(); completarResumen(); sig = IN.mapa.siguiente || 60; MV.tic = true; if (secc === 'scr') pintarInicio(); mapaRevisaAvisos();
+        const completo = VIVO2.ligero === false || !IN.filas.length || Date.now() - VIVO2.ultFull > 60000;
+        let s2 = null;
+        if (!completo) s2 = await mapaPreciosLigeros();
+        if (completo || s2 === null) {
+          await cargarMapa(); completarResumen(); VIVO2.ultFull = Date.now(); VIVO2.ultimo = Date.now(); VIVO2.desde = Date.now();
+          sig = IN.mapa.siguiente || 60; MV.tic = true; if (secc === 'scr') pintarInicio(); mapaRevisaAvisos();
+        } else sig = s2;
       } else if (!conV2()) sig = 300;
     } catch (e) { sig = 60; }
     if (secc === 'scr') tMapa = setTimeout(mapaLatido, Math.max(3, Math.min(600, sig)) * 1000);
   }
+  // el pie cuenta los segundos desde el último precio
+  setInterval(() => { const e = document.getElementById('l3Vivo'); if (!e || !VIVO2.ultimo) return; const sgs = Math.max(0, Math.round((Date.now() - VIVO2.ultimo) / 1000));
+    const txt = '● en vivo · hace ' + (sgs < 60 ? sgs + ' s' : Math.round(sgs / 60) + ' min') + (VIVO2.simulado ? ' · simulado' : ''); if (e.textContent !== txt) e.textContent = txt; }, 1000);
   document.addEventListener('visibilitychange', () => { if (!document.hidden && secc === 'scr') { clearTimeout(tMapa); tMapa = setTimeout(mapaLatido, 400); } });
   function mapaRevisaAvisos() { const av = mapaAvisos(); for (const id of Object.keys(av)) { const f = IN.filas.find((x) => x.id === id), a = av[id]; if (!f || !ok(f.precio) || MV.avisados[id]) continue; if (a.sentido === 'sube' ? f.precio >= a.precio : f.precio <= a.precio) { MV.avisados[id] = true; toast(`${f.ticker} llegó a ${iN(f.precio, 2)}: tu aviso era ${a.sentido === 'sube' ? 'subir' : 'bajar'} a ${iN(a.precio, 2)}`); } } }
   // mouse sobre el mapa: ficha al pasar, fijar con clic, abrir con doble clic, soltar con clic fuera
@@ -9058,7 +9201,7 @@ El programa es ${mw} (Python 3.9 o más nuevo, sin dependencias; en Mac o Linux 
   const L3_COL = { compra: '#33D17A', casi: '#B98A14', todavia_no: '#C2352F', venta: '#FF5A52' }, L3_GRIS = '#3A3F48';
   const L3_SV = { lupa: '<circle cx="6" cy="6" r="4"/><path d="M9 9l4 4"/>', camp: '<path d="M3.5 11V7a4 4 0 018 0v4l1 1.5h-10zM6 14h3"/>' };
   const l3Sv = (k, w = 15) => `<svg viewBox="0 0 ${w} ${w}">${L3_SV[k]}</svg>`;
-  const l3Lugar = () => (!secc ? 'emp' : secc === 'scr' ? 'mapa' : secc === 'arch' ? 'arch' : 'perfil');
+  const l3Lugar = () => (!secc ? 'emp' : secc === 'scr' ? 'mapa' : secc === 'arch' ? 'arch' : secc === 'cmp' ? 'cmp' : 'perfil');
   const l3Fila = (id) => IN.filas.find((x) => x.id === id) || null;
   const l3ColEst = (f) => (f && L3_COL[f.estado]) || L3_GRIS;
   const l3PalEst = (f) => (!f ? 'sin datos' : { compra: 'en tu compra', casi: 'casi en tu compra', todavia_no: 'todavía lejos', venta: 'ya en tu precio de venta', sin_precio: 'sin precio', revisar: 'por revisar' }[f.estado] || 'sin valuar');
@@ -9078,7 +9221,7 @@ El programa es ${mw} (Python 3.9 o más nuevo, sin dependencias; en Mac o Linux 
     const tabs = vis.map((t) => { const f = l3Fila(t.id); return `<span class="l3-wT${lugar === 'emp' && t === tabAct ? ' l3-ac' : ''}" data-accion="l3-tab" data-id="${esc(t.id)}" title="${esc(t.emp.nombre)} · ${l3PalEst(f)}${t.emp.carpeta ? ' · ' + esc(t.emp.carpeta) : ''}"><s style="background:${l3ColEst(f)}"></s><b>${esc(t.emp.ticker || '—')}</b><span>${esc(t.emp.nombre)}</span>${t.sucio ? '<i title="Guardando…"></i>' : ''}<u data-accion="l3-cerrar" data-id="${esc(t.id)}" title="Cerrar">×</u></span>`; }).join('');
     const av = l3Avisos(), pat = IN.res && IN.res.patrimonio, ini = L3_PERFIL.slice(0, 2).toUpperCase();
     l3Poner(el, `<a class="l3-wK${lugar === 'mapa' ? ' l3-on' : ''}" data-accion="l3-go" data-s="scr" title="Todas tus empresas de un vistazo">MAPA</a><a class="l3-wK${lugar === 'arch' ? ' l3-on' : ''}" data-accion="l3-go" data-s="arch" title="Tus análisis como archivos, por carpeta">ARCHIVERO</a>
-      <div class="l3-wTs">${tabs}${L3.resto.length ? `<span class="l3-wT l3-mn${L3.menu === 'mas' ? ' l3-ac' : ''}" data-accion="l3-menu" data-m="mas" title="Las demás empresas abiertas"><b>${L3.resto.length}</b>más ▾</span>` : ''}<span class="l3-wT l3-mas" data-accion="l3-pal" title="Abrir otra empresa">+</span></div>
+      <div class="l3-wTs">${tabs}${cmpPestana()}${L3.resto.length ? `<span class="l3-wT l3-mn${L3.menu === 'mas' ? ' l3-ac' : ''}" data-accion="l3-menu" data-m="mas" title="Las demás empresas abiertas"><b>${L3.resto.length}</b>más ▾</span>` : ''}<span class="l3-wT l3-mas" data-accion="l3-pal" title="Abrir otra empresa">+</span></div>
       <div class="l3-wB" data-accion="l3-pal" title="Buscar una empresa, ir a una parte, registrar una compra o agregar una empresa nueva">${l3Sv('lupa', 14)}Buscar, abrir o agregar…<kbd>Ctrl K</kbd></div>
       <a class="l3-wA${L3.menu === 'av' ? ' l3-on' : ''}" data-accion="l3-menu" data-m="av" title="${av.length ? av.length + (av.length === 1 ? ' aviso' : ' avisos') : 'Sin avisos'}">${l3Sv('camp', 16)}${av.length ? `<b>${av.length}</b>` : ''}</a>
       <a class="l3-wP${L3.menu === 'pf' || lugar === 'perfil' ? ' l3-on' : ''}" data-accion="l3-menu" data-m="pf" title="Tu perfil: cuentas, impuestos, documentos, rendimiento y ajustes"><i${mwpIniEstilo(mwpAct())}>${esc(mwpAct().iniciales || ini)}</i><div><b>${pat && ok(pat.total_local) ? iN(pat.total_local) : '–'}</b><span>${esc(L3_PERFIL.toUpperCase())}${mwpAct().tipo === 'practica' ? ' · PRÁCTICA' : ''} ▾</span></div></a>`);
@@ -9092,10 +9235,11 @@ El programa es ${mw} (Python 3.9 o más nuevo, sin dependencias; en Mac o Linux 
     if (lugar === 'mapa') iz = MS.modo === 'mapa' ? l3Leyenda() + `<span>● la tienes</span>${k('clic', 'fijar')}${k('doble clic', 'abrir')}`
       : `<span>${MS.modo === 'esc' ? 'marca blanca = precio de hoy · verde: bajo tu compra · amarillo: hasta tu valor · gris: hasta tu venta · rojo: sobre tu venta' : 'verde = a favor · rojo = en contra · clic en un encabezado ordena'}</span>${k('clic', 'abrir')}`;
     else if (lugar === 'arch') iz = '<span>clic selecciona · doble clic abre · las carpetas son carpetas reales en tu disco</span>';
+    else if (lugar === 'cmp') iz = `<span>${esc(CMP.nombre)} · comparativo</span>${k('1 a 5', 'cambian de vista')}${k('clic en el nombre', 'mostrar u ocultar')}`;
     else if (lugar === 'emp') iz = emp ? `<span>${esc(emp.ticker || emp.nombre)} · ${L3_PARTES[l3ParteAct()][0].toLowerCase()}</span>${k('1 a 5', 'cambian de pestaña')}${k('F2', 'calculadora')}` : '';
     else iz = `<span>perfil ${esc(L3_PERFIL.toLowerCase())} · ${esc(((L3_PF.find((x) => x[0] === secc) || [0, secc === 'aju' ? 'Ajustes' : ''])[1]).toLowerCase())} · estimado para organizarte, no sustituye a tu contador</span>`;
-    const vivo = conV2() && IN.filas.some((f) => f.mercado === 'abierto' && f.fresco);
-    const der = k('Ctrl K', 'buscar') + k('Esc', 'cerrar') + (!conInicio() ? '<span title="Abre el programa de Meisterwerk para tener precios en vivo">sin el programa: precios guardados</span>' : vivo ? '<span class="pos">● precios en vivo</span>' : '<span>mercados cerrados · último cierre</span>');
+    const vivo = (conV2() && IN.filas.some((f) => f.mercado === 'abierto' && f.fresco)) || !!(window.MW_VIVO2 && window.MW_VIVO2.simulado);
+    const der = k('Ctrl K', 'buscar') + k('Esc', 'cerrar') + (!conInicio() ? '<span title="Abre el programa de Meisterwerk para tener precios en vivo">sin el programa: precios guardados</span>' : vivo ? '<span class="pos" id="l3Vivo">● precios en vivo</span>' : '<span>mercados cerrados · último cierre</span>');
     const a = $('#l3PieT'), b = $('#l3PieD'); if (a.l3h !== iz) { a.l3h = iz; a.innerHTML = iz; } if (b.l3h !== der) { b.l3h = der; b.innerHTML = der; }
   }
   function l3Pintar() {
@@ -9170,7 +9314,7 @@ El programa es ${mw} (Python 3.9 o más nuevo, sin dependencias; en Mac o Linux 
   const l3Igual = (a, b) => Object.keys(a).length === Object.keys(b).length && Object.keys(a).every((k) => a[k] === b[k]);
   const l3EnVal = () => MS.col === 'dist' || MS.col === 'pot';
   // cuántas empresas quedarían si además se prende (o se cambia) esta condición
-  const l3Cnt = (k, i) => { const f = Object.assign({}, MS.f, { [k]: i }); return IN.filas.filter((x) => Object.keys(f).every((kk) => MAPA_FD[kk] && MAPA_FD[kk][1][f[kk]] && MAPA_FD[kk][1][f[kk]][1](x))).length; };
+  const l3Cnt = (k, i) => { const f = Object.assign({}, MS.f, { [k]: i }); return mapaUni().filter((x) => Object.keys(f).every((kk) => MAPA_FD[kk] && MAPA_FD[kk][1][f[kk]] && MAPA_FD[kk][1][f[kk]][1](x))).length; };
   // color «mi valuación»: verde en o bajo mi compra, ámbar casi, rojo cada vez más fuerte mientras más lejos (el tono de la maqueta aprobada)
   const l3ColDist = (v) => { if (!ok(v)) return '#2A2E36'; if (v <= 0) { const k = Math.min(1, -v / 40); return `rgb(${Math.round(30 - 8 * k)},${Math.round(120 + 80 * k)},${Math.round(78 + 30 * k)})`; } if (v <= 15) return '#B98A14'; const k = Math.min(1, (v - 15) / 150); return `rgb(${Math.round(120 + 90 * k)},${Math.round(52 - 10 * k)},${Math.round(50 - 6 * k)})`; };
   const l3Color0 = mapaColor; mapaColor = function (f) { return MS.col === 'dist' ? l3ColDist(f.tuya ? f.dist : null) : l3Color0(f); };
@@ -9199,25 +9343,26 @@ El programa es ${mw} (Python 3.9 o más nuevo, sin dependencias; en Mac o Linux 
   function l3Escalera(pasan) {
     const todas = l3Ordenar(pasan), vs = todas.filter(l3ConEsc), fuera = todas.length - vs.length;
     return `<div class="l3-xV"><div class="l3-qH l3-xH">ESCALERA <small>el precio de hoy sobre tu compra, tu valor y tu venta</small><span class="l3-fijo">${vs.length} valuadas${fuera ? ' · ' + fuera + ' sin valuar o sin precio no aparecen' : ''} · ${(L3_ORD[l3OrdK()] || ['orden propio'])[0].toLowerCase()}</span></div>
-      ${vs.length ? `<div class="l3-desl"><table class="l3-qt"><thead><tr><th>#</th>${l3Th('az', 'Ticker', '')}<th>Empresa</th><th class="l3-n">Precio</th><th class="l3-n">Mi compra</th><th class="l3-n">Mi valor</th><th class="l3-n">Mi venta</th><th style="width:34%"><div class="l3-escH"><span style="left:25%">MI COMPRA</span><span style="left:62%">MI VALOR</span><span style="left:85%">MI VENTA</span></div></th>${l3Th('dist', 'A mi compra')}${l3Th('pot', 'A mi valor')}${l3Th('dia', 'Hoy')}${l3Th('tengo', 'Tengo')}</tr></thead><tbody>
-      ${vs.map((f, i) => `<tr class="l3-cl" data-accion="l3-abre" data-id="${esc(f.id)}" title="${esc(f.nombre)} · clic para abrir"><td class="l3-mu">${i + 1}</td><td class="l3-tk">${esc(f.ticker)}</td><td>${esc(f.nombre)}</td><td class="l3-n"><b>${fX(f.precio, 2)}</b></td><td class="l3-n pos">${fX(f.compra, 2)}</td><td class="l3-n" style="color:var(--acc)">${fX(f.valor, 2)}</td><td class="l3-n l3-mu">${ok(f.venta) ? fX(f.venta, 2) : '–'}</td><td>${l3EscBarra(f)}</td><td class="l3-n ${l3ClsDist(f)}">${l3Pc(f.dist)}</td><td class="l3-n ${clsG(f.potencial)}">${l3Pc(f.potencial)}</td><td class="l3-n ${clsG(f.perf['1D'])}">${l3Pc(f.perf['1D'], 1)}</td><td class="l3-n">${l3Mil(f.posicion_local)}</td></tr>`).join('')}</tbody></table></div>`
+      ${vs.length ? `<div class="l3-desl"><table class="l3-qt"><thead><tr><th>#</th>${l3Th('az', 'Ticker', '')}<th>Empresa</th>${muTh()}<th class="l3-n">Precio</th><th class="l3-n">Mi compra</th><th class="l3-n">Mi valor</th><th class="l3-n">Mi venta</th><th style="width:34%"><div class="l3-escH"><span style="left:25%">MI COMPRA</span><span style="left:62%">MI VALOR</span><span style="left:85%">MI VENTA</span></div></th>${l3Th('dist', 'A mi compra')}${l3Th('pot', 'A mi valor')}${l3Th('dia', 'Hoy')}${l3Th('tengo', 'Tengo')}</tr></thead><tbody>
+      ${vs.map((f, i) => `<tr class="l3-cl" data-accion="l3-abre" data-id="${esc(f.id)}" title="${esc(f.nombre)} · clic para abrir"><td class="l3-mu">${i + 1}</td><td class="l3-tk">${esc(f.ticker)}</td><td>${esc(f.nombre)}</td>${muTd(f)}<td class="l3-n"><b>${fX(f.precio, 2)}</b></td><td class="l3-n pos">${fX(f.compra, 2)}</td><td class="l3-n" style="color:var(--acc)">${fX(f.valor, 2)}</td><td class="l3-n l3-mu">${ok(f.venta) ? fX(f.venta, 2) : '–'}</td><td>${l3EscBarra(f)}</td><td class="l3-n ${l3ClsDist(f)}">${l3Pc(f.dist)}</td><td class="l3-n ${clsG(f.potencial)}">${l3Pc(f.potencial)}</td><td class="l3-n ${clsG(f.perf['1D'])}">${l3Pc(f.perf['1D'], 1)}</td><td class="l3-n">${l3Mil(f.posicion_local)}</td></tr>`).join('')}</tbody></table></div>`
       : `<div class="l3-xN"><b>${pasan.length ? 'Ninguna de estas empresas tiene tu valuación' : 'Ninguna empresa cumple los filtros'}</b>${pasan.length ? 'La escalera compara el precio con tu compra, tu valor y tu venta: abre una empresa y ponle tus supuestos.' : 'Quita alguna condición en FILTROS.'}</div>`}</div>`;
   }
   function l3Tabla(pasan) {
     const fs = l3Ordenar(pasan), n = (v, s2 = '', d = 0) => (ok(v) ? iN(v, d) + s2 : '<span class="l3-mu">–</span>');
     return `<div class="l3-xV"><div class="l3-qH l3-xH">TABLA <small>todos los datos de cada empresa, uno por columna</small><span class="l3-fijo">${fs.length} empresas · clic en un encabezado para ordenar</span></div>
-      ${fs.length ? `<div class="l3-desl"><table class="l3-qt"><thead><tr><th>#</th>${l3Th('az', 'Ticker', '')}${l3Th('nombre', 'Empresa', '')}${l3Th('ind', 'Industria', '')}${l3Th('precio', 'Precio')}${l3Th('dia', '1D')}${l3Th('m1', '1M')}${l3Th('a1', '1A')}${l3Th('dist', 'A mi compra')}${l3Th('pot', 'Potencial')}<th>Estado</th>${l3Th('cal', 'Calif.')}${l3Th('roe', 'ROE')}${l3Th('crec', 'Crece')}${l3Th('mar', 'Margen')}${l3Th('pe', 'P/E')}${l3Th('de', 'Deuda')}${l3Th('tengo', 'Tengo')}</tr></thead><tbody>
-      ${fs.map((f, i) => `<tr class="l3-cl" data-accion="l3-abre" data-id="${esc(f.id)}" title="${esc(f.nombre)} · clic para abrir"><td class="l3-mu">${i + 1}</td><td class="l3-tk">${esc(f.ticker)}</td><td>${esc(f.nombre)}</td><td class="l3-mu">${esc(f.industria || '–')}</td><td class="l3-n"><b>${ok(f.precio) ? fX(f.precio, 2) : '–'}</b></td><td class="l3-n ${clsG(f.perf['1D'])}">${l3Pc(f.perf['1D'], 1)}</td><td class="l3-n ${clsG(f.perf['1M'])}">${l3Pc(f.perf['1M'])}</td><td class="l3-n ${clsG(f.perf['1A'])}">${l3Pc(f.perf['1A'])}</td><td class="l3-n ${l3ClsDist(f)}">${f.tuya ? l3Pc(f.dist) : '<span class="l3-mu">–</span>'}</td><td class="l3-n">${f.tuya ? l3Pc(f.potencial) : '<span class="l3-mu">–</span>'}</td><td>${l3Etq(f)}</td><td class="l3-n">${n(f.m.calif, '', 1)}</td><td class="l3-n">${n(f.m.roe, ' %')}</td><td class="l3-n">${n(f.m.crec, ' %')}</td><td class="l3-n">${n(f.m.margen, ' %')}</td><td class="l3-n">${n(f.m.pe, 'x')}</td><td class="l3-n">${n(f.m.deuda, 'x', 1)}</td><td class="l3-n">${l3Mil(f.posicion_local)}</td></tr>`).join('')}</tbody></table></div>`
+      ${fs.length ? `<div class="l3-desl"><table class="l3-qt"><thead><tr><th>#</th>${l3Th('az', 'Ticker', '')}${l3Th('nombre', 'Empresa', '')}${muTh()}${l3Th('ind', 'Industria', '')}${l3Th('precio', 'Precio')}${l3Th('dia', '1D')}${l3Th('m1', '1M')}${l3Th('a1', '1A')}${l3Th('dist', 'A mi compra')}${l3Th('pot', 'Potencial')}<th>Estado</th>${l3Th('cal', 'Calif.')}${l3Th('roe', 'ROE')}${l3Th('crec', 'Crece')}${l3Th('mar', 'Margen')}${l3Th('pe', 'P/E')}${l3Th('de', 'Deuda')}${l3Th('tengo', 'Tengo')}</tr></thead><tbody>
+      ${fs.map((f, i) => `<tr class="l3-cl" data-accion="l3-abre" data-id="${esc(f.id)}" title="${esc(f.nombre)} · clic para abrir"><td class="l3-mu">${i + 1}</td><td class="l3-tk">${esc(f.ticker)}</td><td>${esc(f.nombre)}</td>${muTd(f)}<td class="l3-mu">${esc(f.industria || '–')}</td><td class="l3-n"><b>${ok(f.precio) ? fX(f.precio, 2) : '–'}</b></td><td class="l3-n ${clsG(f.perf['1D'])}">${l3Pc(f.perf['1D'], 1)}</td><td class="l3-n ${clsG(f.perf['1M'])}">${l3Pc(f.perf['1M'])}</td><td class="l3-n ${clsG(f.perf['1A'])}">${l3Pc(f.perf['1A'])}</td><td class="l3-n ${l3ClsDist(f)}">${f.tuya ? l3Pc(f.dist) : '<span class="l3-mu">–</span>'}</td><td class="l3-n">${f.tuya ? l3Pc(f.potencial) : '<span class="l3-mu">–</span>'}</td><td>${l3Etq(f)}</td><td class="l3-n">${n(f.m.calif, '', 1)}</td><td class="l3-n">${n(f.m.roe, ' %')}</td><td class="l3-n">${n(f.m.crec, ' %')}</td><td class="l3-n">${n(f.m.margen, ' %')}</td><td class="l3-n">${n(f.m.pe, 'x')}</td><td class="l3-n">${n(f.m.deuda, 'x', 1)}</td><td class="l3-n">${l3Mil(f.posicion_local)}</td></tr>`).join('')}</tbody></table></div>`
       : '<div class="l3-xN"><b>Ninguna empresa cumple los filtros</b>Quita alguna condición en FILTROS.</div>'}</div>`;
   }
   const l3Zb = (k, v, t, cls = '') => `<span class="l3-zb ${cls}${String(MS[k]) === String(v) ? ' l3-on' : ''}" data-accion="i2-m-set" data-k="${k}" data-v="${v}">${t}</span>`;
   function l3PanelVista(pasan) {
-    const v = l3EnVal(), m = MS.modo === 'mapa', tot = IN.filas.length, propias = I2.ui.vistas || [], nVen = IN.filas.filter((f) => f.estado === 'venta').length;
+    const v = l3EnVal(), m = MS.modo === 'mapa', tot = mapaUni().length, propias = I2.ui.vistas || [], nVen = IN.filas.filter((f) => f.estado === 'venta').length;
     const zonas = L3_ZON.concat(nVen ? [['Ya en mi precio de venta', L3_COL.venta, 3]] : []);
     const como = (k, t) => `<span class="l3-zb${MS.modo === k ? ' l3-on' : ''}" data-accion="i2-m-modo" data-v="${k}">${t}</span>`;
     return `<div class="l3-zC"><h6>Como</h6><div class="l3-zg l3-c3">${como('mapa', 'Mapa')}${como('esc', 'Escalera')}${como('tab', 'Tabla')}</div>
-      ${m ? `<h6>Qué quiero ver</h6><div class="l3-zg l3-c2"><span class="l3-zb l3-gr${v ? ' l3-on' : ''}" data-accion="i2-m-set" data-k="col" data-v="dist" title="El precio contra lo que tú calculaste">MI VALUACIÓN</span><span class="l3-zb l3-gr${v ? '' : ' l3-on'}" data-accion="i2-m-per" data-p="${MS.per}" title="Cómo se mueve el precio, o un dato financiero">MERCADO</span></div>` : ''}
-      ${m && !v ? `<h6>Rendimiento del precio</h6><div class="l3-zg l3-c5">${PERIODOS.map((p) => `<span class="l3-zb${MS.per === p && MS.col === 'perf' ? ' l3-on' : ''}" data-accion="i2-m-per" data-p="${p}">${p}</span>`).join('')}</div><h6>O colorear por</h6><div class="l3-zg l3-c3">${Object.keys(L3_NC).map((k) => l3Zb('col', k, L3_NC[k])).join('')}</div>`
+      ${muUniverso()}
+      ${m ? muQueVer(v) : ''}
+      ${m && MS.col === 'ana' ? muPanelAna() : m && !v ? `<h6>Rendimiento del precio</h6><div class="l3-zg l3-c5">${PERIODOS.map((p) => `<span class="l3-zb${MS.per === p && MS.col === 'perf' ? ' l3-on' : ''}" data-accion="i2-m-per" data-p="${p}">${p}</span>`).join('')}</div><h6>O colorear por</h6><div class="l3-zg l3-c3">${Object.keys(L3_NC).map((k) => l3Zb('col', k, L3_NC[k])).join('')}</div>`
         : `${m ? `<h6>Medir</h6><div class="l3-zg">${l3Zb('col', 'dist', 'Qué tan lejos de mi compra', 'l3-iz')}${l3Zb('col', 'pot', 'Cuánto puede subir a mi valor', 'l3-iz')}</div>` : ''}
         <h6>Zonas <small>clic = ver solo esa</small></h6><div class="l3-zg">${zonas.map(([t, c, i]) => { const n = l3Cnt('est', i); return `<span class="l3-zb l3-zz${MS.f.est === i ? ' l3-on' : ''}" data-accion="i2-m-f" data-k="est" data-i="${i}"><i style="background:${c}"></i><span>${t}</span><em>${n}</em></span>`; }).join('')}</div>`}
       ${m ? `<h6>Agrupar por</h6><div class="l3-zg l3-c3">${Object.keys(L3_NG).map((k) => l3Zb('grp', k, L3_NG[k])).join('')}</div><h6>Tamaño del cuadro</h6><div class="l3-zg l3-c2">${Object.keys(L3_NT).map((k) => l3Zb('tam', k, L3_NT[k])).join('')}</div>`
@@ -9226,7 +9371,7 @@ El programa es ${mw} (Python 3.9 o más nuevo, sin dependencias; en Mac o Linux 
       <div class="l3-zP"><b>${pasan.length}</b>de ${tot} empresas ·<b class="l3-zPc">${pasan.filter((f) => f.estado === 'compra').length}</b>en tu compra</div></div>`;
   }
   function l3PanelFiltros(pasan) {
-    const ks = Object.keys(MS.f).filter((k) => MAPA_FD[k]), n = pasan.length, tot = IN.filas.length, ci = Math.max(0, Math.min(MAPA_F.length - 1, +l3ui.cat || 0));
+    const ks = Object.keys(MS.f).filter((k) => MAPA_FD[k]), n = pasan.length, tot = mapaUni().length, ci = Math.max(0, Math.min(MAPA_F.length - 1, +l3ui.cat || 0));
     return `<div class="l3-yF"><h5>Empieza con una receta <small>o arma el tuyo abajo</small></h5><div class="l3-yRe">${L3_RECETAS.map(([t, d, f], i) => `<span data-accion="l3-receta" data-i="${i}" class="${l3Igual(f, MS.f) ? 'l3-on' : ''}"><b>${t}</b><small>${d}</small></span>`).join('')}</div>
       <h5>Lo que estás pidiendo ${ks.length ? `<small>${ks.length} ${ks.length > 1 ? 'condiciones' : 'condición'}</small>` : ''}</h5><div class="l3-yAc">${ks.length ? ks.map((k) => `<div class="l3-f" data-accion="i2-m-quita" data-k="${k}" title="Quitar esta condición"><span>${(L3_FRASE[k] || [MAPA_FD[k][0]])[0]} <b>${l3Limp(MAPA_FD[k][1][MS.f[k]][0])}</b></span><u>×</u></div>`).join('') : `<div class="l3-v">Nada todavía: estás viendo tus ${tot} empresas. Cada condición que prendas se suma a las demás.</div>`}</div>
       <h5>Condiciones <small>elige un tema</small></h5>
@@ -9273,6 +9418,626 @@ El programa es ${mw} (Python 3.9 o más nuevo, sin dependencias; en Mac o Linux 
     const c = l3Carp(), f = c === '*' ? () => true : typeof c === 'number' ? (L3_VIS[c] || L3_VIS[0])[1] : (x) => (x.carpeta || '') === c;
     return l3Ordenar(IN.filas.filter(f));
   }
+  /* v41: comparativo */
+  // ===================== v41 · COMPARATIVO: una carpeta = una industria =====================
+  // Vive dentro del Inicio (I2): una sección «cmp» con su pestaña en la barra. Todo se calcula aquí con el motor (MW):
+  // nada se escribe en los análisis salvo «Sugerir» (la casilla «Industria» de Company's results), con Deshacer.
+  const CMP = window.MWCMP = { carpeta: null, nombre: '', ids: null, datos: {}, cargando: 0, est: {}, tableros: null, srv: null, pop: false, q: '', msg: '' };
+  const CMP_AREAS = [['Profitability', 'Profitability', 'PR'], ['Liquidity', 'Liquidity', 'LQ'], ['Margenes', 'Margins', 'MG'], ['Dividends', 'Dividends', 'DV'], ['Growth', 'Growth', 'GR'], ['FCF & CAPEX', 'FCF & Capex', 'FC'], ['Market', 'Market', 'MK'], ['Efficiency', 'Efficiency', 'EF'], ['Debt', 'Debt', 'DB']];
+  const cmpNomA = (a) => (CMP_AREAS.find((x) => x[0] === a) || [a, a])[1];
+  const cmpYoy = (s, k) => (s || []).map((v, i) => (i >= k && ok(v) && ok(s[i - k]) && s[i - k] !== 0 ? (v - s[i - k]) / Math.abs(s[i - k]) : null));
+  const CM = (a, n, f, d, fmt, x) => Object.assign({ a, n, f, d, fmt }, x || {});
+  const CMP_CAT = [
+    CM('Profitability', 'ROE', (R) => R.R.profitability.cols.roe, 1, 'pct'), CM('Profitability', 'ROA', (R) => R.R.profitability.cols.roa, 1, 'pct'), CM('Profitability', 'ROTE', (R) => R.R.profitability.cols.rote, 1, 'pct'),
+    CM('Liquidity', 'Current ratio', (R) => R.R.liquidity.current, 1, 'x'), CM('Liquidity', 'Quick ratio', (R) => R.R.liquidity.quick, 1, 'x'), CM('Liquidity', 'Cash ratio', (R) => R.R.liquidity.cash, 1, 'x'),
+    CM('Margenes', 'Gross margin', (R) => R.R.margenes.gm, 1, 'pct'), CM('Margenes', 'Operating margin', (R) => R.R.margenes.om, 1, 'pct'), CM('Margenes', 'Net margin', (R) => R.R.margenes.nm, 1, 'pct'), CM('Margenes', 'FCF margin', (R) => R.R.margenes.fcfm, 1, 'pct'),
+    CM('Dividends', 'Dividend yield', (R) => R.R.mercadoA.dy, 1, 'pct', { mkt: 1 }), CM('Dividends', 'Payout ratio', (R) => R.R.dividends.payout, 0, 'pct'),
+    CM('Growth', 'Revenue growth', (R) => R.B.c.rev, 1, 'pct', { crec: 1 }), CM('Growth', 'Operating income growth', (R) => R.B.c.opInc, 1, 'pct', { crec: 1 }), CM('Growth', 'Net income growth', (R) => R.B.c.ni, 1, 'pct', { crec: 1 }),
+    CM('Growth', 'EPS growth', (R) => R.R.growth.eps, 1, 'pct', { crec: 1 }), CM('Growth', 'FCF per share growth', (R) => R.R.growth.fcfps, 1, 'pct', { crec: 1 }),
+    CM('FCF & CAPEX', 'FCF ÷ Revenue', (R) => R.R.fcf.fcfRev, 1, 'pct'), CM('FCF & CAPEX', 'Capex ÷ CFO', (R) => R.R.fcf.capexCfo, -1, 'pct'), CM('FCF & CAPEX', 'FCF ÷ Net income', (R) => R.R.fcf.fcfNi, 1, 'pct'),
+    CM('Market', 'P / E', (R) => R.R.mercadoA.pe, -1, 'x', { mkt: 1 }), CM('Market', 'P / Sales', (R) => R.R.mercadoA.ps, -1, 'x', { mkt: 1 }), CM('Market', 'P / Book', (R) => R.R.mercadoA.pb, -1, 'x', { mkt: 1 }),
+    CM('Market', 'P / FCF', (R) => R.R.mercadoA.pfcf, -1, 'x', { mkt: 1 }), CM('Market', 'EV / EBITDA', (R) => R.R.mercadoA.evEbitda, -1, 'x', { mkt: 1 }), CM('Market', 'FCF yield', (R) => R.R.mercadoA.fcfy, 1, 'pct', { mkt: 1 }),
+    CM('Efficiency', 'Total asset turnover', (R) => R.R.efficiency.tat, 1, 'x'), CM('Efficiency', 'Inventory days', (R) => R.R.efficiency.invDays, -1, 'd'), CM('Efficiency', 'Cash conversion cycle', (R) => R.R.efficiency.ccc, -1, 'd'),
+    CM('Debt', 'Debt to equity', (R) => R.R.debt.de, -1, 'x'), CM('Debt', 'Interest coverage', (R) => R.R.debt.icr, 1, 'x'),
+  ];
+  CMP.CAT = CMP_CAT;
+  const cmpM = (n) => CMP_CAT.find((m) => m.n === n) || CMP_CAT[6];
+  const cmpFmt = (m, v) => (!ok(v) ? '–' : m.fmt === 'pct' ? (v * 100).toFixed(1) + ' %' : m.fmt === 'd' ? v.toFixed(0) + ' d' : v.toFixed(2) + 'x');
+  const cmpAx = (m) => (m.fmt === 'pct' ? (v) => (v * 100).toFixed(0) + '%' : m.fmt === 'd' ? (v) => v.toFixed(0) + 'd' : (v) => v.toFixed(1));
+  const cmpTono = (v) => (!ok(v) ? 'var(--muted)' : v >= 7.5 ? '#3DDC84' : v <= 3 ? '#F0645A' : 'var(--ink)');
+  const cmpMed = (a) => { const v = a.filter(ok).sort((x, y) => x - y); return v.length ? (v.length % 2 ? v[(v.length - 1) / 2] : (v[v.length / 2 - 1] + v[v.length / 2]) / 2) : null; };
+  const cmpUlt = (s) => { if (!s) return null; for (let i = s.length - 1; i >= 0; i--) if (ok(s[i])) return s[i]; return null; };
+  const CMP_PAL = () => [css('--acc') || '#DD4F12', '#4C9AFF', '#2EC4B6', '#E8C547', '#B084F5', '#F06BAE', '#7BD389', '#8FA3BF', '#5AD1F0', '#C9A27E'];
+
+  // ---------- estado por carpeta (lo guarda el programa; si es de antes, este navegador)
+  const CMP_DEF = () => ({ extra: [], visibles: null, vista: 'res', periodo: 'ult', dist: 'arriba', tablero: null, area: 'Margenes', metrica: 'Gross margin', tipo: {} });
+  const cmpEst = () => { const k = CMP.carpeta || '*', d = CMP_DEF(); const E = CMP.est[k] || (CMP.est[k] = {}); for (const x of Object.keys(d)) if (E[x] === undefined) E[x] = d[x]; return E; }; // siempre el mismo objeto
+  let cmpTG = null;
+  function cmpGuardarEst() {
+    clearTimeout(cmpTG); cmpTG = setTimeout(async () => {
+      try { if (CMP.srv !== false && Almacen.modo === 'disco') { await api('PUT', '/api/comparativos', { comparativos: CMP.est }); CMP.srv = true; return; } } catch (e) { if (e.status === 404 || e.status === 501) CMP.srv = false; }
+      try { localStorage.setItem('meisterwerk.comparativos', JSON.stringify(CMP.est)); } catch (e) { /* sin espacio */ }
+    }, 600);
+  }
+  async function cmpCargarGuardado() {
+    if (CMP.tableros) return;
+    let est = null, tab = null;
+    try { if (Almacen.modo === 'disco') { est = (await api('GET', '/api/comparativos')).comparativos; tab = (await api('GET', '/api/tableros')).tableros; CMP.srv = true; } } catch (e) { CMP.srv = false; }
+    if (!est) { try { est = JSON.parse(localStorage.getItem('meisterwerk.comparativos') || '{}'); } catch (e) { est = {}; } }
+    if (!tab) { try { tab = JSON.parse(localStorage.getItem('meisterwerk.tableros') || 'null'); } catch (e) { tab = null; } }
+    CMP.est = Object.assign(est || {}, CMP.est);
+    CMP.tableros = Array.isArray(tab) && tab.length ? tab : [{ id: 'calidad', nombre: 'Calidad y precio', metricas: ['Gross margin', 'ROE', 'Revenue growth', 'Debt to equity', 'P / FCF', 'FCF margin'] }];
+  }
+  async function cmpGuardarTableros() {
+    try { if (CMP.srv !== false && Almacen.modo === 'disco') { await api('PUT', '/api/tableros', { tableros: CMP.tableros }); return; } } catch (e) { /* sigue */ }
+    try { localStorage.setItem('meisterwerk.tableros', JSON.stringify(CMP.tableros)); } catch (e) { /* sin espacio */ }
+  }
+
+  // ---------- el grupo y sus datos
+  function cmpIds() {
+    const E = cmpEst(), base = CMP.ids ? CMP.ids.slice() : IN.filas.filter((f) => (f.carpeta || '') === CMP.carpeta).map((f) => f.id);
+    return Array.from(new Set(base.concat(E.extra || []))).filter((id) => IN.filas.some((f) => f.id === id));
+  }
+  // «12 meses»: el análisis armado con los últimos 4 trimestres (si los hay)
+  function cmpTTM(e) {
+    const T = e.trimestres; if (!T || !Array.isArray(T.periodos) || !T.cuentas) return null;
+    const ordT = (id) => { const x = /^(\d{4})T([1-4])$/.exec(String(id)); return x ? +x[1] * 4 + +x[2] : NaN; };
+    const tiene = T.periodos.map((p) => p.id).filter((id) => Number.isFinite(ordT(id))).map(ordT); if (tiene.length < 4) return null;
+    const ids = []; for (let o = Math.min(...tiene); o <= Math.max(...tiene); o++) { const y = Math.floor((o - 1) / 4); ids.push(y + 'T' + (o - y * 4)); }
+    const FL = ['rev', 'cogs', 'opex', 'opInc', 'int', 'tax', 'da', 'ni', 'cfo', 'capex', 'div'], cu = T.cuentas, v = (k, id) => { const x = (cu[k] || {})[id]; return ok(x) ? x : null; };
+    const usar = ids.filter((id, i) => i >= 3).slice(-8);
+    const val = (k, id) => { const i = ids.indexOf(id), u4 = ids.slice(i - 3, i + 1).map((q) => v(k, q)); if (k === 'shares') { const s = u4.filter(ok); return s.length ? s.reduce((a, b) => a + b, 0) / s.length : null; } if (FL.includes(k)) return u4.every(ok) ? u4.reduce((a, b) => a + b, 0) : null; return v(k, id); };
+    const lineas = [], mapeo = {};
+    for (const [k] of MW.CUENTAS) { const vv = {}; usar.forEach((id) => { let x = val(k, id); if (!ok(x) && (k === 'tangEq' || k === 'tangA')) { const b = val(k === 'tangEq' ? 'eq' : 'ta', id), it = val('intang', id); x = ok(b) ? b - (ok(it) ? it : 0) : null; } if (ok(x)) vv[id] = x; }); if (Object.keys(vv).length) { lineas.push({ id: 'q_' + k, fila: lineas.length + 1, label: k, tipo: 'linea', v: vv }); mapeo[k] = [{ l: 'q_' + k, s: 1 }]; } }
+    if (!usar.length || !lineas.length) return null;
+    try { return MW.calcular(Object.assign({}, e, { anios: usar, estados: { is: lineas, bs: [], cf: [] }, mapeo, trimestral: [], compatExcel: false, sinCero: true }), {}); } catch (x) { return null; }
+  }
+  async function cmpCargar() {
+    const ids = cmpIds().filter((id) => !(id in CMP.datos)); if (!ids.length || CMP.cargando) return;
+    CMP.cargando = ids.length; pintarInicio();
+    for (const id of ids) {
+      try {
+        const t = abiertos.find((x) => x.id === id), e = t ? t.emp : await Almacen.leer(id);
+        CMP.datos[id] = null; // sin estados o sin años: no entra al grupo (y no se vuelve a pedir)
+        if (!e || !e.estados) continue;
+        const R = cmpCalc(e, id); if (!R.B.anios.length) continue;
+        CMP.datos[id] = { id, tk: e.ticker || e.nombre, nom: e.nombre || '', car: e.carpeta || '', R, RT: cmpTTM(e), cal: cmpCal(e, R), e };
+      } catch (x) { CMP.datos[id] = null; /* una empresa que no abre no tumba el grupo */ }
+      CMP.cargando = Math.max(0, CMP.cargando - 1);
+    }
+    CMP.cargando = 0; if (secc === 'cmp') pintarInicio();
+    cmpCompletar();
+  }
+  // el motor con el precio que trae el mapa (en vivo o el último), para que Market tenga «Hoy» aunque el análisis no guarde precio
+  function cmpCalc(e, id) { const f = IN.filas.find((x) => x.id === id); const vivo = f && ok(f.precio) && f.precio > 0 ? { ticker: f.cotiza || e.ticker, p: f.precio, moneda: f.moneda || '', m: f.moneda || '' } : null; try { return MW.calcular(e, vivo ? { cotizacionViva: vivo } : {}); } catch (x) { return MW.calcular(e, {}); } }
+  // año calendario de cada año fiscal: el año donde cae la mayor parte (NVDA cierra en enero: su «2026» es 2025)
+  function cmpCal(e, R) {
+    let mes = (e.cierreFiscal && e.cierreFiscal.mes) || (e.trimestres && e.trimestres.cierreFiscal && e.trimestres.cierreFiscal.mes) || 12;
+    if (!(mes >= 1 && mes <= 12)) mes = 12;
+    const cal = {}; R.B.anios.forEach((a, i) => { cal[String(mes <= 5 ? +a - 1 : +a)] = i; }); return cal;
+  }
+  // en segundo plano: los trimestres que falten (de la SEC o Yahoo, sin guardarlos) para «12 meses» y el año calendario
+  let cmpCompletando = false;
+  async function cmpCompletar() {
+    if (cmpCompletando || Almacen.modo !== 'disco') return; cmpCompletando = true;
+    try {
+      for (const d of Object.values(CMP.datos)) {
+        if (!d || d.RT || d.sinT || !d.e || !d.e.ticker) continue;
+        try {
+          const fd = d.e.fuenteDatos, cik = fd && typeof fd === 'object' ? fd.cik : null, T = await Almacen.trimestres(d.e.ticker, cik, d.e.escala || 1);
+          if (T && Array.isArray(T.periodos) && T.periodos.length) { const e2 = Object.assign({}, d.e, { trimestres: T }); d.RT = cmpTTM(e2); d.cal = cmpCal(e2, d.R); } else d.sinT = true;
+        } catch (x) { d.sinT = true; }
+        if (secc === 'cmp') pintarInicio();
+      }
+    } finally { cmpCompletando = false; }
+  }
+  const cmpGrupo = () => cmpIds().map((id) => CMP.datos[id]).filter(Boolean);
+  // valor de una métrica: «ult» = últimos 12 meses (o el último año si no hay trimestres; Market con el precio de hoy)
+  function cmpValor(c, m, y) {
+    if (y === 'ult') {
+      if (m.mkt) return cmpUlt(m.f(c.R));
+      if (c.RT) { const s = m.f(c.RT); const v = m.crec ? cmpUlt(cmpYoy(s, 4)) : cmpUlt(s); if (ok(v)) return v; }
+      return cmpUlt(m.crec ? cmpYoy(m.f(c.R), 1) : m.f(c.R).slice(0, c.R.B.anios.length));
+    }
+    const i = c.cal[String(y)]; if (i === undefined) return null; const s = m.crec ? cmpYoy(m.f(c.R), 1) : m.f(c.R); return s ? s[i] : null;
+  }
+  const cmpAnios = (g) => { const s = new Set(); g.forEach((c) => Object.keys(c.cal).forEach((y) => s.add(y))); return [...s].sort().filter((y) => g.filter((c) => c.cal[y] !== undefined).length >= Math.min(3, g.length)); };
+  const cmpPuntuar = (vals, d) => { const out = {}; if (!d) return out; const l = Object.entries(vals).filter(([, v]) => ok(v)).sort((a, b) => (a[1] - b[1]) * d); l.forEach(([tk], i) => { out[tk] = l.length > 1 ? 1 + (9 * i) / (l.length - 1) : null; }); return out; };
+  function cmpPuntos(g, m, per) {
+    if (per !== '3a') return cmpPuntuar(Object.fromEntries(g.map((c) => [c.tk, cmpValor(c, m, 'ult')])), m.d);
+    const acc = {}; cmpAnios(g).slice(-3).forEach((y) => { Object.entries(cmpPuntuar(Object.fromEntries(g.map((c) => [c.tk, cmpValor(c, m, y)])), m.d)).forEach(([tk, v]) => { if (ok(v)) (acc[tk] = acc[tk] || []).push(v); }); });
+    return Object.fromEntries(g.map((c) => [c.tk, acc[c.tk] ? acc[c.tk].reduce((a, b) => a + b, 0) / acc[c.tk].length : null]));
+  }
+  function cmpAreas(g, per) {
+    const pu = {}; g.forEach((c) => { pu[c.tk] = {}; });
+    for (const [a] of CMP_AREAS) { const acc = {}; CMP_CAT.filter((m) => m.a === a && m.d).forEach((m) => { Object.entries(cmpPuntos(g, m, per)).forEach(([tk, v]) => { if (ok(v)) (acc[tk] = acc[tk] || []).push(v); }); }); g.forEach((c) => { const l = acc[c.tk]; pu[c.tk][a] = l ? l.reduce((x, y) => x + y, 0) / l.length : null; }); }
+    g.forEach((c) => { const v = CMP_AREAS.map(([a]) => pu[c.tk][a]).filter(ok); pu[c.tk].t = v.length ? v.reduce((x, y) => x + y, 0) / v.length : null; });
+    return pu;
+  }
+  function cmpTotales(g, ms, per) { const pts = ms.map((m) => cmpPuntos(g, m, per)), t = {}; g.forEach((c) => { const v = pts.map((p) => p[c.tk]).filter(ok); t[c.tk] = v.length ? v.reduce((x, y) => x + y, 0) / v.length : null; }); return { pts, t }; }
+  // las visibles (en la gráfica, con color) y sus colores
+  function cmpVis(g) { const E = cmpEst(); if (!Array.isArray(E.visibles)) { // al abrir: la empresa que tenías abierta (si es del grupo) y las mejores del grupo, 3 en total
+      const abierta = tabAct && g.find((c) => c.id === tabAct.id), pu = cmpAreas(g, 'ult'), mejores = g.slice().sort((a, b) => (pu[b.tk].t || 0) - (pu[a.tk].t || 0)).filter((c) => !abierta || c.id !== abierta.id);
+      E.visibles = (abierta ? [abierta.id] : []).concat(mejores.slice(0, abierta ? 2 : 3).map((c) => c.id)); } return E.visibles.filter((id) => g.some((c) => c.id === id)); }
+  function cmpCol(g) { const P = CMP_PAL(), out = {}; cmpVis(g).forEach((id, i) => { const c = g.find((x) => x.id === id); if (c) out[c.tk] = P[i % P.length]; }); return out; }
+
+  // ---------- gráficas propias (líneas y barras) + el radar de la app
+  function cmpLineas(el, labels, series, fm) {
+    if (!el) return; const H = Math.max(170, el.clientHeight || 260), W = el.clientWidth || 800, m = { l: 48, r: 96, t: 12, b: 24 }, iw = W - m.l - m.r, ih = H - m.t - m.b;
+    const vals = series.flatMap((s) => s.data.filter(ok)); if (!vals.length) { el.innerHTML = '<div class="cmp-vacio">Sin datos para esta métrica</div>'; return; }
+    let lo = Math.min(...vals), hi = Math.max(...vals); const pad = (hi - lo) * 0.08 || 1; lo -= pad; hi += pad;
+    const X = (i) => m.l + (labels.length <= 1 ? iw / 2 : (i * iw) / (labels.length - 1)), Y = (v) => m.t + ih - ((v - lo) / (hi - lo)) * ih;
+    let h = `<svg viewBox="0 0 ${W} ${H}" width="100%" height="100%" class="cmp-svg">`;
+    for (let i = 0; i < 5; i++) { const v = lo + ((hi - lo) * i) / 4; h += `<line x1="${m.l}" x2="${W - m.r}" y1="${Y(v)}" y2="${Y(v)}" class="cmp-rej"/><text x="${m.l - 6}" y="${Y(v) + 4}" text-anchor="end" class="cmp-tx">${fm(v)}</text>`; }
+    if (lo < 0 && hi > 0) h += `<line x1="${m.l}" x2="${W - m.r}" y1="${Y(0)}" y2="${Y(0)}" class="cmp-cero"/>`;
+    labels.forEach((l, i) => { h += `<text x="${X(i)}" y="${H - 6}" text-anchor="middle" class="cmp-tx">${esc(l)}</text>`; });
+    const usados = [];
+    for (const s of series.slice().sort((a, b) => (a.foco ? 1 : 0) - (b.foco ? 1 : 0))) {
+      let d = '', pen = false; s.data.forEach((v, i) => { if (ok(v)) { d += (pen ? 'L' : 'M') + X(i).toFixed(1) + ',' + Y(v).toFixed(1); pen = true; } else pen = false; });
+      h += `<path d="${d}" fill="none" stroke="${s.color}" stroke-width="${s.foco ? 2.6 : s.med ? 1.6 : 1.3}" ${s.med ? 'stroke-dasharray="5 4"' : ''} stroke-linejoin="round"/>`;
+      if (s.foco) s.data.forEach((v, i) => { if (ok(v)) h += `<circle cx="${X(i)}" cy="${Y(v)}" r="3.3" fill="${s.color}" class="cmp-pt"/>`; });
+      if (s.foco || s.med) { let j = s.data.length - 1; while (j >= 0 && !ok(s.data[j])) j--; if (j >= 0) { let y = Y(s.data[j]); while (usados.some((u) => Math.abs(u - y) < 13)) y += 13; usados.push(y); h += `<text x="${X(j) + 8}" y="${y + 4}" fill="${s.color}" font-weight="700" class="cmp-tx">${esc(s.name)} ${fm(s.data[j])}</text>`; } }
+    }
+    el.innerHTML = h + '</svg>';
+  }
+  function cmpBarras(el, labels, series, fm, maxV) {
+    if (!el) return; const H = Math.max(170, el.clientHeight || 260), W = el.clientWidth || 800, m = { l: 44, r: 12, t: 10, b: 26 }, iw = W - m.l - m.r, ih = H - m.t - m.b;
+    const vals = series.flatMap((s) => s.data.filter(ok)); if (!vals.length) { el.innerHTML = '<div class="cmp-vacio">Sin datos para esta métrica</div>'; return; }
+    const hi = maxV || Math.max(...vals, 0), lo = Math.min(0, ...vals), Y = (v) => m.t + ih - ((v - lo) / ((hi - lo) || 1)) * ih, gw = iw / labels.length, bw = Math.min(26, (gw * 0.78) / series.length);
+    let h = `<svg viewBox="0 0 ${W} ${H}" width="100%" height="100%" class="cmp-svg">`;
+    for (let i = 0; i <= 4; i++) { const v = lo + ((hi - lo) * i) / 4; h += `<line x1="${m.l}" x2="${W - m.r}" y1="${Y(v)}" y2="${Y(v)}" class="cmp-rej"/><text x="${m.l - 6}" y="${Y(v) + 4}" text-anchor="end" class="cmp-tx">${fm(v)}</text>`; }
+    labels.forEach((l, i) => { const x0 = m.l + gw * i + (gw - bw * series.length) / 2; h += `<text x="${m.l + gw * i + gw / 2}" y="${H - 8}" text-anchor="middle" class="cmp-tx cmp-et">${esc(l.t || l)}</text>`;
+      series.forEach((s, k) => { const v = s.data[i]; if (!ok(v)) return; const c = (l.c && series.length === 1) ? l.c : s.color, y = Y(Math.max(v, 0)), hh = Math.abs(Y(v) - Y(0)); h += `<rect x="${x0 + k * bw}" y="${y}" width="${Math.max(2, bw - 2)}" height="${Math.max(1, hh)}" fill="${c}" ${s.med ? 'fill-opacity="0.3" stroke="#B9B4A6" stroke-dasharray="3 2"' : ''}><title>${esc((l.t || l) + ' · ' + s.name + ': ' + fm(v))}</title></rect>`; }); });
+    el.innerHTML = h + '</svg>';
+  }
+
+  // ---------- piezas de la pantalla
+  const cmpSeg = (k, ops, on) => `<span class="cmp-seg">${ops.map(([v, t]) => `<a class="${v === on ? 'on' : ''}" data-accion="cmp-set" data-k="${k}" data-v="${v}">${t}</a>`).join('')}</span>`;
+  const CMP_V = [['res', 'RESUMEN', 'las 9 áreas'], ['area', 'POR ÁREA', ''], ['anio', 'POR AÑO', ''], ['tab', 'MI TABLERO', ''], ['ana', 'ANÁLISIS', 'gráficas por métrica']];
+  function cmpPartes(E) {
+    const sub = { area: cmpNomA(E.area), anio: E.metrica, tab: (cmpTablero() || {}).nombre || '' };
+    return `<nav class="l3-partes cmp-partes">${CMP_V.map(([k, t, s], i) => `<a class="${E.vista === k ? 'l3-on' : ''}" data-accion="cmp-set" data-k="vista" data-v="${k}"><i>${i + 1}</i><b>${t}</b><span>${esc(sub[k] || s)}</span></a>`).join('')}</nav>`;
+  }
+  function cmpBarraEmp(g, col) {
+    const vis = cmpVis(g);
+    const pild = (c) => { const f = vis.includes(c.id), cc = col[c.tk]; return `<a class="cmp-pil${f ? ' on' : ''}" data-accion="cmp-vis" data-id="${esc(c.id)}" title="${esc(c.nom)}${c.car !== CMP.carpeta && CMP.carpeta ? ' · de ' + esc(c.car || 'sin carpeta') : ''} · clic: ${f ? 'ocultar' : 'mostrar'} en la gráfica"${f ? ` style="border-color:${cc};background:${cc}2E"` : ''}><i${f ? ` style="background:${cc};border-color:${cc}"` : ''}></i>${esc(c.tk)}</a>`; };
+    return `<div class="cmp-emp"><span class="cmp-et">En la gráfica</span>${g.map(pild).join('')}<span class="cmp-seg cmp-tn"><a data-accion="cmp-todas">Todas</a><a data-accion="cmp-ninguna">Ninguna</a></span><a class="cmp-add" data-accion="cmp-agregar">+ Agregar empresa</a>
+</div>`;
+  }
+  function cmpBarraCtl(E) {
+    return `<div class="cmp-ctl">${cmpSeg('dist', [['arriba', '⬒ Gráfica arriba'], ['dividir', '◫ Dividir']], E.dist)}<span class="sp"></span>
+      <span class="cmp-et">Puntaje</span>${cmpSeg('periodo', [['ult', 'Últimos 12 meses'], ['3a', 'Prom. 3 años']], E.periodo)}<a class="cmp-sug" data-accion="cmp-sugerir" title="Propone la calificación de «Industria» de cada empresa: la mejor del grupo 10, la peor 1">✦ Sugerir</a></div>`;
+  }
+  function cmpSelector(E, multi) {
+    const tb = multi ? (cmpTablero() || { metricas: [] }).metricas : null;
+    return `<div class="cmp-sel"><div class="cmp-sel1">${CMP_AREAS.map(([a, n]) => { const k = tb ? CMP_CAT.filter((m) => m.a === a && tb.includes(m.n)).length : 0; return `<a class="${a === E.area ? 'on' : ''}" data-accion="cmp-set" data-k="area" data-v="${esc(a)}">${n}${k ? `<b>${k}</b>` : ''}</a>`; }).join('')}</div>
+      <div class="cmp-sel2">${CMP_CAT.filter((m) => m.a === E.area).map((m) => { const on = tb ? tb.includes(m.n) : m.n === E.metrica; return `<a class="${on ? 'on' : ''}" data-accion="${tb ? 'cmp-tbm' : 'cmp-set'}" data-k="metrica" data-v="${esc(m.n)}">${tb ? `<i>${on ? '✓' : ''}</i>` : ''}${esc(m.n)}${m.d < 0 ? ' <small>↓</small>' : ''}</a>`; }).join('')}</div></div>`;
+  }
+  const cmpTipos = (vista, ops) => { const E = cmpEst(), on = E.tipo[vista] || ops[0]; return `<span class="cmp-seg cmp-tipos">${ops.map((k) => `<a class="${k === on ? 'on' : ''}" data-accion="cmp-tipo" data-k="${vista}" data-v="${k}">${{ radar: '◎ Radar', barras: '▥ Barras', lineas: '⟋ Líneas' }[k]}</a>`).join('')}</span>`; };
+  const cmpTipo = (vista, ops) => { const t = cmpEst().tipo[vista]; return ops.includes(t) ? t : ops[0]; };
+  const cmpEmpTd = (c, i, col) => `<td class="rl cmp-n" style="border-left-color:${col[c.tk] || 'transparent'}"><span>${i + 1}</span><a data-accion="cmp-vis" data-id="${esc(c.id)}" style="${col[c.tk] ? 'color:' + col[c.tk] + ';font-weight:700' : ''}">${esc(c.tk)}</a></td>`;
+  const cmpTdP = (v) => `<td class="n cmp-p" style="color:${cmpTono(v)}">${ok(v) ? v.toFixed(1) : '–'}</td>`;
+  const cmpTdV = (m, v, p) => `<td class="n cmp-v">${cmpFmt(m, v)}<small style="color:${cmpTono(p)}">${ok(p) ? p.toFixed(1) : ''}</small></td>`;
+  const cmpPanel = (tit, info, extra, cuerpo, cls) => `<section class="p cmp-pan ${cls || ''}"><div class="ph"><h3>${tit}</h3><span class="info">${info}</span><span class="sp"></span>${extra || ''}</div>${cuerpo}</section>`;
+  function cmpTablero() { const E = cmpEst(); return (CMP.tableros || []).find((t) => t.id === E.tablero) || (CMP.tableros || [])[0] || null; }
+
+  // ---------- las 5 vistas
+  function cmpVista(g, E, col) {
+    const per = E.periodo, vis = cmpVis(g), visC = g.filter((c) => vis.includes(c.id)), pie = 'valor arriba, puntaje abajo (1–10 contra el grupo)';
+    if (E.vista === 'res') {
+      const pu = cmpAreas(g, per), orden = g.slice().sort((a, b) => (pu[b.tk].t || 0) - (pu[a.tk].t || 0)), tipo = cmpTipo('res', ['radar', 'barras']);
+      const corto = E.dist === 'dividir';
+      const tabla = `<table class="grid cmp-tb"><thead><tr><th class="cmp-th0">Empresa</th>${CMP_AREAS.map(([a, n, s]) => `<th><a data-accion="cmp-set" data-k="area" data-v="${esc(a)}" data-ir="area" title="${n}: ver sus métricas">${corto ? s : n}</a></th>`).join('')}<th>Total ▾</th></tr></thead><tbody>
+        ${orden.map((c, i) => `<tr>${cmpEmpTd(c, i, col)}${CMP_AREAS.map(([a]) => cmpTdP(pu[c.tk][a])).join('')}${cmpTdP(pu[c.tk].t)}</tr>`).join('')}</tbody>
+        <tfoot><tr><td class="rl cmp-n" style="color:var(--muted)">Mediana</td>${CMP_AREAS.map(([a]) => `<td class="n" style="color:var(--muted)">${ok(cmpMed(g.map((c) => pu[c.tk][a]))) ? cmpMed(g.map((c) => pu[c.tk][a])).toFixed(1) : '–'}</td>`).join('')}<td class="n" style="color:var(--muted)">${ok(cmpMed(g.map((c) => pu[c.tk].t))) ? cmpMed(g.map((c) => pu[c.tk].t)).toFixed(1) : '–'}</td></tr></tfoot></table>`;
+      const lect = visC.map((c) => { const p = pu[c.tk], l = CMP_AREAS.filter(([a]) => ok(p[a])).sort((x, y) => p[y[0]] - p[x[0]]); return `<div class="cmp-lec" style="border-color:${col[c.tk]}"><b style="color:${col[c.tk]}">${esc(c.tk)}</b> ${orden.findIndex((x) => x.id === c.id) + 1}º de ${g.length} · ${ok(p.t) ? p.t.toFixed(1) : '–'}<br><span class="pos">▲ ${l.slice(0, 2).map(([, n]) => n).join(' · ')}</span><br><span class="neg">▼ ${l.slice(-2).map(([, n]) => n).join(' · ')}</span></div>`; }).join('');
+      CMP.dib = { tipo, labels: CMP_AREAS.map(([, n, s]) => (tipo === 'barras' ? s : n)), series: visC.map((c) => ({ name: c.tk, data: CMP_AREAS.map(([a]) => pu[c.tk][a]), color: col[c.tk] })).concat([{ name: 'Mediana', data: CMP_AREAS.map(([a]) => cmpMed(g.map((c) => pu[c.tk][a]))), color: '#8C887A', med: true }]), fm: (v) => v.toFixed(0), max: 10 };
+      return { graf: cmpPanel("Company's results · las que tienes en la gráfica contra el grupo", 'puntaje 1–10 por área', cmpTipos('res', ['radar', 'barras']), `<div class="pb cmp-gb ${corto ? 'cmp-col' : ''}"><div id="cmpG" class="${tipo === 'radar' ? 'fill chart' : ''}"></div>${lect ? `<div class="cmp-lecs">${lect}</div>` : ''}</div>`),
+        tabla: cmpPanel('Todas las empresas', 'clic en un área para ver sus métricas · clic en una empresa la muestra en la gráfica', '', `<div class="pb cmp-sc">${tabla}</div>`) };
+    }
+    if (E.vista === 'area' || E.vista === 'tab') {
+      const multi = E.vista === 'tab', tb = multi ? cmpTablero() : null, ms = multi ? (tb ? tb.metricas.map(cmpM) : []) : CMP_CAT.filter((m) => m.a === E.area);
+      const mS = multi ? null : (ms.find((m) => m.n === E.metrica) || ms[0]), { pts, t } = cmpTotales(g, ms.filter((m) => m.d), per), ptsDe = (m) => pts[ms.filter((x) => x.d).indexOf(m)] || {};
+      const orden = g.slice().sort((a, b) => (t[b.tk] || 0) - (t[a.tk] || 0)), tipo = cmpTipo(E.vista, multi ? ['barras', 'radar'] : ['barras', 'radar', 'lineas']);
+      const tabla = ms.length ? `<table class="grid cmp-tb"><thead><tr><th class="cmp-th0">Empresa</th>${ms.map((m) => `<th class="${m === mS ? 'cmp-sel-col' : ''}"><a data-accion="cmp-set" data-k="metrica" data-v="${esc(m.n)}">${esc(m.n)}${m.d < 0 ? ' ↓' : ''}</a></th>`).join('')}<th>${multi ? 'Total' : cmpNomA(E.area)} ▾</th></tr></thead><tbody>
+        ${orden.map((c, i) => `<tr>${cmpEmpTd(c, i, col)}${ms.map((m) => cmpTdV(m, cmpValor(c, m, 'ult'), ptsDe(m)[c.tk])).join('')}${cmpTdP(t[c.tk])}</tr>`).join('')}</tbody></table>` : '<div class="cmp-vacio">Palomea arriba las métricas de tu tablero.</div>';
+      if (tipo === 'radar') CMP.dib = { tipo, labels: ms.map((m) => m.n), series: visC.map((c) => ({ name: c.tk, data: ms.map((m) => ptsDe(m)[c.tk]), color: col[c.tk] })), fm: (v) => v.toFixed(0), max: 10 };
+      else if (tipo === 'lineas') { const an = cmpAnios(g).slice(-8); CMP.dib = { tipo, labels: an, series: g.map((c) => ({ name: c.tk, data: an.map((y) => cmpValor(c, mS, y)), color: col[c.tk] || '#3B424E', foco: !!col[c.tk] })).concat([{ name: 'Mediana', data: an.map((y) => cmpMed(g.map((c) => cmpValor(c, mS, y)))), color: '#B9B4A6', med: true }]), fm: cmpAx(mS) }; }
+      else { const vals = multi ? orden.map((c) => ({ c, v: t[c.tk] })) : g.map((c) => ({ c, v: cmpValor(c, mS, 'ult') })).filter((x) => ok(x.v)).sort((a, b) => (b.v - a.v) * (mS.d || 1)); CMP.dib = { tipo, labels: vals.map((x) => ({ t: x.c.tk, c: col[x.c.tk] || '#4A515C' })), series: [{ name: multi ? 'Total' : mS.n, data: vals.map((x) => x.v), color: '#4A515C' }], fm: multi ? (v) => v.toFixed(0) : cmpAx(mS), max: multi ? 10 : undefined }; }
+      const tbs = multi ? `<div class="cmp-tbs"><span class="cmp-et">Tablero</span>${cmpSeg('tablero', (CMP.tableros || []).map((x) => [x.id, esc(x.nombre)]), (tb || {}).id)}<a class="cmp-lnk" data-accion="cmp-tbnuevo">+ Nuevo</a>${tb ? `<a class="cmp-lnk" data-accion="cmp-tbren">✎ Renombrar</a>${(CMP.tableros || []).length > 1 ? '<a class="cmp-lnk" data-accion="cmp-tbborrar">Borrar</a>' : ''}` : ''}</div>` : '';
+      const tit = multi ? `${esc((tb || {}).nombre || 'Mi tablero')} · ${ms.length} métricas` : `${esc(mS.n)} · las ${g.length} empresas`;
+      return { graf: cmpPanel(tit, multi ? 'palomea métricas de cualquier área: se suman a tu tablero' : 'elige área y métrica · la gráfica cambia sola', cmpTipos(E.vista, multi ? ['barras', 'radar'] : ['barras', 'radar', 'lineas']), `${tbs}${cmpSelector(E, multi)}<div class="pb cmp-gb"><div id="cmpG" class="${tipo === 'radar' ? 'fill chart' : ''}"></div></div>`),
+        tabla: cmpPanel(multi ? 'Tu tablero' : 'Todas las métricas de ' + cmpNomA(E.area), pie, '', `<div class="pb cmp-sc">${tabla}</div>`) };
+    }
+    if (E.vista === 'anio') {
+      const m = cmpM(E.metrica), an = cmpAnios(g).slice(-7), pp = an.map((y) => cmpPuntuar(Object.fromEntries(g.map((c) => [c.tk, cmpValor(c, m, y)])), m.d));
+      const prom = {}; g.forEach((c) => { const v = pp.slice(-3).map((p) => p[c.tk]).filter(ok); prom[c.tk] = v.length ? v.reduce((x, y) => x + y, 0) / v.length : null; });
+      const orden = g.slice().sort((a, b) => (prom[b.tk] || 0) - (prom[a.tk] || 0)), tipo = cmpTipo('anio', ['lineas', 'barras']);
+      const tabla = `<table class="grid cmp-tb"><thead><tr><th class="cmp-th0">Empresa</th>${an.map((y) => `<th>${y}</th>`).join('')}<th>Prom. 3 años ▾</th></tr></thead><tbody>${orden.map((c, i) => `<tr>${cmpEmpTd(c, i, col)}${an.map((y, j) => cmpTdV(m, cmpValor(c, m, y), pp[j][c.tk])).join('')}${cmpTdP(prom[c.tk])}</tr>`).join('')}</tbody></table>`;
+      CMP.dib = tipo === 'lineas' ? { tipo, labels: an, series: g.map((c) => ({ name: c.tk, data: an.map((y) => cmpValor(c, m, y)), color: col[c.tk] || '#3B424E', foco: !!col[c.tk] })).concat([{ name: 'Mediana', data: an.map((y) => cmpMed(g.map((c) => cmpValor(c, m, y)))), color: '#B9B4A6', med: true }]), fm: cmpAx(m) }
+        : { tipo, labels: an, series: visC.map((c) => ({ name: c.tk, data: an.map((y) => cmpValor(c, m, y)), color: col[c.tk] })).concat([{ name: 'Mediana', data: an.map((y) => cmpMed(g.map((c) => cmpValor(c, m, y)))), color: '#B9B4A6', med: true }]), fm: cmpAx(m) };
+      return { graf: cmpPanel(`${esc(m.n)} · año por año`, 'años calendario · lo que tienes en la gráfica en color, las demás en gris, la mediana punteada', cmpTipos('anio', ['lineas', 'barras']), `${cmpSelector(E)}<div class="pb cmp-gb"><div id="cmpG"></div></div>`),
+        tabla: cmpPanel('Cada año, valor y puntaje', 'ordenado por el promedio de los últimos 3 años', '', `<div class="pb cmp-sc">${tabla}</div>`) };
+    }
+    // 5 · Análisis: la métrica con sus valores (sin puntaje), empresa por empresa
+    const m = cmpM(E.metrica), an = cmpAnios(g).slice(-8), orden = g.slice().sort((a, b) => (cmpValor(b, m, 'ult') ?? -1e9) * (m.d || 1) - (cmpValor(a, m, 'ult') ?? -1e9) * (m.d || 1)), med = an.map((y) => cmpMed(g.map((c) => cmpValor(c, m, y))));
+    const tabla = `<table class="grid cmp-tb"><thead><tr><th class="cmp-th0">Empresa</th>${an.map((y) => `<th>${y}</th>`).join('')}<th>Últimos 12 m</th></tr></thead><tbody>${orden.map((c, i) => `<tr>${cmpEmpTd(c, i, col)}${an.map((y) => `<td class="n">${cmpFmt(m, cmpValor(c, m, y))}</td>`).join('')}<td class="n" style="font-weight:700">${cmpFmt(m, cmpValor(c, m, 'ult'))}</td></tr>`).join('')}</tbody>
+      <tfoot><tr><td class="rl cmp-n" style="color:var(--muted)">Mediana</td>${med.map((v) => `<td class="n" style="color:var(--muted)">${cmpFmt(m, v)}</td>`).join('')}<td class="n" style="color:var(--muted)">${cmpFmt(m, cmpMed(g.map((c) => cmpValor(c, m, 'ult'))))}</td></tr></tfoot></table>`;
+    const tipo = cmpTipo('ana', ['lineas', 'barras']);
+    CMP.dib = tipo === 'lineas' ? { tipo, labels: an, series: g.map((c) => ({ name: c.tk, data: an.map((y) => cmpValor(c, m, y)), color: col[c.tk] || '#3B424E', foco: !!col[c.tk] })).concat([{ name: 'Mediana', data: med, color: '#B9B4A6', med: true }]), fm: cmpAx(m) }
+      : { tipo, labels: orden.map((c) => ({ t: c.tk, c: col[c.tk] || '#4A515C' })), series: [{ name: m.n, data: orden.map((c) => cmpValor(c, m, 'ult')), color: '#4A515C' }], fm: cmpAx(m) };
+    return { graf: cmpPanel(`${esc(m.n)} · ${g.length} empresas`, 'los valores de tu análisis, empresa por empresa · doble clic en un nombre abre su análisis', cmpTipos('ana', ['lineas', 'barras']), `${cmpSelector(E)}<div class="pb cmp-gb"><div id="cmpG"></div></div>`),
+      tabla: cmpPanel('Datos', 'años calendario · la última columna, los últimos 12 meses', '', `<div class="pb cmp-sc">${tabla}</div>`) };
+  }
+
+  function cmpHtml() {
+    if (!CMP.carpeta && !CMP.ids) return '<div class="i2-vacio"><b>Sin comparativo abierto</b>En el Archivero, elige una carpeta y toca «⧉ Comparar».</div>';
+    if (!CMP.tableros) { cmpCargarGuardado().then(() => { if (secc === 'cmp') pintarInicio(); }); return '<div class="i2-vacio"><b>Cargando…</b></div>'; }
+    const ids = cmpIds(); if (ids.some((id) => !(id in CMP.datos))) { cmpCargar(); return `<div class="i2-vacio"><b>Juntando ${ids.length} empresas…</b>${CMP.cargando ? 'faltan ' + CMP.cargando : ''}</div>`; }
+    const g = cmpGrupo(), E = cmpEst(), col = cmpCol(g);
+    if (g.length < 2) return `<div class="i2-vacio"><b>${esc(CMP.nombre)}</b>Hacen falta al menos dos empresas con estados financieros para comparar. <a data-accion="cmp-agregar">+ Agregar empresa</a></div>`;
+    const v = cmpVista(g, E, col);
+    const cab = `<div class="cmp-cab"><span class="cmp-ico">⧉</span><b>${esc(CMP.nombre)}</b><span class="cmp-sub">${g.length} empresas · ${CMP.carpeta ? 'carpeta del archivero' : 'selección'} · últimos 12 meses con trimestres</span><span class="sp"></span>
+      <a class="cmp-xls" data-accion="cmp-excel">↓ Excel · análisis de mercado</a></div>`;
+    const cuerpo = E.dist === 'dividir' ? `<div class="cmp-div">${v.tabla}${v.graf}</div>` : `<div class="cmp-arr">${v.graf}${v.tabla}</div>`;
+    return `<div class="cmp">${cab}${cmpPartes(E)}${cmpBarraEmp(g, col)}${cmpBarraCtl(E)}${cuerpo}${CMP.pop ? cmpPopHtml(g) : ''}</div>`;
+  }
+  function cmpTras(c) {
+    const D = CMP.dib, el = c && c.querySelector('#cmpG'); if (!D || !el) return;
+    if (D.tipo === 'radar') { el.innerHTML = ''; const lec = el.parentElement.querySelector('.cmp-lecs'), col = el.parentElement.classList.contains('cmp-col'); CH.radar(el, { alto: Math.max(200, el.parentElement.clientHeight - (col && lec ? lec.offsetHeight + 14 : 8)), axes: D.labels, series: D.series.map((s) => ({ name: s.name, data: s.data, color: s.color })) }); }
+    else if (D.tipo === 'lineas') cmpLineas(el, D.labels, D.series, D.fm);
+    else cmpBarras(el, D.labels, D.series, D.fm, D.max);
+    const q = c.querySelector('#cmpQ'); if (q && document.activeElement !== q) { q.focus(); q.setSelectionRange(q.value.length, q.value.length); }
+  }
+  I2.vistas.cmp = { html: cmpHtml, tras: cmpTras };
+
+  // ---------- agregar empresa (cuadro centrado con buscador)
+  function cmpPopHtml(g) {
+    const q = CMP.q.trim().toUpperCase(), ya = new Set(g.map((c) => c.id));
+    const lib = IN.filas.filter((f) => !ya.has(f.id) && (!q || (f.ticker || '').toUpperCase().includes(q) || (f.nombre || '').toUpperCase().includes(q))).slice(0, 7);
+    const nuevo = q && /^[A-Z0-9.\-^=]{1,15}$/.test(q) && !IN.filas.some((f) => (f.ticker || '').toUpperCase() === q);
+    const fila = (tk, nom, sub, acc, id, txt) => `<div class="cmp-pf"><b>${esc(tk)}</b><span>${esc(nom)}<small>${esc(sub)}</small></span><a data-accion="${acc}" data-id="${esc(id)}">${txt}</a></div>`;
+    return `<div class="cmp-velo" data-accion="cmp-popcerrar"></div><div class="cmp-pop" role="dialog" aria-label="Agregar empresa">
+      <div class="cmp-ph"><b>Agregar empresa a ${esc(CMP.nombre)}</b><span class="sp"></span><a data-accion="cmp-popcerrar" title="Cerrar (Esc)">×</a></div>
+      <div class="cmp-q"><span>⌕</span><input id="cmpQ" value="${esc(CMP.q)}" placeholder="Ticker o nombre: AVGO, Broadcom…" autocomplete="off" spellcheck="false"></div>
+      ${nuevo ? `<div class="cmp-pg">No está en tu biblioteca</div>${fila(q, 'Empresa nueva', CMP.carpeta ? 'la bajo de la SEC o del mercado y la guardo en «' + CMP.carpeta + '»' : 'la bajo y la guardo sin carpeta', 'cmp-nueva', q, 'Descargar y agregar')}` : ''}
+      ${lib.length ? `<div class="cmp-pg">${q ? 'En tu biblioteca' : 'De tu biblioteca'}</div>${lib.map((f) => fila(f.ticker, f.nombre, (f.carpeta || 'sin carpeta') + ' · no se mueve de su carpeta', 'cmp-sumar', f.id, 'Agregar')).join('')}` : q && !nuevo ? '<div class="cmp-pg">Nada con ese nombre en tu biblioteca</div>' : ''}
+      ${CMP.msg ? `<div class="cmp-pmsg">${esc(CMP.msg)}</div>` : ''}<div class="cmp-pie">La que agregues aparece ya encendida en la gráfica.</div></div>`;
+  }
+  document.addEventListener('input', (ev) => { if (ev.target && ev.target.id === 'cmpQ') { CMP.q = ev.target.value; CMP.msg = ''; pintarInicio(); } });
+
+  // ---------- Sugerir calificaciones (la casilla «Industria» de cada empresa)
+  function cmpSugerir() {
+    const g = cmpGrupo(), pu = cmpAreas(g, cmpEst().periodo), orden = g.slice().sort((a, b) => (pu[b.tk].t || 0) - (pu[a.tk].t || 0)), vis = cmpVis(g), prota = g.find((c) => c.id === vis[0]);
+    modal(cab('Sugerir calificaciones · ' + esc(CMP.nombre)) + `<div class="mb sug" style="width:880px"><ul>
+        <li>Por cada área, la mejor de las ${g.length} empresas saca <b>10</b>, la peor <b>1</b> y las demás en medio (${cmpEst().periodo === '3a' ? 'promedio de 3 años' : 'últimos 12 meses'}).</li>
+        <li>Se escribe en «Industria» de cada empresa (Company's results). Tu «Histórico» no se toca. Se puede deshacer.</li></ul>
+      <table class="escmat"><thead><tr><th>Empresa</th>${CMP_AREAS.map(([, , s]) => `<th class="n">${s}</th>`).join('')}</tr></thead><tbody>${orden.map((c) => `<tr><td class="rl"><b>${esc(c.tk)}</b></td>${CMP_AREAS.map(([a]) => `<td class="n">${ok(pu[c.tk][a]) ? '<b>' + Math.round(pu[c.tk][a]) + '</b>' : '–'}</td>`).join('')}</tr>`).join('')}</tbody></table>
+      <p class="hint">PR Profitability · LQ Liquidity · MG Margins · DV Dividends · GR Growth · FC FCF &amp; Capex · MK Market · EF Efficiency · DB Debt. Las áreas sin datos se quedan como están.</p></div>
+      <div class="mf"><button class="k" data-accion="cerrarModal">Cancelar</button>${prota ? `<button class="k" data-accion="cmp-aplicar" data-uno="${esc(prota.id)}">Solo a ${esc(prota.tk)}</button>` : ''}<button class="k on" data-accion="cmp-aplicar">Aplicar a las ${g.length}</button></div>`);
+  }
+  async function cmpAplicar(soloId) {
+    const g = cmpGrupo(), pu = cmpAreas(g, cmpEst().periodo), antes = [], fallas = [];
+    for (const c of g.filter((x) => !soloId || x.id === soloId)) {
+      try {
+        const t = abiertos.find((x) => x.id === c.id), e = t ? t.emp : await Almacen.leer(c.id); if (!e) continue;
+        e.calif = e.calif || {}; const prev = {};
+        for (const [a] of CMP_AREAS) { const v = pu[c.tk][a]; if (!ok(v)) continue; e.calif[a] = e.calif[a] || { hist: null, ind: null }; prev[a] = e.calif[a].ind; e.calif[a].ind = Math.round(v); }
+        antes.push({ id: c.id, prev }); await Almacen.guardar(e);
+      } catch (x) { fallas.push(c.tk); }
+    }
+    cerrarModal(); if (tabAct && antes.some((x) => x.id === tabAct.id)) render();
+    toast(`Puse «Industria» en ${antes.length} ${antes.length === 1 ? 'empresa' : 'empresas'}${fallas.length ? ' · no pude con ' + fallas.join(', ') : ''}`, async () => {
+      for (const a of antes) { try { const t = abiertos.find((x) => x.id === a.id), e = t ? t.emp : await Almacen.leer(a.id); for (const k of Object.keys(a.prev)) e.calif[k].ind = a.prev[k]; await Almacen.guardar(e); } catch (x) { /* sigue */ } }
+      if (tabAct) render(); toast('Listo: regresé las calificaciones de antes');
+    });
+  }
+
+  // ---------- Excel: lo que se ve, en hojas
+  async function cmpExcel() {
+    const g = cmpGrupo(), E = cmpEst(), per = E.periodo, pu = cmpAreas(g, per), orden = g.slice().sort((a, b) => (pu[b.tk].t || 0) - (pu[a.tk].t || 0)), vis = g.filter((c) => cmpVis(g).includes(c.id)).map((c) => c.tk);
+    const tipoDe = (m) => (m.fmt === 'pct' ? 'pct' : m.fmt === 'd' ? 'dias' : 'x');
+    const hojas = [{ nombre: 'Resumen', nota: 'Puntaje 1–10 contra el grupo por área (' + (per === '3a' ? 'promedio de 3 años' : 'últimos 12 meses') + ').', columnas: [{ t: 'Empresa', tipo: 'texto' }].concat(CMP_AREAS.map(([, n]) => ({ t: n, tipo: 'puntaje' })), [{ t: 'Total', tipo: 'puntaje' }]),
+      filas: orden.map((c) => [c.tk].concat(CMP_AREAS.map(([a]) => (ok(pu[c.tk][a]) ? +pu[c.tk][a].toFixed(2) : null)), [ok(pu[c.tk].t) ? +pu[c.tk].t.toFixed(2) : null])), resaltar: vis }];
+    for (const [a, n] of CMP_AREAS) {
+      const ms = CMP_CAT.filter((m) => m.a === a), { pts } = cmpTotales(g, ms.filter((m) => m.d), per);
+      hojas.push({ nombre: n.replace(/[\[\]:*?\/\\&]/g, ' ').slice(0, 31), columnas: [{ t: 'Empresa', tipo: 'texto' }].concat(...ms.map((m, j) => [{ t: m.n, tipo: tipoDe(m) }].concat(m.d ? [{ t: m.n + ' · puntaje', tipo: 'puntaje' }] : []))),
+        filas: orden.map((c) => [c.tk].concat(...ms.map((m) => { const v = cmpValor(c, m, 'ult'), k = ms.filter((x) => x.d).indexOf(m); return [ok(v) ? +v.toFixed(6) : null].concat(m.d ? [ok((pts[k] || {})[c.tk]) ? +pts[k][c.tk].toFixed(2) : null] : []); }))), resaltar: vis });
+    }
+    const tb = cmpTablero();
+    if (tb && tb.metricas.length) { const ms = tb.metricas.map(cmpM), { pts, t } = cmpTotales(g, ms, per); hojas.push({ nombre: ('Tablero ' + tb.nombre).slice(0, 31).replace(/[\[\]:*?\/\\]/g, ' '), columnas: [{ t: 'Empresa', tipo: 'texto' }].concat(ms.map((m) => ({ t: m.n, tipo: tipoDe(m) })), [{ t: 'Total', tipo: 'puntaje' }]), filas: orden.map((c) => [c.tk].concat(ms.map((m) => { const v = cmpValor(c, m, 'ult'); return ok(v) ? +v.toFixed(6) : null; }), [ok(t[c.tk]) ? +t[c.tk].toFixed(2) : null])), resaltar: vis }); }
+    const m = cmpM(E.metrica), an = cmpAnios(g).slice(-8);
+    hojas.push({ nombre: (m.n + ' por año').replace(/[\[\]:*?\/\\]/g, ' ').slice(0, 31), columnas: [{ t: 'Empresa', tipo: 'texto' }].concat(an.map((y) => ({ t: y, tipo: tipoDe(m) }))), filas: orden.map((c) => [c.tk].concat(an.map((y) => { const v = cmpValor(c, m, y); return ok(v) ? +v.toFixed(6) : null; }))), resaltar: vis });
+    const cuerpo = { titulo: CMP.nombre, subtitulo: `${g.length} empresas · ${per === '3a' ? 'promedio de 3 años' : 'últimos 12 meses'} · ${new Date().toLocaleDateString('es-MX')}`, hojas };
+    try {
+      const r = await fetch('/api/comparativo/excel', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(cuerpo) });
+      if (!r.ok) { let msg = 'error ' + r.status; try { msg = (await r.json()).error || msg; } catch (x) { /* sin cuerpo */ } throw new Error(r.status === 404 ? 'el programa abierto es de una versión anterior: ciérralo y vuelve a abrir meisterwerk' : msg); }
+      const b = await r.blob(), u = URL.createObjectURL(b), a = document.createElement('a'); a.href = u; a.download = CMP.nombre + ' · análisis de mercado.xlsx'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000);
+      toast('Bajé el Excel de ' + CMP.nombre);
+    } catch (e) { toast('No pude armar el Excel: ' + e.message); }
+  }
+
+  // ---------- abrir, la pestaña de la barra, el botón del Archivero, teclas y acciones
+  CMP.abrir = (o) => { o = o || {}; CMP.carpeta = o.carpeta || null; CMP.ids = o.ids || null; CMP.nombre = o.nombre || o.carpeta || 'Selección'; CMP.pop = false; CMP.q = '';
+    try { localStorage.setItem('meisterwerk.cmp.abierto', JSON.stringify({ carpeta: CMP.carpeta, ids: CMP.ids, nombre: CMP.nombre })); } catch (e) { /* sin espacio */ } irSeccion('cmp'); };
+  try { const a = JSON.parse(localStorage.getItem('meisterwerk.cmp.abierto') || 'null'); if (a && (a.carpeta || a.ids)) { CMP.carpeta = a.carpeta || null; CMP.ids = a.ids || null; CMP.nombre = a.nombre || a.carpeta || 'Selección'; } } catch (e) { /* nada guardado */ }
+  function cmpPestana() { if (!CMP.carpeta && !CMP.ids) return ''; return `<span class="l3-wT${secc === 'cmp' ? ' l3-ac' : ''}" data-accion="l3-go" data-s="cmp" title="Comparativo de ${esc(CMP.nombre)}"><s style="background:var(--acc)"></s><b>⧉</b><span>${esc(CMP.nombre)}</span><u data-accion="cmp-cerrar" title="Cerrar el comparativo">×</u></span>`; }
+  function cmpBotonCarpeta(c) { return typeof c === 'string' && c && c !== '*' ? `<a class="cmp-bcar" data-accion="cmp-abrir" data-c="${esc(c)}" title="Compara las empresas de esta carpeta: puntaje por área, métricas y gráficas juntas">⧉ Comparar</a>` : ''; }
+  I2.alTecla.push((ev) => {
+    if (secc !== 'cmp') return false;
+    if (ev.key === 'Escape' && CMP.pop) { CMP.pop = false; pintarInicio(); return true; }
+    const a = document.activeElement; if (ev.ctrlKey || ev.metaKey || ev.altKey || (a && (a.tagName === 'INPUT' || a.tagName === 'TEXTAREA'))) return false;
+    const n = '12345'.indexOf(ev.key); if (n < 0) return false; cmpEst().vista = CMP_V[n][0]; cmpGuardarEst(); pintarInicio(); return true;
+  });
+  Object.assign(ACC, {
+    'cmp-abrir': (b) => CMP.abrir({ carpeta: b.dataset.c }),
+    'cmp-cerrar': (b, ev) => { if (ev && ev.stopPropagation) ev.stopPropagation(); CMP.carpeta = null; CMP.ids = null; try { localStorage.removeItem('meisterwerk.cmp.abierto'); } catch (e) { /* nada */ } if (secc === 'cmp') { if (tabAct) activar(tabAct); else irSeccion('arch'); } else l3Pintar(); },
+    'cmp-set': (b) => { const E = cmpEst(), k = b.dataset.k; E[k] = b.dataset.v; if (k === 'area') { const ms = CMP_CAT.filter((m) => m.a === E.area); if (!ms.some((m) => m.n === E.metrica)) E.metrica = ms[0].n; if (b.dataset.ir) E.vista = b.dataset.ir; } if (k === 'metrica') { const m = cmpM(E.metrica); E.area = m.a; } cmpGuardarEst(); pintarInicio(); },
+    'cmp-tipo': (b) => { const E = cmpEst(); E.tipo = Object.assign({}, E.tipo, { [b.dataset.k]: b.dataset.v }); cmpGuardarEst(); pintarInicio(); },
+    'cmp-vis': (b) => { const g = cmpGrupo(), E = cmpEst(), vis = cmpVis(g), id = b.dataset.id; E.visibles = vis.includes(id) ? vis.filter((x) => x !== id) : vis.concat([id]); cmpGuardarEst(); pintarInicio(); },
+    'cmp-todas': () => { cmpEst().visibles = cmpGrupo().map((c) => c.id); cmpGuardarEst(); pintarInicio(); },
+    'cmp-ninguna': () => { cmpEst().visibles = []; cmpGuardarEst(); pintarInicio(); },
+    'cmp-agregar': () => { CMP.pop = true; CMP.q = ''; CMP.msg = ''; pintarInicio(); },
+    'cmp-popcerrar': () => { CMP.pop = false; pintarInicio(); },
+    'cmp-sumar': (b) => { const E = cmpEst(); E.extra = Array.from(new Set((E.extra || []).concat([b.dataset.id]))); E.visibles = Array.from(new Set(cmpVis(cmpGrupo()).concat([b.dataset.id]))); CMP.pop = false; cmpGuardarEst(); pintarInicio(); },
+    'cmp-nueva': async (b) => {
+      const tk = b.dataset.id; CMP.msg = 'Descargando ' + tk + '…'; pintarInicio();
+      try { const r = await Almacen.secNuevo(tk, CMP.carpeta || ''); const id = r && r.analisis && r.analisis.id; await cargarInicio(true); if (id) { const E = cmpEst(); if (!CMP.carpeta) E.extra = (E.extra || []).concat([id]); E.visibles = Array.from(new Set(cmpVis(cmpGrupo()).concat([id]))); cmpGuardarEst(); } CMP.pop = false; CMP.msg = ''; toast('Agregué ' + tk + (CMP.carpeta ? ' a ' + CMP.carpeta : '')); pintarInicio(); }
+      catch (e) { CMP.msg = 'No pude con ' + tk + ': ' + e.message; pintarInicio(); }
+    },
+    'cmp-sugerir': () => cmpSugerir(),
+    'cmp-aplicar': (b) => cmpAplicar(b.dataset.uno || null),
+    'cmp-excel': () => cmpExcel(),
+    'cmp-tbm': (b) => { const tb = cmpTablero(); if (!tb) return; const n = b.dataset.v; tb.metricas = tb.metricas.includes(n) ? tb.metricas.filter((x) => x !== n) : tb.metricas.concat([n]); cmpGuardarTableros(); pintarInicio(); },
+    'cmp-tbnuevo': () => { const id = 't' + Date.now().toString(36); CMP.tableros.push({ id, nombre: 'Tablero ' + (CMP.tableros.length + 1), metricas: [] }); cmpEst().tablero = id; cmpGuardarTableros(); cmpGuardarEst(); pintarInicio(); },
+    'cmp-tbren': () => { const tb = cmpTablero(); if (!tb) return; modal(cab('Nombre del tablero') + `<div class="mb" style="width:420px"><input class="ed" id="cmpTbN" value="${esc(tb.nombre)}" maxlength="40" style="width:100%;height:34px;font-size:15px"></div><div class="mf"><button class="k" data-accion="cerrarModal">Cancelar</button><button class="k on" data-accion="cmp-tbrenok">Guardar</button></div>`); },
+    'cmp-tbrenok': () => { const tb = cmpTablero(), i = document.getElementById('cmpTbN'); if (tb && i && i.value.trim()) { tb.nombre = i.value.trim().slice(0, 40); cmpGuardarTableros(); } cerrarModal(); pintarInicio(); },
+    'cmp-tbborrar': () => { const tb = cmpTablero(); if (!tb || CMP.tableros.length < 2) return; const i = CMP.tableros.indexOf(tb), quitado = CMP.tableros.splice(i, 1)[0]; cmpEst().tablero = CMP.tableros[0].id; cmpGuardarTableros(); pintarInicio(); toast('Borré el tablero «' + quitado.nombre + '»', () => { CMP.tableros.splice(i, 0, quitado); cmpGuardarTableros(); pintarInicio(); }); },
+  });
+
+  /* v42: mapa con universo */ // universo (Todas · Carpeta · Selección), Ctrl/Cmd + clic para elegir y color por cualquier métrica de Análisis
+  // ===================== v42 · MAPA: universo, selección y cualquier métrica de Análisis =====================
+  // Una sola fuente para las métricas: el catálogo del comparativo (MWCMP.CAT) y sus funciones de valor (cmpValor, cmpTTM,
+  // cmpCal, cmpFmt). Lo que se recuerda va en I2.ui.l3, como las demás elecciones del mapa:
+  //   l3ui.uni = { t: 'todas' | 'carpeta' | 'sel', c: carpeta, ids: [la última selección vista] } · l3ui.ana = { a: área, m: métrica, y: 'ult' | año }
+  const MU = { sel: [], datos: {}, act: {}, cola: 0, v: 0, carpAb: false, escK: '', esc: null, tP: 0, mover: null };
+  const MU_CAT = (window.MWCMP && window.MWCMP.CAT) || [];
+  const muMac = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent || '');
+  const muTecla = () => (muMac ? 'Cmd' : 'Ctrl');
+  const muUni0 = () => (l3ui.uni && typeof l3ui.uni === 'object' ? l3ui.uni : {});
+  const muUni = () => { const u = muUni0(); return u.t === 'carpeta' || u.t === 'sel' ? u : Object.assign({}, u, { t: 'todas' }); };
+  // las empresas del universo elegido (los filtros van encima, en mapaPasan)
+  function mapaUni() {
+    let u; try { u = muUni(); } catch (e) { return IN.filas; } // al arrancar, antes de que exista esta parte: todas
+    if (u.t === 'carpeta') return IN.filas.filter((f) => (f.carpeta || '') === (u.c || ''));
+    if (u.t === 'sel') { const s = new Set(u.ids || []); return IN.filas.filter((f) => s.has(f.id)); }
+    return IN.filas;
+  }
+  const muCarpetas = () => { const n = {}; IN.filas.forEach((f) => { const c = f.carpeta || ''; n[c] = (n[c] || 0) + 1; }); return Object.keys(n).sort((a, b) => (a === '') - (b === '') || a.localeCompare(b, 'es', { sensitivity: 'base' })).map((c) => [c, n[c]]); };
+  const muSelFilas = () => MU.sel.map((id) => IN.filas.find((f) => f.id === id)).filter(Boolean);
+  const muAnios = () => { const y = new Date().getFullYear(); return [y - 1, y - 2, y - 3].map(String); }; // años calendario, como el comparativo
+  function muAna() {
+    const A = l3ui.ana && typeof l3ui.ana === 'object' ? l3ui.ana : (l3ui.ana = {});
+    if (!CMP_AREAS.some(([a]) => a === A.a)) A.a = 'Margenes';
+    const ms = MU_CAT.filter((m) => m.a === A.a); if (!ms.some((m) => m.n === A.m)) A.m = ms[0].n;
+    if (A.y !== 'ult' && !muAnios().includes(String(A.y))) A.y = 'ult';
+    return A;
+  }
+  const muMet = () => { const A = muAna(); return MU_CAT.find((m) => m.a === A.a && m.n === A.m); };
+
+  // ---------- los valores: lo que ya juntó el comparativo o lo que se calcula aquí (undefined = todavía no · null = sin estados)
+  const muDato = (id) => (id in MU.datos ? MU.datos[id] : CMP.datos[id]);
+  function muVal(f) { const c = muDato(f.id); if (c === undefined) return undefined; if (!c) return null; try { const v = cmpValor(c, muMet(), muAna().y); return ok(v) ? v : null; } catch (e) { return null; } }
+  function muPintar(ya) { if (secc !== 'scr') return; const ir = () => { MU.tP = 0; MV.animar = false; pintarInicio(); }; if (ya) { clearTimeout(MU.tP); ir(); } else if (!MU.tP) MU.tP = setTimeout(ir, 250); }
+  const muViejo = (f) => f.id in MU.datos && MU.act[f.id] !== (f.actualizado || ''); // el análisis cambió desde que se calculó
+  // carga perezosa: solo con «Análisis» elegido y solo las del universo, 4 a la vez; «Último» usa los trimestres que ya tenga cada análisis
+  async function muCargar() {
+    if (MU.cola) return;
+    const fs = mapaUni().filter((f) => { if (muViejo(f)) { delete MU.datos[f.id]; return true; } return !(f.id in MU.datos) && !(f.id in CMP.datos); });
+    if (!fs.length) return;
+    MU.cola = fs.length; muPintar();
+    const una = async (f) => {
+      let d = null;
+      try {
+        const t = abiertos.find((x) => x.id === f.id), e = t ? t.emp : await Almacen.leer(f.id);
+        if (e && e.estados) { const R = MW.calcular(e, {}); if (R && R.B && R.B.anios.length) d = { id: f.id, tk: e.ticker || e.nombre, nom: e.nombre || '', car: e.carpeta || '', R, RT: cmpTTM(e), cal: cmpCal(e, R) }; }
+      } catch (x) { d = null; } // una empresa que no abre no tumba el mapa: queda «sin dato»
+      MU.datos[f.id] = d; MU.act[f.id] = f.actualizado || ''; MU.cola = Math.max(1, MU.cola - 1); MU.v++; muPintar();
+    };
+    const pend = fs.slice(), trab = async () => { while (pend.length) await una(pend.shift()); };
+    try { await Promise.all([trab(), trab(), trab(), trab()]); } finally { MU.cola = 0; }
+    muPintar(true);
+    if (MS.col === 'ana' && mapaUni().some((f) => muDato(f.id) === undefined)) muCargar(); // el universo cambió mientras tanto
+  }
+  // la escala: entre los percentiles 10 y 90 de lo que se ve (universo + filtros), para que un valor extremo no aplane a las demás
+  function muEscala() {
+    const pasan = mapaPasan(), A = muAna(), k = [A.a, A.m, A.y, MU.v, Object.keys(CMP.datos).length, pasan.map((f) => f.id).join(',')].join('|');
+    if (k === MU.escK && MU.esc) return MU.esc;
+    const m = muMet(), vs = pasan.map(muVal).filter(ok).sort((a, b) => a - b);
+    const q = (p) => { const x = (vs.length - 1) * p, i = Math.floor(x); return vs[i] + (vs[Math.min(i + 1, vs.length - 1)] - vs[i]) * (x - i); };
+    let lo = vs.length ? q(0.1) : null, hi = vs.length ? q(0.9) : null; if (vs.length && !(hi > lo)) { lo = vs[0]; hi = vs[vs.length - 1]; }
+    MU.esc = { lo, hi, n: vs.length, m, d: m.d }; MU.escK = k; return MU.esc;
+  }
+  const muK = (v, E) => { if (!(E.hi > E.lo)) return 0.5; const k = Math.max(0, Math.min(1, (v - E.lo) / (E.hi - E.lo))); return E.d < 0 ? 1 - k : k; };
+  const muNeutro = (k) => `rgb(${Math.round(38 + 62 * k)},${Math.round(50 + 96 * k)},${Math.round(68 + 136 * k)})`; // sin mejor ni peor (payout): solo menos o más
+  const muColor = (v) => { if (!ok(v)) return MAPA_GRIS; const E = muEscala(); return E.d === 0 ? muNeutro(muK(v, E)) : mapaEscala(muK(v, E)); };
+
+  // ---------- color, texto y leyenda del mapa con «Análisis»
+  MAPA_COL.ana = 'Análisis';
+  const muColor0 = mapaColor; mapaColor = function (f) { return MS.col === 'ana' ? muColor(muVal(f)) : muColor0(f); };
+  const muTexto0 = mapaTexto; mapaTexto = function (f) { if (MS.col !== 'ana') return muTexto0(f); const v = muVal(f); return v === undefined ? '…' : ok(v) ? cmpFmt(muMet(), v) : 'sin dato'; };
+  const muLey0 = mapaLeyenda; mapaLeyenda = function () {
+    if (MS.col !== 'ana') return muLey0();
+    const E = muEscala(), m = E.m, A = muAna(), cuad = (c, t, w) => `<i style="background:${c}${w ? ';width:' + w + 'px' : ''}">${t || ''}</i>`;
+    const cuando = A.y === 'ult' ? (m.mkt ? 'hoy, con el precio' : 'últimos 12 meses') : 'año ' + A.y, fal = mapaUni().filter((f) => muDato(f.id) === undefined).length;
+    const tit = `<span>${esc(m.n.toLowerCase())} · ${cuando}${m.d < 0 ? ' · menos es mejor' : ''}</span>`, carga = fal ? `<span class="mid">calculando… faltan ${fal}</span>` : '';
+    if (!E.n) return tit + `<div class="i2-gr2">${cuad(MAPA_GRIS, 'sin dato', 60)}</div>` + carga;
+    const val = (k) => E.lo + (E.hi - E.lo) * (E.d < 0 ? 1 - k : k);
+    return tit + `<div class="i2-gr2" title="De ${E.d === 0 ? 'menos a más' : 'peor a mejor'} · la escala va del percentil 10 al 90 de lo que se ve">${[0, 0.25, 0.5, 0.75, 1].map((k, i) => cuad(E.d === 0 ? muNeutro(k) : mapaEscala(k), i % 2 ? '' : cmpFmt(m, val(k)))).join('')}${cuad(MAPA_GRIS, 'sin dato', 60)}</div>` + carga;
+  };
+  // la columna de la métrica en la Escalera y la Tabla
+  const muTh = () => (MS.col === 'ana' ? l3Th('ana', esc(muMet().n) + (muMet().d < 0 ? ' ↓' : '')) : '');
+  const muTd = (f) => { if (MS.col !== 'ana') return ''; const v = muVal(f); return `<td class="l3-n mu-td">${v === undefined ? '<span class="l3-mu">…</span>' : ok(v) ? `<i style="background:${muColor(v)}"></i>${cmpFmt(muMet(), v)}` : '<span class="l3-mu">–</span>'}</td>`; };
+
+  // ---------- el panel VISTA: universo, «Qué quiero ver» con Análisis, y área · métrica · año
+  function muUniverso() {
+    const u = muUni(), nSel = MU.sel.length || (u.ids || []).length, nU = mapaUni().length, eN = (n) => n + (n === 1 ? ' empresa' : ' empresas');
+    const nota = u.t === 'carpeta' ? `Carpeta <b>${esc(u.c || 'Sin carpeta')}</b> · ${eN(nU)}` : u.t === 'sel' ? `Tu selección · ${eN(nU)} · <u data-accion="mu-uni-todas">ver todas</u>`
+      : `${muTecla()} + clic en el mapa para elegir empresas · o una carpeta del archivero`;
+    const carp = `<span class="l3-zb${u.t === 'carpeta' ? ' l3-on' : ''}${MU.carpAb ? ' mu-ab' : ''}" data-accion="mu-uni-carp" title="${u.t === 'carpeta' ? 'Viendo «' + esc(u.c || 'Sin carpeta') + '» · clic para elegir otra' : 'Ver solo una carpeta del archivero'}"><span class="mu-elip">${u.t === 'carpeta' ? esc(u.c || 'Sin carpeta') : 'Carpeta'}</span>▾</span>`;
+    const lista = MU.carpAb ? `<div class="mu-carps">${muCarpetas().map(([c, n]) => `<span class="${u.t === 'carpeta' && (u.c || '') === c ? 'l3-on' : ''}" data-accion="mu-uni-c" data-c="${esc(c)}"><b>${esc(c || 'Sin carpeta')}</b><em>${n}</em></span>`).join('') || '<i>Aún no hay carpetas: se crean en el Archivero.</i>'}</div>` : '';
+    return `<h6>Universo · qué empresas</h6><div class="l3-zg l3-c3"><span class="l3-zb${u.t === 'todas' ? ' l3-on' : ''}" data-accion="mu-uni-todas" title="Todas las empresas de tu biblioteca">Todas</span>${carp}<span class="l3-zb${u.t === 'sel' ? ' l3-on' : ''}${nSel ? '' : ' mu-off'}" data-accion="mu-uni-sel" title="${nSel ? 'Ver solo las que elegiste' : muTecla() + ' + clic en los cuadros del mapa para elegirlas'}">Selección${nSel ? ' · ' + nSel : ''}</span></div>${lista}<div class="mu-nota">${nota}</div>`;
+  }
+  const muQueVer = (v) => { const a = MS.col === 'ana'; return `<h6>Qué quiero ver</h6><div class="l3-zg l3-c3"><span class="l3-zb${v ? ' l3-on' : ''}" data-accion="i2-m-set" data-k="col" data-v="dist" title="El precio contra lo que tú calculaste">Mi valuación</span><span class="l3-zb${v || a ? '' : ' l3-on'}" data-accion="i2-m-per" data-p="${MS.per}" title="Cómo se mueve el precio, o un dato financiero">Mercado</span><span class="l3-zb${a ? ' l3-on' : ''}" data-accion="mu-ana" title="Cualquier métrica de tus análisis (márgenes, crecimiento, deuda…), de la peor a la mejor">Análisis</span></div>`; };
+  function muPanelAna() {
+    const A = muAna();
+    return `<h6>Área</h6><div class="l3-zg l3-c3 mu-ar">${CMP_AREAS.map(([a, n]) => `<span class="l3-zb${a === A.a ? ' l3-on' : ''}" data-accion="mu-area" data-v="${esc(a)}" title="${esc(n)}">${esc(n)}</span>`).join('')}</div>
+      <h6>Métrica</h6><div class="l3-zg l3-c2 mu-me">${MU_CAT.filter((m) => m.a === A.a).map((m) => `<span class="l3-zb${m.n === A.m ? ' l3-on' : ''}" data-accion="mu-met" data-v="${esc(m.n)}" title="${esc(m.n)}${m.d < 0 ? ' · menos es mejor' : m.d === 0 ? ' · ni mejor ni peor' : ''}"><span>${esc(m.n)}</span>${m.d < 0 ? '<small>↓</small>' : ''}</span>`).join('')}</div>
+      <h6>Año <small>último = 12 meses</small></h6><div class="l3-zg l3-c4">${[['ult', 'Último', 'Últimos 12 meses (con los trimestres del análisis) o el último año; las de Market, con el precio de hoy']].concat(muAnios().map((y) => [y, y, 'Año calendario ' + y])).map(([y, t, ti]) => `<span class="l3-zb${String(A.y) === y ? ' l3-on' : ''}" data-accion="mu-anio" data-v="${y}" title="${ti}">${t}</span>`).join('')}</div>`;
+  }
+
+  // ---------- la selección: Ctrl + clic (Cmd en Mac) marca un cuadro; barra flotante abajo
+  const muBarra = () => (!MU.sel.length || MS.modo !== 'mapa' ? '' : `<div class="mu-bar" role="toolbar" aria-label="Empresas seleccionadas"><span class="mu-n"><b>${MU.sel.length}</b>${MU.sel.length === 1 ? 'seleccionada' : 'seleccionadas'}</span><a data-accion="mu-ver" title="El mapa, la escalera y la tabla muestran solo estas">Ver solo estas</a><a class="mu-cmp" data-accion="mu-cmp" title="Compararlas lado a lado: puntaje por área, métricas y gráficas">⧉ Comparar</a><a data-accion="mu-guardar" title="Moverlas a una carpeta del archivero">Guardar como carpeta</a><a class="mu-x" data-accion="mu-x" title="Quitar la selección (Esc)">✕</a></div>`);
+  function muMarcas() { const el = MV.el; if (!el) return; const s = new Set(MU.sel); el.classList.toggle('l3-hayS', s.size > 0); for (const id of Object.keys(MV.tiles)) { const t = MV.tiles[id]; if (t && t.el) t.el.classList.toggle('l3-sel', s.has(id)); } }
+  document.addEventListener('click', (e) => { // en captura: va antes que «clic = fijar la ficha»
+    if (secc !== 'scr' || !(e.ctrlKey || e.metaKey) || !MV.el || $('#modal').classList.contains('on')) return;
+    const c = e.target.closest && e.target.closest('.i2-fzt'); if (!c || !MV.el.contains(c)) return;
+    e.preventDefault(); e.stopPropagation();
+    const i = MU.sel.indexOf(c.dataset.id); if (i < 0) MU.sel.push(c.dataset.id); else MU.sel.splice(i, 1);
+    MV.animar = false; pintarInicio();
+  }, true);
+  I2.alEsc.push(() => {
+    if (secc !== 'scr' || $('#modal').classList.contains('on')) return false;
+    if (MU.carpAb) { MU.carpAb = false; MV.animar = false; pintarInicio(); return true; }
+    if (MU.sel.length) { MU.sel = []; MV.animar = false; pintarInicio(); return true; }
+    return false;
+  });
+
+  // ---------- «Guardar como carpeta»: nombre en un diálogo de la app; si alguna ya tiene carpeta, se pregunta antes
+  const MU_MAL = '/:*?"<>|' + String.fromCharCode(92); // lo que una carpeta no puede llevar (Windows y Mac)
+  const muValCarp = (n) => (!n ? 'Escribe un nombre para la carpeta.' : [...n].some((ch) => MU_MAL.includes(ch)) ? 'El nombre no puede llevar ' + MU_MAL.split('').join(' ') : n.startsWith('.') ? 'El nombre no puede empezar con punto.' : n.endsWith('.') ? 'El nombre no puede terminar en punto.' : n.length > 100 ? 'Máximo 100 caracteres.' : '');
+  function muDlgCarpeta(nombre, err) {
+    const fs = muSelFilas(), sug = muCarpetas().map(([c]) => c).filter(Boolean);
+    modal(cab('Guardar como carpeta · ' + fs.length + (fs.length === 1 ? ' empresa' : ' empresas')) + `<div class="mb mu-dlg" style="width:480px">
+      <label class="mu-lb" for="muCarpN">Nombre de la carpeta</label><input class="ed" id="muCarpN" data-i2enter="mu-guardar-ok" value="${esc(nombre || '')}" maxlength="100" placeholder="Por ejemplo: Semiconductores" autocomplete="off" spellcheck="false" style="width:100%;height:34px;font-size:15px">
+      ${err ? `<p class="mu-err">${esc(err)}</p>` : ''}${sug.length ? `<div class="mu-sug"><small>o una que ya tienes:</small>${sug.map((c) => `<a data-accion="mu-carp-sug" data-c="${esc(c)}">${esc(c)}</a>`).join('')}</div>` : ''}
+      <p class="hint">${fs.map((f) => esc(f.ticker || f.nombre)).join(' · ')}</p></div>
+      <div class="mf"><button class="k" data-accion="cerrarModal">Cancelar</button><button class="k on" data-accion="mu-guardar-ok">Guardar</button></div>`);
+  }
+  function muDlgConfirmar(n, fs, otras) {
+    MU.mover = { n, ids: fs.map((f) => f.id) }; const una = otras.length === 1, sin = fs.length - otras.length;
+    modal(cab('¿Cambiarlas de carpeta?') + `<div class="mb mu-dlg" style="width:520px"><p>${una ? 'Una ya está' : otras.length + ' ya están'} en otra carpeta. Guardar${una ? 'la' : 'las'} en «${esc(n)}» ${una ? 'la cambia' : 'las cambia'} de carpeta: el archivo se mueve en tu disco (se puede deshacer).</p>
+      <table class="escmat"><tbody>${otras.map((f) => `<tr><td class="rl"><b>${esc(f.ticker || f.nombre)}</b></td><td>${esc(f.carpeta)} → ${esc(n)}</td></tr>`).join('')}</tbody></table></div>
+      <div class="mf"><button class="k" data-accion="cerrarModal">Cancelar</button>${sin > 0 ? `<button class="k" data-accion="mu-mover" data-solo="1">Solo las ${sin} sin carpeta</button>` : ''}<button class="k on" data-accion="mu-mover">Mover las ${fs.length}</button></div>`);
+  }
+  async function muMover(n, fs) {
+    cerrarModal();
+    const ya = muCarpetas().find(([c]) => c && c.toLowerCase() === n.toLowerCase()), dest = ya ? ya[0] : n, antes = [], fallas = [];
+    if (!ya) { try { await Almacen.crearCarpeta(dest); } catch (e) { if (e.status !== 409) { toast('No pude crear la carpeta: ' + e.message); return; } } } // 409 = ya existía (vacía)
+    for (const f of fs) {
+      if ((f.carpeta || '') === dest) continue;
+      try { const t = abiertos.find((y) => y.id === f.id); if (t) await guardarYa(t); const e = t ? t.emp : normalizar(await Almacen.leer(f.id)), c0 = e.carpeta || ''; e.carpeta = dest; await Almacen.guardar(e); if (t) t.guardado = JSON.stringify(e); antes.push({ id: f.id, c: c0 }); }
+      catch (x) { fallas.push((f.ticker || f.nombre) + ' (' + x.message + ')'); }
+    }
+    MU.sel = []; await l3TrasCambio();
+    toast(`Guardé ${antes.length} ${antes.length === 1 ? 'empresa' : 'empresas'} en «${dest}»${fallas.length ? ' · no pude con ' + fallas.join(', ') : ''}`, antes.length ? async () => {
+      for (const a of antes) { try { const t = abiertos.find((y) => y.id === a.id); const e = t ? t.emp : normalizar(await Almacen.leer(a.id)); e.carpeta = a.c; await Almacen.guardar(e); if (t) t.guardado = JSON.stringify(e); } catch (x) { /* sigue con las demás */ } }
+      await l3TrasCambio('Listo: regresé ' + antes.length + (antes.length === 1 ? ' empresa a su carpeta' : ' empresas a sus carpetas') + ' de antes');
+    } : undefined);
+  }
+
+  // ---------- acciones
+  const muPonUni = (u) => { l3ui.uni = u; MU.carpAb = false; MV.fij = null; recordarUi(); mapaCambio(); if (MS.col === 'ana') muCargar(); };
+  const muElegir = () => { l3ui.ord = 'ana'; l3ui.desc = false; recordarUi(); mapaCambio(false); }; // la escalera y la tabla ordenan por la métrica elegida
+  Object.assign(ACC, {
+    'mu-ana': () => { MS.col = 'ana'; muElegir(); muCargar(); },
+    'mu-area': (b) => { muAna().a = b.dataset.v; muAna(); muElegir(); },
+    'mu-met': (b) => { muAna().m = b.dataset.v; muElegir(); },
+    'mu-anio': (b) => { muAna().y = b.dataset.v; muElegir(); },
+    'mu-uni-todas': () => muPonUni(Object.assign({}, muUni0(), { t: 'todas' })),
+    'mu-uni-carp': () => { MU.carpAb = !MU.carpAb; MV.animar = false; pintarInicio(); },
+    'mu-uni-c': (b) => muPonUni(Object.assign({}, muUni0(), { t: 'carpeta', c: b.dataset.c || '' })),
+    'mu-uni-sel': () => { const ids = MU.sel.length ? MU.sel.slice() : (muUni0().ids || []); if (!ids.length) { toast(muTecla() + ' + clic en los cuadros del mapa para elegir empresas'); return; } MU.sel = []; muPonUni(Object.assign({}, muUni0(), { t: 'sel', ids })); },
+    'mu-ver': () => { const sel = MU.sel.slice(), antes = copia(muUni0()); if (!sel.length) return; MU.sel = []; muPonUni(Object.assign({}, muUni0(), { t: 'sel', ids: sel }));
+      toast(`Viendo solo tus ${sel.length} seleccionadas · «Todas» para volver`, () => { MU.sel = sel; muPonUni(antes); }); },
+    'mu-cmp': () => { const ids = MU.sel.slice(); if (ids.length < 2) { toast('Elige al menos dos empresas para compararlas'); return; } window.MWCMP.abrir({ ids, nombre: 'Selección' }); },
+    'mu-x': () => { MU.sel = []; MV.animar = false; pintarInicio(); },
+    'mu-guardar': () => { if (MU.sel.length) muDlgCarpeta(''); },
+    'mu-carp-sug': (b) => { const i = document.getElementById('muCarpN'); if (i) { i.value = b.dataset.c; i.focus(); } },
+    'mu-guardar-ok': () => {
+      const i = document.getElementById('muCarpN'), n = i ? i.value.trim() : '', er = muValCarp(n); if (er) { muDlgCarpeta(n, er); return; }
+      const fs = muSelFilas(), otras = fs.filter((f) => f.carpeta && f.carpeta.toLowerCase() !== n.toLowerCase()); if (!fs.length) { cerrarModal(); return; }
+      if (otras.length) { muDlgConfirmar(n, fs, otras); return; } return muMover(n, fs);
+    },
+    'mu-mover': (b) => { const M = MU.mover; if (!M) return; MU.mover = null; let fs = M.ids.map((id) => IN.filas.find((f) => f.id === id)).filter(Boolean); if (b.dataset.solo) fs = fs.filter((f) => !f.carpeta || f.carpeta.toLowerCase() === M.n.toLowerCase()); return muMover(M.n, fs); },
+  });
+
+  // ---------- el mapa se pinta como siempre; aquí se le suma el orden por la métrica, la carga perezosa, la barra y las marcas
+  const muHtml0 = I2.vistas.scr.html;
+  I2.vistas.scr.html = function () {
+    if (MS.col === 'ana') {
+      const A = muAna(), m = muMet();
+      L3_ORD.ana = [m.n + ' · ' + (A.y === 'ult' ? 'último' : A.y), (f) => { const v = muVal(f); return ok(v) ? -v * (m.d || 1) : 1e18; }, 1]; // mejor primero
+      if (!MU.cola && mapaUni().some((f) => muDato(f.id) === undefined || muViejo(f))) setTimeout(muCargar, 0);
+    } else delete L3_ORD.ana;
+    const h = muHtml0.call(this), bar = muBarra(), i = h.lastIndexOf('</div>');
+    return bar && i > 0 ? h.slice(0, i) + bar + h.slice(i) : h;
+  };
+  const muTras0 = I2.vistas.scr.tras;
+  I2.vistas.scr.tras = function (raiz) { const r = muTras0.call(this, raiz); muMarcas(); return r; };
+
+  /* v43: vs carpeta */
+  // ===================== v43 · en el análisis de cada empresa: «vs su carpeta» =====================
+  // Con el botón encendido, la gráfica de la métrica suma la mediana y la mejor de su carpeta (líneas punteadas), cada
+  // métrica dice su lugar en el grupo y la lectura agrega «Lugar» y «Mediana». Solo en «Ver por: Años».
+  CMP.asegurar = async (ids) => {
+    const falta = ids.filter((id) => !(id in CMP.datos)); if (!falta.length) return;
+    for (const id of falta) {
+      try { const t = abiertos.find((x) => x.id === id), e = t ? t.emp : await Almacen.leer(id); CMP.datos[id] = null; if (!e || !e.estados) continue; const R = cmpCalc(e, id); if (!R.B.anios.length) continue; CMP.datos[id] = { id, tk: e.ticker || e.nombre, nom: e.nombre || '', car: e.carpeta || '', R, RT: cmpTTM(e), cal: cmpCal(e, R), e }; }
+      catch (x) { CMP.datos[id] = null; }
+    }
+  };
+  const vsgIds = () => (emp && emp.carpeta ? IN.filas.filter((f) => (f.carpeta || '') === emp.carpeta).map((f) => f.id) : []);
+  const vsgListo = () => { const ids = vsgIds(); return ids.length >= 2 && ids.every((id) => id in CMP.datos); };
+  const vsgMetrica = (n) => CMP_CAT.find((m) => m.n === n) || null;
+  let vsgPidiendo = false;
+  function vsgPedir() { if (vsgPidiendo) return; vsgPidiendo = true; CMP.asegurar(vsgIds()).then(() => { vsgPidiendo = false; if (emp && st.pant === 'ana') render(); }); }
+  function vsgDatos(mA) {
+    // valores del grupo por año fiscal de ESTA empresa, alineados por año calendario
+    const m = vsgMetrica(mA.n); if (!m || !vsgListo()) return null;
+    const g = vsgIds().map((id) => CMP.datos[id]).filter(Boolean); if (g.length < 2) return null;
+    let mes = (emp.cierreFiscal && emp.cierreFiscal.mes) || (emp.trimestres && emp.trimestres.cierreFiscal && emp.trimestres.cierreFiscal.mes) || 12; if (!(mes >= 1 && mes <= 12)) mes = 12;
+    const labs = mA.lab, calDe = (y) => (/^\d{4}$/.test(String(y)) ? String(mes <= 5 ? +y - 1 : +y) : null);
+    const med = labs.map((y) => (calDe(y) ? cmpMed(g.map((c) => cmpValor(c, m, calDe(y)))) : null));
+    const mejor = labs.map((y) => { if (!calDe(y)) return null; const v = g.map((c) => cmpValor(c, m, calDe(y))).filter(ok); return v.length ? (m.d < 0 ? Math.min(...v) : Math.max(...v)) : null; });
+    const yo = g.find((c) => c.id === emp.id), pts = cmpPuntos(g, m, 'ult'), lista = g.map((c) => ({ c, v: cmpValor(c, m, 'ult') })).filter((x) => ok(x.v)).sort((a, b) => (b.v - a.v) * (m.d || 1));
+    return { m, g, med, mejor, lugar: yo ? lista.findIndex((x) => x.c.id === yo.id) + 1 : 0, n: lista.length, medU: cmpMed(lista.map((x) => x.v)), pts };
+  }
+  function vsgLugar(n, g) { const m = vsgMetrica(n); if (!m || !m.d) return ''; const l = g.map((c) => ({ id: c.id, v: cmpValor(c, m, 'ult') })).filter((x) => ok(x.v)).sort((a, b) => (b.v - a.v) * m.d), i = l.findIndex((x) => x.id === emp.id); return i >= 0 ? `<small class="cmp-rk">${i + 1}º/${l.length}</small>` : ''; }
+  function vsgHtml(fn) {
+    return function () {
+      const h = fn(); if (typeof h !== 'string' || st.pant !== 'ana' || (st.per || 'anual') !== 'anual' || st.area === 'Market' || !emp || !emp.carpeta || vsgIds().length < 2) return h;
+      const on = !!st.vsG, boton = `<a class="cmp-vsg${on ? ' on' : ''}" data-accion="cmp-vsg" title="Compara esta métrica con las demás empresas de la carpeta">${on ? '✓ ' : ''}vs ${esc(emp.carpeta)}</a>`;
+      let out = h.replace('<span class="sp"></span><span class="hint">arrastra para medir · doble clic borra</span></div>', `<span class="sp"></span>${boton}<span class="hint">arrastra para medir · doble clic borra</span></div>`);
+      if (!on) return out;
+      if (!vsgListo()) { vsgPedir(); return out; }
+      const g = vsgIds().map((id) => CMP.datos[id]).filter(Boolean), A = areas()[st.area], mA = A.mets[Math.min(st.met, A.mets.length - 1)], D = vsgDatos(mA);
+      out = out.replace(/<tr class="([^"]*)" data-met="(\d+)"><td class="rl">([^<]*)<\/td>/g, (todo, cl, i, n) => `<tr class="${cl}" data-met="${i}"><td class="rl">${n}${vsgLugar(n, g)}</td>`);
+      if (D) out = out.replace('<span>Último (', `<span class="cmp-acc">Lugar en ${esc(emp.carpeta)}</span><b class="cmp-acc">${D.lugar ? D.lugar + 'º de ' + D.n : '–'}</b><span>Mediana del grupo</span><b>${cmpFmt(D.m, D.medU)}</b><span>Último (`);
+      return out;
+    };
+  }
+  function vsgTras(fn) {
+    return function () {
+      const r = fn(); if (!st.vsG || st.pant !== 'ana' || (st.per || 'anual') !== 'anual' || st.area === 'Market' || !emp || !vsgListo()) return r;
+      const A = areas()[st.area], mA = A.mets[Math.min(st.met, A.mets.length - 1)], D = vsgDatos(mA), el = document.getElementById('gMet'); if (!D || !el || mA.barras) return r;
+      el.innerHTML = ''; el.dataset.k = 'vsg';
+      CH.linea(el, { alto: 'fit', labels: mA.lab, series: [{ name: emp.ticker || mA.n, data: mA.s, color: css('--acc') }, { name: 'Mediana · ' + emp.carpeta, data: D.med, color: css('--ink2'), dash: true }, { name: 'Mejor del grupo', data: D.mejor, color: css('--muted'), dash: true }], fmt: mA.ax, desdeCero: false, onMedir: medida });
+      return r;
+    };
+  }
+  Object.assign(ACC, { 'cmp-vsg': () => { st.vsG = !st.vsG; render(); } });
+
   I2.vistas.arch = {
     html() {
       l3CargarBib();
@@ -9297,7 +10062,7 @@ El programa es ${mw} (Python 3.9 o más nuevo, sin dependencias; en Mac o Linux 
           ${P && P.length ? `<div class="l3-desl"><table class="l3-qt"><thead><tr><th>Ticker</th><th>Empresa</th><th>Carpeta</th><th>Movido aquí</th><th></th></tr></thead><tbody>${P.map((a) => `<tr><td class="l3-tk">${esc(a.ticker || '—')}</td><td>${esc(a.nombre || '')}</td><td class="l3-mu">${esc(a.carpeta || '–')}</td><td class="l3-mu">${esc(l3Dia(a.borrado || a.actualizado))}</td><td class="l3-n"><span class="l3-bt" style="height:18px" data-accion="l3-restaurar" data-id="${esc(a.id)}">Regresar</span></td></tr>`).join('')}</tbody></table></div>`
             : `<div class="l3-xN"><b>${P ? 'La papelera está vacía' : 'No pude leer la papelera'}</b>${P ? 'Aquí llega lo que mandes con «Papelera» en la ficha de una empresa.' : esc(A.papErr || '')}</div>`}</div></div>`;
       }
-      const centro = `<div><div class="l3-qH">${esc(tit)} <small>${lista.length} ${lista.length === 1 ? 'empresa' : 'empresas'} · ${(L3_ORD[l3OrdK()] || ['orden por columna'])[0].toLowerCase()} · clic selecciona, doble clic abre</small></div>
+      const centro = `<div><div class="l3-qH">${esc(tit)} ${cmpBotonCarpeta(c)}<small>${lista.length} ${lista.length === 1 ? 'empresa' : 'empresas'} · ${(L3_ORD[l3OrdK()] || ['orden por columna'])[0].toLowerCase()} · clic selecciona, doble clic abre</small></div>
         ${lista.length ? `<div class="l3-desl"><table class="l3-qt"><thead><tr><th>#</th>${l3Th('az', 'Ticker', '')}${l3Th('nombre', 'Empresa', '')}${l3Th('carpeta', 'Carpeta', '')}${l3Th('precio', 'Precio')}${l3Th('dia', '1D')}${l3Th('dist', 'A mi compra')}${l3Th('pot', 'Potencial')}<th>Estado</th><th>Avance</th>${l3Th('tengo', 'Tengo')}${l3Th('act', 'Cambió', '')}</tr></thead><tbody>
           ${lista.map((f, i) => `<tr class="l3-cl${x && f.id === x.id ? ' l3-on' : ''}" data-accion="l3-sel" data-id="${esc(f.id)}"><td class="l3-mu">${i + 1}</td><td class="l3-tk">${esc(f.ticker)}</td><td>${esc(f.nombre)}</td><td class="l3-mu">${esc(f.carpeta || '–')}</td><td class="l3-n">${ok(f.precio) ? fX(f.precio, 2) : '–'}</td><td class="l3-n ${clsG(f.perf['1D'])}">${l3Pc(f.perf['1D'], 1)}</td><td class="l3-n ${l3ClsDist(f)}">${f.tuya ? l3Pc(f.dist) : '<span class="l3-mu">–</span>'}</td><td class="l3-n">${f.tuya ? l3Pc(f.potencial) : '<span class="l3-mu">–</span>'}</td><td>${l3Etq(f)}</td><td>${l3Avance(f)}</td><td class="l3-n">${l3Mil(f.posicion_local)}</td><td class="l3-mu">${esc(l3Dia(f.actualizado || (porId[f.id] || {}).actualizado))}</td></tr>`).join('')}</tbody></table></div>`
           : `<div class="l3-xN"><b>${IN.filas.length ? 'Nada aquí todavía' : 'Aún no hay empresas en tu archivero'}</b>${IN.filas.length ? (esCarp ? 'Esta carpeta está vacía: mueve aquí una empresa con «Mover» en su ficha.' : 'Ninguna empresa cumple esta vista.') : 'Agrega la primera con «+ Nueva empresa» o impórtala de un archivo .mwk.'}</div>`}</div>`;

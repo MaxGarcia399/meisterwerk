@@ -25,6 +25,7 @@ import sys
 import threading
 import time
 
+import mapa as MAPA
 import mw
 import valuacion as VAL
 
@@ -906,6 +907,30 @@ def abrir_carpeta(ruta):
 ARCHIVO_ESTADO = ".screener.json"
 
 
+def cotizacion_terminal(q):
+    """Una cotización de la memoria en vivo (mapa.Vivo) en la forma del screener: {p, prev, moneda, hora «HH:MM» local}.
+    La moneda ya viene en unidades (GBp → GBP) y el previo es el cierre anterior."""
+    hora = ""
+    try:
+        if ok(q.get("hora_ts")):
+            hora = datetime.datetime.fromtimestamp(q["hora_ts"]).strftime("%H:%M")
+        elif q.get("hora"):
+            hora = datetime.datetime.fromisoformat(str(q["hora"])).astimezone().strftime("%H:%M")
+    except (ValueError, TypeError, OSError, OverflowError):
+        hora = ""
+    out = {"p": q.get("precio"), "prev": q.get("previo"), "moneda": q.get("moneda") or "", "hora": hora}
+    if q.get("ticker_usado"):
+        out["usado"] = q["ticker_usado"]
+    return out
+
+
+def texto_ritmo(seg):
+    """«cada 5 s», «cada 1 min»… según el ritmo real de los precios; antes de la primera vuelta, el de siempre."""
+    if not ok(seg) or seg <= 0:
+        return "cada 5 s con la bolsa abierta (1 min antes y después, 5 min cerrada)"
+    return "cada %d s" % seg if seg < 60 else "cada %d min" % max(1, int(round(seg / 60.0)))
+
+
 def importa(viejo, nuevo):
     """¿Este cambio de estado merece una alerta?"""
     if not viejo or viejo == nuevo or nuevo == "espera":
@@ -939,6 +964,9 @@ class Datos:
         self.ult = g.get("estados") if isinstance(g.get("estados"), dict) else {}
         self.alertas = [a for a in (g.get("alertas") or []) if isinstance(a, dict)] if isinstance(g.get("alertas"), list) else []
         self._vistos = set()
+        self.vivo = MAPA.Vivo(mw.PRECIOS)  # la misma memoria en vivo que el mapa del navegador (pulso por lotes)
+        self.ritmo = None                  # cada cuántos segundos se revisan los precios ahora (lo dice la pantalla)
+        self._despertar = threading.Event()
         self.cargar()
         if hilos:
             for f in (self._bucle_precios, self._revisar_red, self._vigilar):
@@ -1020,6 +1048,8 @@ class Datos:
         except Exception:  # noqa: BLE001
             self.ias = []
         self.leer_ias()
+        if getattr(self, "_despertar", None) is not None:
+            self._despertar.set()          # empresas nuevas: que el bucle de precios las pida ya
 
     def leer_ias(self):
         """Qué IA están conectadas y qué biblioteca usa cada una (para Configuración)."""
@@ -1105,16 +1135,6 @@ class Datos:
                         pass
         return fx
 
-    def _cotizar(self, t):
-        res = mw.PRECIOS._yahoo(t, "1d", "1m")
-        meta = res.get("meta") or {}
-        p = meta.get("regularMarketPrice")
-        prev = meta.get("chartPreviousClose") or meta.get("previousClose")
-        hora = ""
-        if ok(meta.get("regularMarketTime")):
-            hora = datetime.datetime.fromtimestamp(meta["regularMarketTime"]).strftime("%H:%M")
-        return {"p": p, "prev": prev, "moneda": meta.get("currency") or "", "hora": hora}
-
     def poner_precio(self, t, q):
         """Guarda una cotización y revisa si cambió algún veredicto (también la usan las pruebas)."""
         with self.lock:
@@ -1124,44 +1144,85 @@ class Datos:
         if cambio:
             self.guardar()
 
-    def _bucle_precios(self):
-        while True:
-            with self.lock:
-                pedidos = list(dict.fromkeys((x["ctx"]["ticker"], x["ctx"].get("tickerFX"), x["nombre"], x["ctx"].get("monedaEstados"))
-                                             for x in self.empresas if x["ctx"]["ticker"]))
-            for _, sym in INDICES:  # la franja de mercados de Inicio
-                try:
-                    q = self._cotizar(sym)
-                    with self.lock:
-                        self.mercados[sym] = q
-                        self.sucio = True
-                except Exception:  # noqa: BLE001
-                    pass
-            for t, fx, nombre, mon in pedidos:
-                try:
-                    try:
-                        q = self._cotizar(t)
-                    except Exception:  # noqa: BLE001 — el ticker tal cual no cotiza: se busca su bolsa (KOFUBL → KOFUBL.MX)
-                        r = mw.PRECIOS.resolver(t, nombre=nombre, moneda=mon)
-                        q = self._cotizar(r["ticker"])
-                        q["usado"] = r["ticker"]
-                    if q["moneda"] in ("GBp", "GBX", "ZAc", "ILA") and ok(q["p"]):
-                        q["p"], q["prev"] = q["p"] / 100, (q["prev"] / 100 if ok(q["prev"]) else q["prev"])
-                        q["moneda"] = {"GBp": "GBP", "GBX": "GBP", "ZAc": "ZAR", "ILA": "ILS"}[q["moneda"]]
-                    fx = self._ajustar_moneda(t, q) or fx
-                    if fx and fx not in self.fx:
-                        f = self._cotizar(fx)
-                        with self.lock:
-                            self.fx[fx] = f["p"]
-                            self._revalorar(fx)
-                    self.poner_precio(t, q)
-                except Exception:  # noqa: BLE001
+    def _vuelta_precios(self, espera=15.0):
+        """Una vuelta de precios con la memoria en vivo (la misma del mapa del navegador): encarga lo que falte, aplica
+        lo que ya llegó y devuelve en cuántos segundos volver: 5 s con la bolsa abierta (el pulso trae todo junto),
+        60 s antes y después de la sesión y hasta 5 min con todo cerrado."""
+        v = self.vivo
+        with self.lock:
+            pedidos = list(dict.fromkeys((x["ctx"]["ticker"], x["ctx"].get("tickerFX"), x["nombre"], x["ctx"].get("monedaEstados"))
+                                         for x in self.empresas if x["ctx"]["ticker"]))
+            ya_fx = set(self.fx)
+        tickers = list(dict.fromkeys(t for t, _, _, _ in pedidos))
+        pistas = {str(t).upper(): {"nombre": n or None, "moneda": m or None} for t, _, n, m in pedidos}
+        extra = [s for _, s in INDICES] + sorted({fx for _, fx, _, _ in pedidos if fx} | ya_fx)
+        v.mirar(tickers, extra)               # la franja de mercados y los tipos de cambio van en el mismo pulso
+        v.pedir(tickers + extra, pistas)      # el ticker que no cotiza tal cual se busca solo (KOFUBL → KOFUBL.MX)
+        v.esperar(espera)
+        for _, sym in INDICES:
+            q = v.cot(sym)
+            if q:
+                with self.lock:
+                    self.mercados[sym] = cotizacion_terminal(q)
+                    self.sucio = True
+        nuevas = []
+        for t, _, _, _ in pedidos:
+            q = v.cot(t)
+            if not q:
+                if v.error(t):
                     with self.lock:
                         self.precio.setdefault(t, {"p": None, "prev": None, "moneda": "", "hora": "", "error": True})
-                time.sleep(0.15)
-            self.vuelta = datetime.datetime.now().strftime("%H:%M:%S")
-            self.sucio = True
-            time.sleep(90)
+                continue
+            nueva = cotizacion_terminal(q)
+            with self.lock:
+                vieja = self.precio.get(t)
+            if vieja and not vieja.get("error") and all(vieja.get(k) == nueva.get(k) for k in ("p", "prev", "moneda", "hora")):
+                continue
+            self._ajustar_moneda(t, nueva)    # cotiza en otra moneda que la supuesta: se valúa con esa
+            nuevas.append((t, nueva))
+        # tipos de cambio que hacen falta para valuar (una vez por sesión, como siempre)
+        with self.lock:
+            faltan = {x["ctx"].get("tickerFX") for x in self.empresas if x["ctx"].get("tickerFX")} - set(self.fx)
+        nuevo_fx = False
+        for fx in sorted(faltan):
+            f = v.cot(fx)
+            if f and ok(f.get("precio")) and f["precio"] > 0:
+                with self.lock:
+                    self.fx[fx] = f["precio"]
+                    self._revalorar(fx)
+                nuevo_fx = True
+            else:
+                v.pedir([fx])
+        with self.lock:
+            sin_fx = {x["ctx"]["ticker"] for x in self.empresas
+                      if x["ctx"].get("tickerFX") and x["ctx"]["tickerFX"] not in self.fx and not v.error(x["ctx"]["tickerFX"])}
+        for t, nueva in nuevas:
+            if t not in sin_fx:               # sin su tipo de cambio todavía no se opina (llega en la siguiente vuelta)
+                self.poner_precio(t, nueva)
+        if nuevo_fx:
+            with self.lock:
+                cambio = self._evaluar_todo()
+            if cambio:
+                self.guardar()
+        self.vuelta = datetime.datetime.now().strftime("%H:%M:%S")
+        self.ritmo = v.siguiente()
+        self.sucio = True
+        return self.ritmo
+
+    def _bucle_precios(self):
+        while True:
+            try:
+                espera = float(self._vuelta_precios())
+            except Exception:  # noqa: BLE001 — el bucle de precios nunca se cae
+                espera = 60.0
+            espera = max(1.0, min(300.0, espera))
+            t0, ver = time.time(), self.vivo.version()
+            self._despertar.clear()
+            # se duerme lo que diga el ritmo, pero si el pulso trae precios nuevos se aplican ya (sin esperar la vuelta)
+            while not self._despertar.wait(0.25):
+                ya = time.time() - t0
+                if ya >= espera or (ya >= 1.0 and self.vivo.version() != ver):
+                    break
 
     def _revalorar(self, fx):
         for x in self.empresas:
@@ -1828,7 +1889,7 @@ class Pantalla:
         for a, t in pares:
             b.add(" " + fg("ama") + B + "%-26s" % a + R() + fg("tx2") + t + R())
         b.add("")
-        b.add(" " + fg("mu") + "Los precios se revisan cada 90 s. Tus análisis: %s" % self.d.bib.raiz + R())
+        b.add(" " + fg("mu") + "Los precios se revisan %s. Tus análisis: %s" % (texto_ritmo(getattr(self.d, "ritmo", None)), self.d.bib.raiz) + R())
         b.add(" " + fg("mu") + "Meisterwerk %s · tus datos nunca salen de tu computadora" % getattr(mw, "VERSION_APP", mw.VERSION) + R())
         return b
 
@@ -2044,7 +2105,8 @@ class Pantalla:
         b.add(*self.titulo("Acerca de", W))
         for t in ("Meisterwerk %s" % getattr(mw, "VERSION_APP", mw.VERSION), "Tus análisis: %s" % self.d.bib.raiz,
                   "Perfil: %s (se cambia en el navegador; aquí se ve al volver a abrir)" % (getattr(self.d.bib, "perfil_nombre", None) or "Personal"),
-                  "Precios: Yahoo, cada 90 s · Estados: SEC, ESEF o Yahoo", "Tus datos nunca salen de tu computadora."):
+                  "Precios: Yahoo, %s · Estados: SEC, ESEF o Yahoo" % texto_ritmo(getattr(self.d, "ritmo", None)),
+                  "Tus datos nunca salen de tu computadora."):
             b.add(" " + fg("tx2") + t + R())
         return b
 

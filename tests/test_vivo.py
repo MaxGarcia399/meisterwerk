@@ -20,12 +20,14 @@ import unittest
 import urllib.error
 import urllib.parse
 import urllib.request
+from unittest import mock
 
 AQUI = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "app"))
 PRUEBAS = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, AQUI)
 sys.path.insert(0, PRUEBAS)
 import mw  # noqa: E402
+import mapa as MAPA  # noqa: E402
 import valuacion as VAL  # noqa: E402
 import test_precios as TP  # noqa: E402
 
@@ -353,6 +355,513 @@ class PruebaModoExcel(unittest.TestCase):
         # y sin modo Excel todo sigue como en la v17
         self.assertTrue(VAL.contexto(TP.analisis("CEMEXCPO.MX", "USD"))["cruzada"])
         self.assertFalse(VAL.contexto(TP.analisis("CEMEXCPO.MX", "USD", compatExcel=True))["cruzada"])
+
+
+# ---------------------------------------------------------------------------
+# Pulso por lotes (vivo v1): el spark de Yahoo trae muchos precios con una consulta
+# ---------------------------------------------------------------------------
+
+def chispa(sim, cierres, previo, hace=0, desde=-3600, hasta=3600):
+    """Lo que da hoy el spark de un símbolo: cierres por minuto que acaban `hace` segundos (None = minuto sin operación)."""
+    a = int(time.time()) - hace
+    n = len(cierres)
+    return {"timestamp": [a - 60 * (n - 1 - i) for i in range(n)], "symbol": sim, "close": list(cierres),
+            "previousClose": previo, "chartPreviousClose": previo, "start": a + desde, "end": a + hasta, "dataGranularity": 300}
+
+
+class SparkFalso(PreciosVivos):
+    """PreciosVivos + el spark. `chispas` = {símbolo: como lo da hoy el spark}; `falla_spark` = None, "400", "raro" o "red".
+    `reloj` = [segundos] para anotar cuándo salió cada consulta (pruebas con el tiempo simulado)."""
+
+    def __init__(self, fichas, chispas=None, sin_cache=False):
+        super().__init__(fichas)
+        self.chispas = chispas or {}
+        self.lotes = []
+        self.falla_spark = None
+        self.reloj = None
+        self.marcas = []
+        self.sin_cache = sin_cache      # con el tiempo simulado, la caché de precios (en tiempo real) escondería las consultas
+
+    def _cache_precio(self, clave):
+        return None if self.sin_cache else super()._cache_precio(clave)
+
+    def _get(self, url):
+        self.marcas.append((self.reloj[0] if self.reloj else time.time(), url))
+        u = urllib.parse.urlparse(url)
+        if u.path.endswith("/v8/finance/spark"):
+            self.pedidos.append(url)
+            sims = urllib.parse.parse_qs(u.query)["symbols"][0].split(",")
+            if len(sims) > 20 or self.falla_spark == "400":
+                e = mw._FallaRed("respondió HTTP 400")
+                e.codigo = 400
+                raise e
+            self.lotes.append(sims)
+            if self.falla_spark == "red":
+                raise mw._FallaRed("sin conexión (prueba)")
+            if self.falla_spark == "raro":
+                return b'{"finance": {"result": null, "error": {"code": "Not Found"}}}'
+            return json.dumps({s: self.chispas[s] for s in sims if s in self.chispas}).encode()
+        return super()._get(url)
+
+
+def abiertas(tickers, base=10.0, moneda="USD"):
+    return {t: meta(t, base + i, moneda, sesion(-7200, 7200), previo=base + i - 1, zona="America/New_York") for i, t in enumerate(tickers)}
+
+
+def vivo_a_mano(p, tickers, reloj=None, acomp=()):
+    """Un Vivo con el pulso a mano (sin hilo) y, si se da, con el reloj simulado. Ya trae la primera cotización."""
+    v = MAPA.Vivo(p)
+    v.auto_pulso = False
+    if reloj is not None:
+        v.reloj = lambda: reloj[0]
+    v.pedir(list(tickers) + list(acomp))
+    assert v.esperar(15)
+    v.mirar(tickers, acomp)
+    return v
+
+
+class PruebaPulso(unittest.TestCase):
+    def test_lotes_de_20_nulos_al_final_y_peniques(self):
+        tickers = ["T%02d" % i for i in range(45)] + ["VOD.L"]
+        fichas = abiertas(tickers[:45])
+        fichas["VOD.L"] = meta("VOD.L", 108.0, "GBp", sesion(-7200, 7200), previo=105.95, zona="Europe/London")
+        chispas = {t: chispa(t, [20.0 + i, 21.0 + i, None, None], 19.0 + i, hace=-120) for i, t in enumerate(tickers[:45])}
+        chispas["VOD.L"] = chispa("VOD.L", [108.45, 109.45, None], 105.95, hace=-60)
+        p = SparkFalso(fichas, chispas)
+        bases = {t: p.precio(t) for t in tickers}
+        self.assertEqual((bases["VOD.L"]["moneda"], bases["VOD.L"]["precio"], bases["VOD.L"]["divisor"]), ("GBP", 1.08, 100))
+        r = p.pulso(tickers, bases)
+        self.assertEqual(len(p.lotes), 3)                                     # 46 símbolos → 3 consultas
+        self.assertTrue(all(len(l) <= 20 for l in p.lotes))
+        self.assertEqual(sorted(s for l in p.lotes for s in l), sorted(tickers))
+        self.assertEqual(set(r), set(tickers))
+        self.assertEqual((r["T00"]["precio"], r["T07"]["precio"], r["T07"]["previo"]), (21.0, 28.0, 26.0))   # el último cierre no nulo
+        self.assertEqual(r["T00"]["hora_ts"], chispas["T00"]["timestamp"][1])
+        v = r["VOD.L"]
+        self.assertEqual((v["precio"], v["previo"], v["moneda"], v["fuente"]), (1.0945, 1.0595, "GBP", "yahoo"))   # peniques → libras
+        self.assertEqual((v["estado_mercado"], v["fresco"]), ("abierto", True))
+        self.assertEqual(r["T03"]["zona"], "America/New_York")                # lo demás sale de la cotización completa
+
+    def test_simbolo_resuelto_y_lo_que_yahoo_no_conoce(self):
+        f = fuentes()
+        p = SparkFalso(f, {"KOFUBL.MX": chispa("KOFUBL.MX", [236.1], 227.91)})
+        base = p.precio("KOFUBL", moneda="MXN")                                # KOFUBL → KOFUBL.MX
+        r = p.pulso(["KOFUBL", "OTRA"], {"KOFUBL": base, "OTRA": {"ticker": "OTRA", "precio": 5, "fuente": "ft"}})
+        self.assertEqual(p.lotes, [["KOFUBL.MX"]])                            # se pide con el símbolo que cotiza
+        self.assertEqual((r["KOFUBL"]["precio"], r["KOFUBL"]["ticker"]), (236.1, "KOFUBL.MX"))
+        self.assertNotIn("OTRA", r)                                           # su base no es de Yahoo: no se pulsa
+
+    def test_sin_base_pide_primero_la_completa(self):
+        p = SparkFalso(fuentes(), {"ABRE.MX": chispa("ABRE.MX", [100.5], 98)})
+        r = p.pulso(["ABRE.MX"])
+        self.assertEqual(p.cuenta("/v8/finance/chart/ABRE.MX"), 1)
+        self.assertEqual((r["ABRE.MX"]["precio"], r["ABRE.MX"]["moneda"]), (100.5, "MXN"))
+
+    def test_lee_el_spark_de_hoy_y_el_de_antes(self):
+        with open(os.path.join(PRUEBAS, "spark_yahoo.json"), encoding="utf-8") as f:
+            d = json.load(f)                                                  # respuesta real recortada (2-dic-2026)
+        s = mw.leer_spark(d)
+        self.assertEqual(set(s), {"NVDA", "WALMEX.MX", "VOD.L", "MXN=X", "7203.T", "0700.HK", "BTC-USD", "^GSPC"})
+        self.assertEqual((s["NVDA"]["cierre"], s["NVDA"]["ts"], s["NVDA"]["previo"]), (151.72, 1796245200, 156.42))
+        self.assertEqual((s["NVDA"]["inicio"], s["NVDA"]["fin"]), (1796221800, 1796245200))
+        self.assertEqual(s["VOD.L"]["cierre"], 108.15)                       # sin dividir: el divisor lo pone la base
+        base = {"ticker": "VOD.L", "precio": 1.0815, "moneda": "GBP", "divisor": 100, "estado_mercado": "abierto",
+                "hora": "2026-12-02T15:00+00:00", "fuente": "yahoo"}
+        q = mw.aplicar_pulso(base, s["VOD.L"], ahora=s["VOD.L"]["fin"] + 3600)
+        self.assertEqual((q["precio"], q["previo"], q["estado_mercado"], q["fresco"], q["hora"]), (1.0815, 1.0595, "cerrado", False, "2026-12-02T16:30+00:00"))
+        q = mw.aplicar_pulso(dict(base, precio=1.06), s["VOD.L"], ahora=s["VOD.L"]["fin"] - 600)
+        self.assertEqual((q["precio"], q["estado_mercado"], q["fresco"], q["abre"], q["cierra"]), (1.0815, "abierto", True, 1796198400, 1796229000))
+        pre = mw.aplicar_pulso(dict(base, estado_mercado="pre"), s["VOD.L"], ahora=s["VOD.L"]["fin"] + 7200)
+        self.assertEqual(pre["estado_mercado"], "pre")                       # pre y post no los dice el pulso: se conservan
+        # Tokio en su pausa: la última barra empieza antes que la última operación que ya se sabía → manda la completa
+        t = s["7203.T"]
+        toyota = {"ticker": "7203.T", "precio": 3425.0, "moneda": "JPY", "divisor": 1, "estado_mercado": "abierto",
+                  "hora": "2026-12-03T11:30+09:00", "hora_ts": t["ts"] + 30, "fuente": "yahoo"}
+        q = mw.aplicar_pulso(toyota, dict(t, cierre=3424.0), ahora=t["ts"] + 600)
+        self.assertEqual((q["precio"], q["hora"], q["hora_ts"]), (3425.0, "2026-12-03T11:30+09:00", t["ts"] + 30))
+        # México: la fuente cree que la sesión acabó a las 14:00 y pega ahí su último punto, pero se sigue operando
+        w = s["WALMEX.MX"]
+        walmex = {"ticker": "WALMEX.MX", "precio": 53.90, "moneda": "MXN", "divisor": 1, "estado_mercado": "abierto",
+                  "hora": "2026-12-02T14:35-06:00", "hora_ts": w["fin"] + 2100, "fuente": "yahoo"}
+        q = mw.aplicar_pulso(walmex, w, ahora=w["fin"] + 2400)
+        self.assertEqual((q["precio"], q["hora"], q["estado_mercado"]), (53.98, "2026-12-02T14:35-06:00", "abierto"))
+        q2 = mw.aplicar_pulso(q, w, ahora=w["fin"] + 2700)                   # cinco minutos sin moverse: ya cerró
+        self.assertEqual(q2["estado_mercado"], "cerrado")
+        # la forma anterior del spark (con meta) también se entiende
+        a = 1796221800
+        viejo = {"spark": {"result": [{"symbol": "AAA", "response": [{"meta": {"chartPreviousClose": 9.5, "currentTradingPeriod": {"regular": {"start": a, "end": a + 23400}}},
+                                                                     "timestamp": [a, a + 60, a + 120], "indicators": {"quote": [{"close": [9.8, 10.1, None]}]}}]}], "error": None}}
+        self.assertEqual(mw.leer_spark(viejo)["AAA"], {"cierre": 10.1, "ts": a + 60, "previo": 9.5, "inicio": a, "fin": a + 23400})
+        for raro in ({"spark": {"result": None, "error": {"description": "Number of symbols needs to be less than or equal to 20"}}},
+                     {"finance": {"error": {"code": "Not Found"}}}, ["NVDA"]):
+            with self.assertRaises(mw._FallaRed) as c:
+                mw.leer_spark(raro)
+            self.assertTrue(getattr(c.exception, "formato", False))
+        self.assertEqual(mw.leer_spark({}), {})                               # nadie conocido: no es un error
+        self.assertIsNone(mw.aplicar_pulso(base, {"cierre": None, "ts": a}))
+
+    def test_falla_del_spark(self):
+        p = SparkFalso(fuentes(), {})
+        b = {"ABRE.MX": p.precio("ABRE.MX")}
+        for modo, tipo in (("red", mw.ErrorRed), ("400", mw.MWError), ("raro", mw.MWError)):
+            p.falla_spark = modo
+            with self.assertRaises(tipo) as c:
+                p.pulso(["ABRE.MX"], b)
+            self.assertEqual(isinstance(c.exception, mw.ErrorRed), modo == "red")
+            self.assertIn("pulso", c.exception.mensaje)
+
+    def test_403_tambien_pide_calma(self):
+        p = mw.Precios(timeout=1)
+
+        def falso(req, timeout=None):
+            raise urllib.error.HTTPError(req.full_url, 403, "Forbidden", {}, io.BytesIO(b""))
+
+        with mock.patch.object(mw.urllib.request, "urlopen", falso):
+            with self.assertRaises(mw._FallaRed) as c:
+                p._get(mw.YAHOO_SPARK % "AAPL")
+        self.assertEqual(c.exception.codigo, 403)
+        self.assertTrue(25 < p._en_pausa("query1.finance.yahoo.com") <= 30)
+        self.assertEqual(p.uso_yahoo(), 1)                                   # y se contó la consulta
+
+
+class PruebaPulsoVivo(unittest.TestCase):
+    def test_cada_5_s_todos_juntos(self):
+        tickers = ["T%02d" % i for i in range(10)]
+        p = SparkFalso(abiertas(tickers), {t: chispa(t, [50.0 + i], 9.0 + i) for i, t in enumerate(tickers)}, sin_cache=True)
+        reloj = [time.time()]
+        v = vivo_a_mano(p, tickers, reloj)
+        self.assertEqual(v.siguiente(), 5)                                   # alguien mira y la bolsa está abierta
+        self.assertEqual(v.vuelta_pulso(), 5.0)
+        self.assertEqual(len(p.lotes), 1)                                     # 10 tickers, una consulta
+        self.assertEqual((v.cot("T03")["precio"], v.cot("T03")["previo"], v.cot("T03")["moneda"]), (53.0, 12.0, "USD"))
+        self.assertEqual(v.estado_pulso(), {"modo": "lotes", "cada": 5.0, "aviso": ""})
+        reloj[0] += 2
+        self.assertAlmostEqual(v.vuelta_pulso(), 3.0, places=3)              # todavía no toca
+        self.assertEqual(len(p.lotes), 1)
+        reloj[0] += 3
+        v.vuelta_pulso()
+        self.assertEqual(len(p.lotes), 2)
+        # la cotización completa baja a metadatos: a los 13 s no se vuelve a pedir (antes, cada 12 s)
+        n = p.cuenta("/v8/finance/chart/")
+        reloj[0] += 8
+        v.vuelta_pulso()
+        v.esperar(5)
+        self.assertEqual(p.cuenta("/v8/finance/chart/"), n)
+        # nadie mira más de un minuto: el pulso se apaga y el ritmo vuelve al de siempre
+        reloj[0] += 61
+        self.assertIsNone(v.vuelta_pulso())
+        self.assertEqual(v.estado_pulso()["modo"], "apagado")
+        self.assertEqual(v.siguiente(), 15)
+
+    def test_techo_de_30_por_minuto(self):
+        tickers = ["T%02d" % i for i in range(46)]
+        p = SparkFalso(abiertas(tickers), {t: chispa(t, [50.0 + i], 49.0 + i) for i, t in enumerate(tickers)}, sin_cache=True)
+        reloj = [float(int(time.time()))]                                   # segundos enteros: las sumas de 7.5 s son exactas
+        p.reloj = reloj
+        t0 = reloj[0]
+        v = vivo_a_mano(p, tickers, reloj)
+        # el arranque (la primera cotización de los 46) ya gastó el minuto: el pulso espera a que haya cupo
+        e = v.vuelta_pulso()
+        self.assertEqual(p.lotes, [])
+        self.assertGreater(e, 55)
+        fin = t0 + 300
+        while reloj[0] < fin:
+            reloj[0] += max(0.2, e or 1.0)
+            v.mirar(tickers)                                                  # la app sigue preguntando
+            e = v.vuelta_pulso()
+            v.esperar(5)
+        marcas = [t for t, _ in p.marcas]
+        for a in marcas:
+            if a >= t0 + 60:                                                  # ya sin el arranque
+                self.assertLessEqual(sum(1 for t in marcas if a <= t < a + 60), MAPA.TECHO)   # ≤ 30 en cualquier minuto
+        pulsos = sorted({t for t, u in p.marcas if "/spark" in u})
+        self.assertGreater(len(pulsos), 25)
+        self.assertTrue(all(abs((b - a) - 7.5) < 0.3 for a, b in zip(pulsos, pulsos[1:])), pulsos)   # 3 consultas cada 7.5 s
+        self.assertTrue(all(len(l) <= 20 for l in p.lotes))
+        self.assertEqual(v.siguiente(), 8)
+        # y las cotizaciones completas (metadatos) siguen llegando con lo que deja el pulso
+        completas = [t for t, u in p.marcas if "/chart/" in u and t > t0 + 60]
+        self.assertGreater(len(completas), 10)
+
+    def test_con_pocos_tickers_cada_5_s(self):
+        tickers = ["T%02d" % i for i in range(20)]
+        p = SparkFalso(abiertas(tickers), {t: chispa(t, [50.0], 49.0) for t in tickers})
+        reloj = [time.time() + 61]                                           # el arranque ya pasó
+        v = MAPA.Vivo(p)
+        v.auto_pulso, v.reloj = False, (lambda: reloj[0])
+        for t in tickers:
+            v.poner(t, p.precio(t))
+        v.mirar(tickers)
+        v.vuelta_pulso()
+        self.assertEqual((v._intervalo, len(p.lotes), v.siguiente()), (5.0, 1, 5))
+
+    def test_si_otros_gastan_el_cupo_el_pulso_espera(self):
+        tickers = ["T%02d" % i for i in range(5)]
+        p = SparkFalso(abiertas(tickers), {t: chispa(t, [50.0], 49.0) for t in tickers})
+        reloj = [time.time() + 61]
+        v = MAPA.Vivo(p)
+        v.auto_pulso, v.reloj = False, (lambda: reloj[0])
+        for t in tickers:
+            v.poner(t, p.precio(t))
+        v.mirar(tickers)
+        p.uso_yahoo = lambda segundos=60: 30                                # la app y la historia ya usaron las 30
+        e = v.vuelta_pulso()
+        self.assertEqual(p.lotes, [])
+        self.assertGreater(e, 0)
+        p.uso_yahoo = lambda segundos=60: 29
+        v.vuelta_pulso()
+        self.assertEqual(len(p.lotes), 1)
+
+    def test_si_el_spark_falla_sigue_uno_por_uno(self):
+        tickers = ["T%02d" % i for i in range(4)]
+        p = SparkFalso(abiertas(tickers), {}, sin_cache=True)
+        p.falla_spark = "400"
+        reloj = [time.time()]
+        v = vivo_a_mano(p, tickers, reloj)
+        self.assertEqual(v.vuelta_pulso(), 60.0)
+        e = v.estado_pulso()
+        self.assertEqual(e["modo"], "uno_por_uno")
+        self.assertIn("una consulta por empresa", e["aviso"])
+        self.assertEqual(v.siguiente(), 15)                                  # el ritmo de siempre
+        n = p.cuenta("/v8/finance/chart/")
+        reloj[0] += mw.TTL_ABIERTO + 1
+        v.mirar(tickers)
+        self.assertGreater(v.vuelta_pulso(), 0)
+        v.esperar(5)
+        self.assertEqual(p.cuenta("/v8/finance/chart/"), n + 4)              # el camino de siempre: una por ticker
+        self.assertEqual(p.cuenta("/spark"), 1)                               # y no se insiste con el spark
+        reloj[0] += MAPA.REINTENTO_RARO
+        v.mirar(tickers)
+        p.falla_spark = None
+        p.chispas = {t: chispa(t, [70.0], 49.0) for t in tickers}
+        for t in tickers:                                                     # la completa dice lo mismo (llegue antes o después)
+            p.fichas[t]["regularMarketPrice"] = 70.0
+        v.vuelta_pulso()
+        v.esperar(5)
+        self.assertEqual((v.estado_pulso()["modo"], v.cot("T00")["precio"]), ("lotes", 70.0))   # quince minutos después vuelve a probar
+        # por la red se vuelve a probar en un minuto
+        p.falla_spark = "red"
+        reloj[0] += 10
+        v.mirar(tickers)
+        v.vuelta_pulso()
+        self.assertEqual(v._spark["espera"], MAPA.REINTENTO_RED)
+
+    def test_siguiente_5_60_300(self):
+        f = {"ABRE": meta("ABRE", 10, "USD", sesion(-3600, 3600), previo=9),
+             "PRE": meta("PRE", 20, "USD", sesion(1800, 20000, pre=7200), hace=60000),
+             "CIERRA": meta("CIERRA", 50, "USD", sesion(-30000, -7200), hace=7300)}
+        for t, esperado in (("ABRE", 5), ("PRE", 60), ("CIERRA", mw.TTL_CERRADO)):
+            v = vivo_a_mano(SparkFalso(f), [t])
+            self.assertEqual(v.siguiente(), esperado, t)
+            self.assertEqual(v.estado_pulso()["modo"], "lotes" if t == "ABRE" else "apagado")
+        # una bolsa abierta y otra cerrada: hay pulso (y la cerrada va en él)
+        self.assertEqual(vivo_a_mano(SparkFalso(f), ["ABRE", "CIERRA"]).siguiente(), 5)
+        # el dólar cotiza casi siempre: por sí solo no enciende el pulso
+        g = dict(f, **{"MXN=X": meta("MXN=X", 19.5, "MXN", sesion(-3600, 3600))})
+        self.assertEqual(vivo_a_mano(SparkFalso(g), ["CIERRA"], acomp=["MXN=X"]).siguiente(), mw.TTL_CERRADO)
+
+    def test_cambio_de_sesion_pide_la_completa(self):
+        f = {"AAA": meta("AAA", 11.0, "USD", sesion(-7200, 7200), hace=900, previo=9.0)}
+        p = SparkFalso(f, {"AAA": chispa("AAA", [11.0], 9.0, hace=900, desde=-6300, hasta=8100)}, sin_cache=True)
+        reloj = [time.time()]
+        v = vivo_a_mano(p, ["AAA"], reloj)
+        v.vuelta_pulso()
+        self.assertEqual(v.cot("AAA")["estado_mercado"], "abierto")
+        n = p.cuenta("/v8/finance/chart/AAA")
+        p.chispas["AAA"] = chispa("AAA", [11.0], 9.0, hace=600, desde=-6600, hasta=0)   # la sesión cerró hace 10 minutos
+        reloj[0] += 5
+        v.vuelta_pulso()
+        self.assertEqual(v.cot("AAA")["estado_mercado"], "cerrado")
+        v.pedir(["AAA"])
+        v.esperar(5)
+        self.assertEqual(p.cuenta("/v8/finance/chart/AAA"), n + 1)            # para saber si sigue post o cuándo abre
+
+    def test_hilo_de_fondo(self):
+        tickers = ["T%02d" % i for i in range(3)]
+        p = SparkFalso(abiertas(tickers), {t: chispa(t, [77.0], 49.0) for t in tickers})
+        v = MAPA.Vivo(p)
+        self.addCleanup(v.parar)
+        v.pedir(tickers)
+        v.esperar(10)
+        v.mirar(tickers)                                                      # con auto_pulso, el pulso corre solo
+        fin = time.time() + 5
+        while time.time() < fin and v.cot("T01")["precio"] != 77.0:
+            time.sleep(0.05)
+        self.assertEqual(v.cot("T01")["precio"], 77.0)
+        v.parar()
+        fin = time.time() + 3
+        while time.time() < fin and v._hilo_pulso is not None:
+            time.sleep(0.05)
+        self.assertIsNone(v._hilo_pulso)
+
+
+# ---------------------------------------------------------------------------
+# /api/mapa/precios: lo ligero, cada pocos segundos
+# ---------------------------------------------------------------------------
+
+class PruebaRutaPrecios(unittest.TestCase):
+    def setUp(self):
+        import test_inicio_v2 as TI
+        self.dir = tempfile.mkdtemp(prefix="mw-vivo-mapa-")
+        self.addCleanup(shutil.rmtree, self.dir, True)
+        self.bib, self.ids = TI.biblioteca_mapa(self.dir)                   # AAA (valuada) y BBB, en dólares
+        self.p = SparkFalso({"AAA": meta("AAA", 50.0, "USD", sesion(-3600, 3600), previo=49.0, zona="America/New_York"),
+                             "BBB": meta("BBB", 30.0, "USD", sesion(-3600, 3600), previo=30.0, zona="America/New_York")})
+
+    def servidor(self):
+        srv = mw.crear_servidor(self.bib, 0, html=os.path.join(self.dir, "no.html"), precios=self.p)
+        threading.Thread(target=srv.serve_forever, daemon=True).start()
+        self.addCleanup(srv.server_close)
+        self.addCleanup(srv.shutdown)
+        self.addCleanup(lambda: getattr(srv, "v2", None) and srv.v2["vivo"].parar())
+        self.srv = srv
+        self.url = "http://127.0.0.1:%d" % srv.server_address[1]
+        self.abrir = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+
+    def get(self, ruta, cab=None, metodo="GET"):
+        req = urllib.request.Request(self.url + ruta, headers=cab or {}, method=metodo)
+        try:
+            with self.abrir.open(req, timeout=15) as r:
+                return r.status, json.loads(r.read().decode("utf-8"))
+        except urllib.error.HTTPError as e:
+            raw = e.read()
+            e.close()
+            return e.code, json.loads(raw.decode("utf-8"))
+
+    def test_todo_y_luego_solo_lo_que_cambio(self):
+        with mock.patch.dict(os.environ, {"MW_PRECIOS_SIMULADOS": ""}):
+            self.servidor()
+            st, m = self.get("/api/mapa?espera=10")
+            self.assertEqual(st, 200)
+            self.assertTrue(m["siguiente"] == 2 or m["siguiente"] >= 15, m["siguiente"])   # el mapa completo, a su ritmo de siempre
+            st, d = self.get("/api/mapa/precios")
+        self.assertEqual(st, 200)
+        self.assertEqual(set(d), {"hora", "siguiente", "mercado", "precios", "simulado", "pulso"})
+        self.assertIsInstance(d["hora"], int)
+        self.assertEqual((d["siguiente"], d["mercado"], d["simulado"]), (5, "abierto", False))
+        a = d["precios"][self.ids["AAA"]]
+        self.assertEqual(a, {"ticker": "AAA", "precio": 50.0, "perf1D": 2.04, "hora": a["hora"], "retraso_min": 0})
+        self.assertEqual(d["precios"][self.ids["BBB"]]["perf1D"], 0.0)
+        self.assertEqual(m["filas"][0]["perf"]["1D"], a["perf1D"])           # el mismo 1D que el mapa
+        # nada cambió: nada viene
+        st, d2 = self.get("/api/mapa/precios?desde=%d" % d["hora"])
+        self.assertEqual((st, d2["precios"]), (200, {}))
+        self.assertEqual(d2["mercado"], "abierto")
+        # llega un precio nuevo de AAA (y uno de 20 minutos de retraso, como la BMV): solo viene AAA
+        v = self.srv.v2["vivo"]
+        q = v.cot("AAA")
+        v.poner("AAA", dict(q, precio=51.0, hora_ts=int(time.time()) - 1200))
+        st, d3 = self.get("/api/mapa/precios?desde=%d" % d2["hora"])
+        self.assertEqual(list(d3["precios"]), [self.ids["AAA"]])
+        self.assertEqual((d3["precios"][self.ids["AAA"]]["precio"], d3["precios"][self.ids["AAA"]]["perf1D"],
+                          d3["precios"][self.ids["AAA"]]["retraso_min"]), (51.0, 4.08, 20))
+        # errores de forma y de método
+        self.assertEqual(self.get("/api/mapa/precios?desde=ayer")[0], 400)
+        self.assertEqual(self.get("/api/mapa/precios", metodo="POST")[0], 405)
+
+    def test_protegida_con_la_llave(self):
+        self.servidor()
+        self.assertEqual(self.get("/api/mapa/precios")[0], 200)              # un programa de esta computadora
+        self.assertEqual(self.get("/api/mapa/precios", {"Sec-Fetch-Site": "cross-site"})[0], 403)
+        self.assertEqual(self.get("/api/mapa/precios", {"Origin": "https://evil.example"})[0], 403)
+        self.assertEqual(self.get("/api/mapa/precios", {"Origin": self.url, "Sec-Fetch-Site": "same-origin", "Sec-Fetch-Mode": "cors",
+                                                         "X-MW-Token": "no-es"})[0], 200)   # un GET del propio origen
+        self.assertEqual(self.get("/api/mapa/precios", {"Origin": self.url, "Sec-Fetch-Site": "same-site", "X-MW-Token": "no-es"})[0], 403)
+        self.assertEqual(self.get("/api/mapa/precios", {"Origin": self.url, "Sec-Fetch-Site": "same-site", "X-MW-Token": self.srv.token})[0], 200)
+
+    def test_cuesta_milisegundos(self):
+        self.servidor()
+        self.get("/api/mapa?espera=10")
+        mapa = self.srv.v2["mapa"]
+        with mock.patch.object(MAPA.VAL, "valorar", side_effect=AssertionError("no debe valuar")):
+            t = time.time()
+            for _ in range(50):
+                mapa.precios_vivos()
+            self.assertLess((time.time() - t) / 50, 0.02)
+
+    def test_sin_mapa_previo_tambien_contesta(self):
+        import cartera as CAR
+        m = MAPA.Mapa(self.bib, CAR.Cartera(self.dir), MAPA.Vivo(self.p))
+        m.vivo.auto_pulso = False
+        d = m.precios_vivos()
+        self.assertEqual(d["precios"], {})                                   # todavía no llega nada: nunca se inventa
+        m.vivo.esperar(10)
+        d = m.precios_vivos()
+        self.assertEqual(sorted(x["ticker"] for x in d["precios"].values()), ["AAA", "BBB"])
+
+    def test_retraso_y_mercado_junto(self):
+        a = time.time()
+        self.assertEqual(MAPA.retraso_min({"estado_mercado": "abierto", "hora_ts": a - 5 * 60}, a), 0)
+        self.assertEqual(MAPA.retraso_min({"estado_mercado": "abierto", "hora_ts": a - 20 * 60}, a), 20)
+        self.assertEqual(MAPA.retraso_min({"estado_mercado": "cerrado", "hora_ts": a - 600 * 60}, a), 0)
+        self.assertEqual(MAPA.retraso_min({"estado_mercado": "abierto", "hora": "2026-12-02T10:00-06:00"},
+                                          mw.datetime.fromisoformat("2026-12-02T10:31-06:00").timestamp()), 31)
+        self.assertEqual([MAPA.mercado_junto(x) for x in (["abierto", "abierto", None], ["abierto", "cerrado"], ["post"], [None], [])],
+                         ["abierto", "mixto", "post", None, None])
+
+
+class PruebaSimulador(unittest.TestCase):
+    def test_apagado_por_defecto(self):
+        with mock.patch.dict(os.environ, {}, clear=False):
+            os.environ.pop("MW_PRECIOS_SIMULADOS", None)
+            self.assertFalse(MAPA.Vivo(None).simulado)
+        with mock.patch.dict(os.environ, {"MW_PRECIOS_SIMULADOS": "0"}):
+            self.assertFalse(MAPA.Vivo(None).simulado)
+
+    def test_mueve_poquito_con_la_bolsa_cerrada_y_no_toca_lo_demas(self):
+        f = {"CIERRA": meta("CIERRA", 50.0, "USD", sesion(-30000, -7200), hace=7300, previo=51.0)}
+        with mock.patch.dict(os.environ, {"MW_PRECIOS_SIMULADOS": "1"}):
+            p = SparkFalso(f)
+            v = vivo_a_mano(p, ["CIERRA"])
+        self.assertTrue(v.simulado)
+        self.assertEqual(v.siguiente(), 5)                                   # aunque la bolsa esté cerrada
+        precios = set()
+        for _ in range(8):
+            self.assertEqual(v.vuelta_pulso(), 5.0)
+            q, cuando = v.cot_viva("CIERRA")
+            self.assertTrue(q["simulado"])
+            self.assertLessEqual(abs(q["precio"] / 50.0 - 1), 0.003 + 1e-9)    # ±0.3 % sobre la última real
+            self.assertIsNotNone(cuando)
+            precios.add(q["precio"])
+        self.assertGreater(len(precios), 1)
+        self.assertEqual(p.lotes, [])                                         # no le pregunta a Yahoo
+        self.assertEqual(v.cot("CIERRA")["precio"], 50.0)                    # valuaciones, cartera e impuestos ven el real
+        self.assertEqual(v.estado_pulso()["modo"], "simulado")
+
+
+# ---------------------------------------------------------------------------
+# Terminal: el screener se mueve al ritmo del pulso
+# ---------------------------------------------------------------------------
+
+class PruebaTerminalVivo(unittest.TestCase):
+    def test_vuelta_de_precios_y_ritmo(self):
+        import terminal as T
+        import test_inicio_v2 as TI
+        d0 = tempfile.mkdtemp(prefix="mw-vivo-term-")
+        self.addCleanup(shutil.rmtree, d0, True)
+        bib, _ = TI.biblioteca_mapa(d0)
+        with mock.patch.object(mw, "ias_conectadas", lambda: []):
+            d = T.Datos(bib, hilos=False)
+        p = SparkFalso({"AAA": meta("AAA", 50.0, "USD", sesion(-3600, 3600), previo=49.0),
+                        "BBB": meta("BBB", 30.0, "USD", sesion(-3600, 3600), previo=30.0),
+                        "^GSPC": meta("^GSPC", 7400.0, "USD", sesion(-3600, 3600), previo=7404.2)},
+                       {"AAA": chispa("AAA", [52.0], 49.0), "BBB": chispa("BBB", [31.0], 30.0)})
+        d.vivo = MAPA.Vivo(p)
+        d.vivo.auto_pulso = False
+        self.addCleanup(d.vivo.parar)
+        self.assertEqual(d._vuelta_precios(espera=15), 5)                    # bolsa abierta: cada 5 s
+        self.assertEqual((d.precio["AAA"]["p"], d.precio["AAA"]["prev"], d.precio["AAA"]["moneda"]), (50.0, 49.0, "USD"))
+        self.assertRegex(d.precio["AAA"]["hora"], r"^\d{2}:\d{2}$")
+        self.assertEqual(d.mercados["^GSPC"]["p"], 7400.0)                   # la franja de mercados va en el mismo pulso
+        d.vivo.vuelta_pulso()
+        d._vuelta_precios(espera=5)
+        self.assertEqual((d.precio["AAA"]["p"], d.precio["BBB"]["p"]), (52.0, 31.0))
+        self.assertEqual(d.ritmo, 5)
+        self.assertEqual([T.texto_ritmo(s) for s in (5, 15, 60, 300)], ["cada 5 s", "cada 15 s", "cada 1 min", "cada 5 min"])
+        self.assertIn("5 s", T.texto_ritmo(None))
+        txt = "".join(T.Pantalla(d).ayuda(120, 60).filas)
+        self.assertIn("Los precios se revisan cada 5 s", txt)
+        self.assertNotIn("90 s", txt)
 
 
 # ---------------------------------------------------------------------------

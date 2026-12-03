@@ -1,0 +1,218 @@
+{
+ "NVDA": {
+  "timestamp": [
+   1796221800,
+   1796221860,
+   1796221920,
+   1796245080,
+   1796245140,
+   1796245200
+  ],
+  "symbol": "NVDA",
+  "start": 1796221800,
+  "end": 1796245200,
+  "previousClose": 156.42,
+  "chartPreviousClose": 156.42,
+  "close": [
+   152.92,
+   152.57,
+   152.53,
+   151.44,
+   151.83,
+   151.72
+  ],
+  "dataGranularity": 300,
+  "fulldayChange": -5.07,
+  "fulldayChangePercent": -3.241,
+  "fulldayPrice": 151.35
+ },
+ "WALMEX.MX": {
+  "timestamp": [
+   1796221800,
+   1796221860,
+   1796221920,
+   1796241420,
+   1796241480,
+   1796241600
+  ],
+  "symbol": "WALMEX.MX",
+  "start": 1796218200,
+  "end": 1796241600,
+  "previousClose": 53.32,
+  "chartPreviousClose": 53.32,
+  "close": [
+   53.45,
+   53.55,
+   53.55,
+   53.82,
+   53.81,
+   53.98
+  ],
+  "dataGranularity": 300,
+  "fulldayChange": 0.66,
+  "fulldayChangePercent": 1.238,
+  "fulldayPrice": 53.98
+ },
+ "VOD.L": {
+  "timestamp": [
+   1796198400,
+   1796198460,
+   1796198520,
+   1796228880,
+   1796228940,
+   1796229000
+  ],
+  "symbol": "VOD.L",
+  "start": 1796198400,
+  "end": 1796229000,
+  "previousClose": 105.95,
+  "chartPreviousClose": 105.95,
+  "close": [
+   106.7,
+   106.45,
+   106.7,
+   108.45,
+   108.5,
+   108.15
+  ],
+  "dataGranularity": 300,
+  "fulldayChange": 2.2,
+  "fulldayChangePercent": 2.076,
+  "fulldayPrice": 108.15
+ },
+ "MXN=X": {
+  "timestamp": [
+   1796256000,
+   1796256060,
+   1796256120,
+   1796265120,
+   1796265180,
+   1796265246
+  ],
+  "symbol": "MXN=X",
+  "start": 1796256000,
+  "end": 1796342340,
+  "previousClose": 19.516,
+  "chartPreviousClose": 19.516,
+  "close": [
+   19.5583,
+   19.556,
+   19.556,
+   19.532,
+   19.5351,
+   19.5329
+  ],
+  "dataGranularity": 300,
+  "fulldayChange": 0.0169,
+  "fulldayChangePercent": 0.0866,
+  "fulldayPrice": 19.5329
+ },
+ "7203.T": {
+  "timestamp": [
+   1796256300,
+   1796256360,
+   1796256420,
+   1796264220,
+   1796264280,
+   1796264343
+  ],
+  "symbol": "7203.T",
+  "start": 1796256000,
+  "end": 1796279400,
+  "previousClose": 3409.0,
+  "chartPreviousClose": 3409.0,
+  "close": [
+   3429.0,
+   3430.0,
+   3423.0,
+   3423.0,
+   3424.0,
+   3424.0
+  ],
+  "dataGranularity": 300,
+  "fulldayChange": 15.0,
+  "fulldayChangePercent": 0.44,
+  "fulldayPrice": 3424.0
+ },
+ "0700.HK": {
+  "timestamp": [
+   1796261400,
+   1796261460,
+   1796261520,
+   1796264220,
+   1796264280,
+   1796264345
+  ],
+  "symbol": "0700.HK",
+  "start": 1796261400,
+  "end": 1796285400,
+  "previousClose": 345.0,
+  "chartPreviousClose": 345.0,
+  "close": [
+   343.6,
+   344.4,
+   343.4,
+   341.8,
+   342.0,
+   342.2
+  ],
+  "dataGranularity": 300,
+  "fulldayChange": -2.8,
+  "fulldayChangePercent": -0.812,
+  "fulldayPrice": 342.2
+ },
+ "BTC-USD": {
+  "timestamp": [
+   1796256000,
+   1796256060,
+   1796256120,
+   1796265120,
+   1796265180,
+   1796265243
+  ],
+  "symbol": "BTC-USD",
+  "start": 1796256000,
+  "end": 1796342340,
+  "previousClose": 58868.29,
+  "chartPreviousClose": 58868.29,
+  "close": [
+   58869.73,
+   58939.93,
+   58953.41,
+   59230.07,
+   59244.81,
+   59245.51
+  ],
+  "dataGranularity": 300,
+  "fulldayChange": -478.848,
+  "fulldayChangePercent": -0.802,
+  "fulldayPrice": 59245.51
+ },
+ "^GSPC": {
+  "timestamp": [
+   1796221800,
+   1796221860,
+   1796221920,
+   1796245080,
+   1796245140,
+   1796245200
+  ],
+  "symbol": "^GSPC",
+  "start": 1796221800,
+  "end": 1796245200,
+  "previousClose": 7404.2,
+  "chartPreviousClose": 7404.2,
+  "close": [
+   7399.55,
+   7404.23,
+   7404.04,
+   7403.66,
+   7402.51,
+   7401.26
+  ],
+  "dataGranularity": 300,
+  "fulldayChange": -2.94,
+  "fulldayChangePercent": -0.04,
+  "fulldayPrice": 7401.26
+ }
+}

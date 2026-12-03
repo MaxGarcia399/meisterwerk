@@ -2228,3 +2228,348 @@ def exportar_varios(analisis):
             usados.add(nombre.lower())
             z.writestr(nombre, exportar_analisis(e))
     return salida.getvalue()
+
+
+# ================================================================ el libro «análisis de mercado» (comparativo v1)
+# El comparativo de una carpeta (una industria). La app calcula todo con su motor (valores y puntajes) y manda las tablas
+# ya hechas; aquí solo se pintan con el diseño de los otros libros, SIN fórmulas: todo texto es un dato (uno que empieza
+# con = + - @ sigue siendo texto, y Excel lo deja como texto aunque lo edites). Contrato: src/CONTRATO_comparativo_v1.md.
+#
+#   validar_mercado(datos)  -> los datos revisados (o DatosInvalidos con un mensaje claro: qué y dónde)
+#   exportar_mercado(datos) -> bytes de un .xlsx: Portada (título, subtítulo, qué es cada hoja) + una hoja por tabla
+M_HOJAS, M_FILAS, M_COLS, M_PIE = 20, 200, 40, 20
+M_TIPOS = ("texto", "pct", "x", "num", "dias", "puntaje")
+M_PORTADA = "Portada"
+M_LARGO = {"titulo": 80, "subtitulo": 200, "nota": 500, "columna": 80, "texto": 300, "resaltar": 100}
+M_MAX_NUM = 1e20
+_M_HOJA_MALA = re.compile(r"[\[\]:*?/\\]")
+_M_CONTROL = re.compile(r"[\x00-\x1f\x7f-\x9f]")
+_M_FORMATO = {"pct": FMT["pct"], "x": FMT["x"], "dias": FMT["dias"], "puntaje": "0.0"}
+
+
+class DatosInvalidos(ValueError):
+    """El JSON del libro de mercado no sirve. El mensaje es para la persona (dice qué está mal y dónde)."""
+
+
+def _m_may(s):
+    return s[:1].upper() + s[1:]
+
+
+def _m_muestra(v):
+    if isinstance(v, bool):
+        return "true" if v else "false"
+    if isinstance(v, str):
+        return "«%s»" % (v[:30] + "…" if len(v) > 30 else v)
+    if isinstance(v, (int, float)):
+        return repr(v)
+    return {list: "una lista", dict: "un objeto"}.get(type(v), "un valor que no sirve")
+
+
+def _m_numero(v):
+    """Un número que Excel puede guardar (no sí/no, no infinito, no absurdo)."""
+    if isinstance(v, bool) or not isinstance(v, (int, float)):
+        return False
+    if isinstance(v, float) and not math.isfinite(v):
+        return False
+    return abs(v) <= M_MAX_NUM
+
+
+def _m_linea(v, largo, que, obligatorio=False, numero=False):
+    """Texto de una línea ya revisado ('' si no viene y no es obligatorio). numero=True: un entero (un año) también sirve."""
+    if numero and isinstance(v, int) and not isinstance(v, bool):
+        v = str(v)
+    if v is None or (isinstance(v, str) and not v.strip()):
+        if obligatorio:
+            raise DatosInvalidos("Falta %s." % que)
+        return ""
+    if not isinstance(v, str):
+        raise DatosInvalidos("%s debe ser texto (llegó %s)." % (_m_may(que), _m_muestra(v)))
+    t = " ".join(_M_CONTROL.sub(" ", v).split())
+    if len(t) > largo:
+        raise DatosInvalidos("%s es muy largo: %d caracteres (máximo %d)." % (_m_may(que), len(t), largo))
+    return t
+
+
+def _m_hoja(v, n):
+    """El nombre de una hoja como lo acepta Excel."""
+    if not isinstance(v, str) or not v.strip():
+        raise DatosInvalidos("La hoja %d no tiene nombre (`nombre`)." % n)
+    nombre = v.strip()
+    if _M_CONTROL.search(nombre):
+        raise DatosInvalidos("El nombre de la hoja %d no puede llevar saltos de línea ni caracteres de control." % n)
+    if len(nombre) > 31:
+        raise DatosInvalidos("El nombre de la hoja «%s» es muy largo: %d caracteres (Excel acepta hasta 31)." % (nombre[:40], len(nombre)))
+    if _M_HOJA_MALA.search(nombre):
+        raise DatosInvalidos("El nombre de la hoja «%s» no puede llevar [ ] : * ? / \\ (Excel no los acepta)." % nombre)
+    if nombre[0] == "'" or nombre[-1] == "'":
+        raise DatosInvalidos("El nombre de la hoja «%s» no puede empezar ni terminar con apóstrofo." % nombre)
+    if nombre.lower() == "history":
+        raise DatosInvalidos("«%s» es un nombre reservado de Excel: usa otro para la hoja." % nombre)
+    return nombre
+
+
+def _m_valor(v, col, donde):
+    if v is None:
+        return None
+    if col["tipo"] == "texto":
+        if isinstance(v, str):
+            if len(v) > M_LARGO["texto"]:
+                raise DatosInvalidos("En %s: el texto es muy largo (%d caracteres; máximo %d)." % (donde, len(v), M_LARGO["texto"]))
+            return v
+        if _m_numero(v):
+            return v
+        raise DatosInvalidos("En %s: debe ser texto, número o null (llegó %s)." % (donde, _m_muestra(v)))
+    if not _m_numero(v):
+        raise DatosInvalidos("En %s: debe ser un número o null (llegó %s)." % (donde, _m_muestra(v)))
+    if col["tipo"] == "puntaje" and not 0 <= v <= 10:
+        raise DatosInvalidos("En %s: el puntaje va de 0 a 10 (llegó %r)." % (donde, v))
+    return v
+
+
+def _m_filas(lista, columnas, hoja, que, tope, obligatorio):
+    if lista is None and not obligatorio:
+        return []
+    if not isinstance(lista, list):
+        raise DatosInvalidos("`%s` de la hoja «%s» debe ser una lista de filas (llegó %s)." % (que, hoja, _m_muestra(lista)))
+    if len(lista) > tope:
+        raise DatosInvalidos("La hoja «%s» trae demasiadas filas en `%s`: %d (máximo %d)." % (hoja, que, len(lista), tope))
+    out = []
+    for i, f in enumerate(lista, 1):
+        if not isinstance(f, list) or len(f) != len(columnas):
+            raise DatosInvalidos("La fila %d de `%s` en la hoja «%s» debe ser una lista de %d valores, uno por columna (%s)."
+                                 % (i, que, hoja, len(columnas), "trae %d" % len(f) if isinstance(f, list) else "llegó %s" % _m_muestra(f)))
+        out.append([_m_valor(v, c, "la hoja «%s», fila %d de `%s`, columna «%s»" % (hoja, i, que, c["t"])) for v, c in zip(f, columnas)])
+    return out
+
+
+def validar_mercado(obj):
+    """Los datos del libro de mercado ya revisados: {titulo, subtitulo, hojas: [{nombre, nota, columnas: [{t, tipo}], filas,
+    pie, resaltar}]}. Lanza DatosInvalidos si algo no sirve (tipos, tamaños, nombres de hoja). No escribe nada."""
+    if not isinstance(obj, dict):
+        raise DatosInvalidos('Falta el contenido del Excel: un JSON {"titulo": …, "subtitulo": …, "hojas": [ … ]}.')
+    titulo = _m_linea(obj.get("titulo"), M_LARGO["titulo"], "el título del libro (`titulo`)", True)
+    subtitulo = _m_linea(obj.get("subtitulo"), M_LARGO["subtitulo"], "el subtítulo (`subtitulo`)")
+    hojas = obj.get("hojas")
+    if not isinstance(hojas, list) or not hojas:
+        raise DatosInvalidos("`hojas` debe ser una lista con al menos una hoja.")
+    if len(hojas) > M_HOJAS:
+        raise DatosInvalidos("Son demasiadas hojas: %d (máximo %d)." % (len(hojas), M_HOJAS))
+    out, usados = [], {M_PORTADA.lower()}
+    for n, h in enumerate(hojas, 1):
+        if not isinstance(h, dict):
+            raise DatosInvalidos("La hoja %d no es un objeto {nombre, columnas, filas}." % n)
+        nombre = _m_hoja(h.get("nombre"), n)
+        if nombre.lower() in usados:
+            raise DatosInvalidos(("«%s» es el nombre de la portada (la primera hoja): usa otro." if nombre.lower() == M_PORTADA.lower()
+                                  else "Hay dos hojas que se llaman «%s»: cada hoja necesita su propio nombre.") % nombre)
+        usados.add(nombre.lower())
+        nota = _m_linea(h.get("nota"), M_LARGO["nota"], "la nota de la hoja «%s»" % nombre)
+        cols = h.get("columnas")
+        if not isinstance(cols, list) or not cols:
+            raise DatosInvalidos("La hoja «%s» necesita `columnas`: una lista con al menos una columna." % nombre)
+        if len(cols) > M_COLS:
+            raise DatosInvalidos("La hoja «%s» trae demasiadas columnas: %d (máximo %d)." % (nombre, len(cols), M_COLS))
+        columnas = []
+        for j, c in enumerate(cols, 1):
+            if not isinstance(c, dict):
+                raise DatosInvalidos('La columna %d de la hoja «%s» no es un objeto {"t": título, "tipo": …}.' % (j, nombre))
+            t = _m_linea(c.get("t"), M_LARGO["columna"], "el título (`t`) de la columna %d de la hoja «%s»" % (j, nombre), True, numero=True)
+            tipo = "texto" if c.get("tipo") is None else c.get("tipo")
+            if not isinstance(tipo, str) or tipo not in M_TIPOS:
+                raise DatosInvalidos("La columna «%s» de la hoja «%s» tiene un tipo que no conozco (%s): usa texto, pct, x, num, dias o puntaje."
+                                     % (t, nombre, _m_muestra(tipo)))
+            columnas.append({"t": t, "tipo": tipo})
+        filas = _m_filas(h.get("filas"), columnas, nombre, "filas", M_FILAS, True)
+        pie = _m_filas(h.get("pie"), columnas, nombre, "pie", M_PIE, False)
+        res = h.get("resaltar")
+        if res is None:
+            res = []
+        if not isinstance(res, list) or len(res) > M_FILAS:
+            raise DatosInvalidos("`resaltar` de la hoja «%s» debe ser una lista (máximo %d) con lo que dice la primera columna de las filas que se resaltan." % (nombre, M_FILAS))
+        marcas = []
+        for x in res:
+            if not (isinstance(x, str) and len(x) <= M_LARGO["resaltar"]) and not _m_numero(x):
+                raise DatosInvalidos("`resaltar` de la hoja «%s» trae algo que no sirve (%s): van textos de hasta %d caracteres." % (nombre, _m_muestra(x), M_LARGO["resaltar"]))
+            k = str(x).strip().upper()
+            if k not in marcas:
+                marcas.append(k)
+        out.append({"nombre": nombre, "nota": nota, "columnas": columnas, "filas": filas, "pie": pie, "resaltar": marcas})
+    return {"titulo": titulo, "subtitulo": subtitulo, "hojas": out}
+
+
+def _m_texto(cel):
+    """Un texto de la app es un dato: nunca fórmula ni error de Excel (#N/A escrito es texto); si empieza con = + - @,
+    Excel lo marca como texto («prefijo de comilla») y así sigue siendo texto aunque se edite la celda."""
+    if isinstance(cel.value, str):
+        cel.data_type = "s"
+        if cel.value and cel.value[0] in "=+-@":
+            cel.quotePrefix = True
+    return cel
+
+
+def _m_color(v):
+    """El color de un puntaje, como en la app: verde 8 o más, ámbar de 5 a menos de 8, rojo menos de 5."""
+    return "good" if v >= 8 else ("warn" if v >= 5 else "bad")
+
+
+def _m_ancho(col, valores, fmt, primera, lineas=2):
+    """Píxeles de una columna (múltiplo de 10): lo que pida su título en hasta `lineas` líneas o su dato más ancho."""
+    tit = col["t"].upper()
+    cab = max([ancho_txt(w, 9, True) for w in tit.split()] + [ancho_txt(tit, 9, True) / lineas]) + 26
+    if col["tipo"] == "texto":
+        dato = max([ancho_txt(_txt(v) if isinstance(v, str) else repr(v), 10, primera) for v in valores if v is not None] + [0]) + 30
+        lo, hi = (110, 300) if primera else (100, 360)
+    else:
+        nums = [v for v in valores if v is not None]
+        if fmt == FMT["big"]:
+            largo = 11
+        else:
+            largo = max([len(texto(v, fmt)) for v in (max(nums), min(nums))] if nums else [4])
+        dato = largo * 8.2 + 30                     # Consolas 10 (y Courier New, la de reserva, que es más ancha)
+        lo, hi = 90, 200
+    return int(math.ceil(max(lo, min(hi, max(cab, dato))) / 10.0)) * 10
+
+
+def _libro_mercado(d):
+    L = _Libro()
+    poner, panel = L.poner, L.panel
+    hoy = datetime.date.today().strftime("%d-%m-%Y")
+    titulo, sub, hojas = d["titulo"], d["subtitulo"], d["hojas"]
+    R0 = 6      # primer renglón de datos (4 = título de la hoja, 5 = encabezados)
+
+    def en_pagina(ws):
+        """La última columna que cabe en el ancho de la página (en una tabla más ancha, lo de arriba se queda a la vista)."""
+        c, x = 1, 0
+        for i, p in enumerate(ws._mw["px"], 1):
+            x += p
+            if x <= MARGEN + PX_PAG:
+                c = i
+        return min(c, ws._mw["ult"])
+
+    def banda(ws, migas, enlaces):
+        ult, cp = ws._mw["ult"], en_pagina(ws)
+        ws._mw["ult"] = cp                      # la cabecera, con sus saltos y la fecha, dentro de la página…
+        try:
+            banda_(ws, migas, enlaces)
+        finally:
+            ws._mw["ult"] = ult
+        for c in range(cp + 2, ult + 2):        # …y su fondo, a todo lo ancho de la tabla
+            ws.cell(row=1, column=c).fill = fill("editBg")
+            ws.cell(row=2, column=c).fill = fill("panel")
+            ws.cell(row=2, column=c).border = Border(bottom=lado("line"))
+            ws.cell(row=3, column=c).fill = fill("bg")
+
+    def banda_(ws, migas, enlaces):
+        nota = "Exportado de Meisterwerk · %s" % hoy
+        libre = L.px(ws, 2, ws._mw["ult"]) - ancho_txt(nota, 9) - 150     # lo que cabe en el renglón 2 sin tocar la fecha
+        t = recortar(titulo, max(120, libre - (min(ancho_txt(sub, 10), libre / 2) if sub else 0)), 11)
+        bloques = [_bloque(F_NUM, 11, "acc", "MERCADO   "), _bloque(F_TXT, 11, "ink", t + "     ")]
+        if sub:
+            s = recortar(sub, libre - ancho_txt(t + "     ", 11), 10)
+            if s and s != "…":
+                bloques.append(_bloque(F_TXT, 10, "mu", s, False))
+        L.banda(ws, migas, bloques, enlaces, nota)
+
+    def fila(ws, r, valores, columnas, fmts, fondo, pie=False, resaltada=False):
+        lineas = 1
+        for j, (c, v) in enumerate(zip(columnas, valores)):
+            col, num = 2 + j, c["tipo"] != "texto"
+            borde = Border(left=lado("acc", "thick")) if pie and j == 0 else None
+            if v is None:
+                _m_texto(poner(ws, r, col, "–", fnt("mu", 10), fondo, al=DER1 if num else IZQ, borde=borde))
+            elif isinstance(v, str):                 # solo en columnas de texto
+                s = _txt(v)
+                negrita = j == 0 or pie
+                nl = lineas_txt(s, L.px(ws, col) - 22, 10, negrita)
+                lineas = max(lineas, nl)
+                color = ("acc" if resaltada else "ink") if j == 0 else ("ink" if pie else "ink2")
+                _m_texto(poner(ws, r, col, s, fnt(color, 10, negrita), fondo, al=AJU if nl > 1 else IZQ, borde=borde))
+            elif not num:                            # un número en una columna de texto: se queda como número
+                poner(ws, r, col, v, fnum("acc" if resaltada and j == 0 else "ink2", 10, pie or j == 0), fondo, al=IZQ, borde=borde)
+            else:
+                f = fnum(_m_color(v), 10, True) if c["tipo"] == "puntaje" else fnum("ink", 10, pie)
+                poner(ws, r, col, v, f, fondo, fmts[j], DER1, borde)
+        if lineas > 1:
+            L.alto(ws, r, 16 * lineas + 6)
+
+    # ---- Portada: qué es el libro, cómo se lee y qué trae cada hoja
+    wsP = L.hoja(M_PORTADA, [U] * PAG, "acc")
+    banda(wsP, "ANÁLISIS DE MERCADO  /  PORTADA", ())
+    G = lambda r, u0, u1, v=None, font=None, bg=None, al=None: _m_texto((poner(wsP, r, 2 + u0, v, font, bg, None, al), L.unir(wsP, r, 2 + u0, 2 + u1))[0])
+    R_H = 14
+    r_fin = R_H + len(hojas)
+    panel(wsP, 4, 2, r_fin, 54, "Análisis de mercado", nota="Qué trae este libro y cómo leerlo", c_nota=10)
+    G(5, 0, 52, recortar(titulo, 52 * U - 20, 20, True), Font(name=F_TIT, size=20, bold=True, color=C["ink"]), al=IZQ)
+    L.alto(wsP, 5, 40)
+    if sub:
+        G(6, 0, 52, recortar(sub, 52 * U - 20, 11), fnt("ink2", 11), al=IZQ)
+        L.alto(wsP, 6, 22)
+    L.alto(wsP, 7, 8)
+    G(8, 0, 52, "QUÉ ES", ETQ("acc"), al=IZQ)
+    que_es = ("El comparativo «%s» hecho en Meisterwerk: una hoja por tabla, con los valores y puntajes que calculó la app para cada empresa "
+              "del grupo. Son datos, no fórmulas: puedes filtrarlos, ordenarlos o copiarlos y nada se mueve." % titulo)
+    nl = lineas_txt(que_es, 53 * U - 30, 10)
+    G(9, 0, 52, que_es, fnt("ink2", 10), al=AJU if nl > 1 else IZQ)
+    if nl > 1:
+        L.alto(wsP, 9, 16 * nl + 6)
+    G(10, 0, 3, CellRichText(_bloque(F_NUM, 10, "good", "9.0 "), _bloque(F_NUM, 10, "warn", "6.5 "), _bloque(F_NUM, 10, "bad", "3.0")), al=CEN)
+    G(10, 4, 52, "Puntaje de 1 a 10 contra el grupo: verde 8 o más, ámbar de 5 a menos de 8, rojo menos de 5.", fnt("ink2", 10), al=IZQ)
+    G(11, 0, 3, "–", fnum("mu", 10, True), al=CEN)
+    G(11, 4, 52, "Sin dato. Las filas en dorado son las empresas que tenías a la vista en la app.", fnt("ink2", 10), al=IZQ)
+    L.alto(wsP, 12, 8)
+    for u0, u1, t, al_ in ((0, 9, "HOJA  ·  clic para ir", IZQ), (10, 46, "QUÉ TIENE", IZQ), (47, 52, "FILAS", DER1)):
+        G(13, u0, u1, t, ETQ(), "panel2", al=al_)
+    for i, h in enumerate(hojas):
+        r, fondo = R_H + i, ("panel2" if i % 2 else "panel")
+        L.enlace(G(r, 0, 9, recortar(h["nombre"] + "  ›", 10 * U - 24, 10, True), fnt("acc", 10, True), fondo, IZQ), h["nombre"])
+        que = h["nota"] or ("Columnas: " + ", ".join(c["t"] for c in h["columnas"][1:]) if len(h["columnas"]) > 1 else h["columnas"][0]["t"])
+        G(r, 10, 46, recortar(que, 37 * U - 24, 10), fnt("ink2", 10), fondo, IZQ)
+        G(r, 47, 52, len(h["filas"]), fnum("ink", 10), fondo, DER1)
+    L.cerrar(wsP, r_fin, "A4", "B5", vista=r_fin)
+
+    # ---- una hoja por tabla
+    for h in hojas:
+        cols, filas, pie = h["columnas"], h["filas"], h["pie"]
+        por_col = [[f[j] for f in filas + pie] for j in range(len(cols))]
+        fmts = [fmt_monto(vs) if c["tipo"] == "num" else _M_FORMATO.get(c["tipo"]) for c, vs in zip(cols, por_col)]
+        anchos = [_m_ancho(c, vs, f, j == 0) for j, (c, vs, f) in enumerate(zip(cols, por_col, fmts))]
+        if sum(anchos) > PX_PAG:                     # no cabe en la página: títulos en tres líneas para que quepa más
+            anchos = [_m_ancho(c, vs, f, j == 0, 3) for j, (c, vs, f) in enumerate(zip(cols, por_col, fmts))]
+        ws = L.hoja(h["nombre"], anchos, "line", ALTO_T)
+        banda(ws, "ANÁLISIS DE MERCADO  /  " + h["nombre"].upper(), [("‹ PORTADA", M_PORTADA)])
+        c1, ult = 1 + len(cols), ws._mw["ult"]
+        r_ult = R0 - 1 + max(len(filas), 1) + len(pie)
+        panel(ws, 4, 2, r_ult, c1, h["nombre"])
+        for c in range(c1 + 1, ult + 1):
+            ws.cell(row=4, column=c).fill = fill("head")
+        if h["nota"]:                                # la nota, en la barra del título, después del nombre
+            pide, cn = ancho_txt(h["nombre"].upper(), 11, True) + 34, 3
+            while cn < ult and L.px(ws, 2, cn - 1) < pide:
+                cn += 1
+            fin = en_pagina(ws) if en_pagina(ws) > cn else ult
+            _m_texto(poner(ws, 4, cn, recortar(h["nota"], L.px(ws, cn, fin) - 20, 10), fnt("ink2", 10), al=IZQ0))
+        lineas = 1
+        for j, c in enumerate(cols):
+            t = c["t"].upper()
+            nl = lineas_txt(t, L.px(ws, 2 + j) - 22, 9, True)
+            lineas = max(lineas, nl)
+            al = Alignment(horizontal="left" if c["tipo"] == "texto" else "right", vertical="center", indent=1, wrap_text=nl > 1)
+            _m_texto(poner(ws, 5, 2 + j, t, ETQ(), "panel2", al=al, borde=Border(bottom=lado("line"))))
+        L.alto(ws, 5, max(ALTO_T, 13 * lineas + 8))
+        for i, f in enumerate(filas):
+            marcada = f[0] is not None and str(f[0]).strip().upper() in h["resaltar"]
+            fila(ws, R0 + i, f, cols, fmts, "sel" if marcada else ("panel2" if i % 2 else "panel"), resaltada=marcada)
+        if not filas:
+            poner(ws, R0, 2, "Sin datos.", fnt("mu", 10), al=IZQ)
+        for k, f in enumerate(pie):
+            fila(ws, R0 + max(len(filas), 1) + k, f, cols, fmts, "head", pie=True)
+        if filas:
+            ws.auto_filter.ref = "B5:%s%d" % (COL(c1), R0 + len(filas) - 1)
+        L.cerrar(ws, r_ult, "C%d" % R0, "C%d" % R0, "1:5", vista=L.cabe_hasta(ws, r_ult))
+    L.activa_al_abrir = 0       # abre en la portada; cada hoja tiene su salto de regreso
+    return L
+
+
+def exportar_mercado(datos):
+    """Los bytes del .xlsx «análisis de mercado» (no escribe nada en disco). Revisa los datos antes (DatosInvalidos)."""
+    return _libro_mercado(validar_mercado(datos)).bytes(con_valores=False)

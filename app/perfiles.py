@@ -14,6 +14,8 @@ Dónde vive cada cosa (contrato: src/CONTRATO_perfiles_v1.md):
                                               cartera.mwc.json, .versiones/, .documentos/, .papelera/, .screener.json
   <biblioteca>/.perfiles/<id>/perfil.json     copia de sus datos (para reconstruir la lista si se daña)
   <biblioteca>/.perfiles/<id>/extras.json     avisos de precio y vistas del mapa de ese perfil (también `personal`)
+  <biblioteca>/.perfiles/<id>/.config.json    sus tableros y lo que recuerda del comparativo de cada carpeta (los de
+                                              «Personal», en <biblioteca>/.config.json; ver mw.py, comparativo v1)
   <biblioteca>/.perfiles/.deshacer/           lo necesario para deshacer la última importación
 
 Cambiar de perfil = cambiar la biblioteca con la que trabaja el servidor. Cada petición ve el servidor «desde su
@@ -30,6 +32,7 @@ import json
 import os
 import re
 import shutil
+import sys
 import threading
 import time
 
@@ -123,6 +126,16 @@ def _leer(ruta, defecto=None):
             return json.loads(f.read().decode("utf-8-sig"), parse_constant=lambda c: None)
     except (OSError, ValueError):
         return defecto
+
+
+def _app(Clase):
+    """El módulo del programa (mw.py) al que pertenece la Biblioteca `Clase`: ahí viven las reglas de los tableros y
+    comparativos (comparativo v1). None si no se sabe: entonces eso no se copia ni viaja, y lo demás sigue igual."""
+    for k in getattr(Clase, "__mro__", ()):
+        m = sys.modules.get(getattr(k, "__module__", None) or "")
+        if m is not None and hasattr(m, "config_comparativo"):
+            return m
+    return None
 
 
 def raiz_instalacion(ruta):
@@ -662,9 +675,19 @@ def plan_traer(per, traer, Clase):
         if emp == "nada" and ex0["avisos"]:
             no.append("Los avisos de precio no se copian porque no traes las empresas.")
         no.append("El color de la app es el mismo en todos los perfiles: no hay nada que copiar.")
+    conf = {"tableros": [], "comparativos": {}}               # --- comparativo v1: sus tableros (y, con las empresas, cómo dejó cada comparativo)
+    app = _app(Clase)
+    if con_config and app is not None:
+        c_or = app.config_comparativo(per.raiz_de(de), per.biblioteca(de, Clase).carpetas())
+        conf["tableros"] = c_or["tableros"]
+        if emp != "nada":
+            conf["comparativos"] = c_or["comparativos"]
+        if conf["tableros"]:
+            lineas.append("%s del comparativo%s." % (_n(len(conf["tableros"]), "tablero", "tableros"),
+                                                    " y cómo dejaste el comparativo de cada carpeta" if conf["comparativos"] else ""))
     no.append("Nunca se copian operaciones, efectivo, documentos entregados ni planes de venta: para eso es «Compartir perfil» e «Importar perfil».")
     return {"de": de, "de_nombre": origen["nombre"], "empresas": emp, "cuentas": con_cuentas, "config": con_config, "cartera": CAR.normalizar(c),
-            "entradas": entradas, "extras": ex, "lineas": lineas, "no": no,
+            "entradas": entradas, "extras": ex, "conf_comparativo": conf, "lineas": lineas, "no": no,
             "n": {"empresas": len(entradas), "cuentas": len(c["cuentas"]), "vistas": len(ex["vistas"]), "avisos": len(ex["avisos"])}}
 
 
@@ -716,6 +739,9 @@ def copiar_a_perfil(per, plan, pid, plantilla=None):
             _escribir(os.path.join(destino, ".screener.json"), _json({"version": 1, "prefs": pr["prefs"]}))
     if plan["extras"]["avisos"] or plan["extras"]["vistas"]:
         _escribir(os.path.join(destino, "extras.json"), _json(limpiar_extras(plan["extras"])))
+    conf = {k: v for k, v in (plan.get("conf_comparativo") or {}).items() if v}      # --- comparativo v1 (ya revisado por mw.py)
+    if conf:
+        _escribir(os.path.join(destino, ".config.json"), _json(conf))
 
 
 def sin_montos(c):
@@ -749,6 +775,9 @@ def exportar(per, pid, bib, con_analisis=False, solo_estructura=False, version_p
            "perfil": {"origen": per.origen_de(pid), "nombre": p["nombre"], "color": p["color"], "iniciales": p["iniciales"], "tipo": p["tipo"]},
            "contenido": {"montos": not (solo_estructura or ex["sin_montos"]), "analisis": bool(con_analisis)},
            "cartera": c, "tenencias": ten, "extras": extras}
+    app = _app(type(bib))
+    if app is not None:              # --- comparativo v1: tableros y comparativos viajan como la configuración (solo los de ESTE perfil)
+        out["config"] = app.config_comparativo(bib.raiz, bib.carpetas())
     if con_analisis:
         lista = []
         for e in ents[:MAX_ANALISIS]:
@@ -777,9 +806,10 @@ def resumen_exportar(per, pid, bib):
 
 
 # ====================================================================== importar: revisar el archivo (nada se aplica aquí)
-def validar_archivo(obj):
-    """El archivo ya revisado: {perfil, montos, cartera, tenencias, extras, analisis, creado}. Es un dato de fuera:
-    se revisa todo, lo desconocido se ignora y nunca se usa una ruta que venga dentro."""
+def validar_archivo(obj, app=None):
+    """El archivo ya revisado: {perfil, montos, cartera, tenencias, extras, analisis, creado, config}. Es un dato de fuera:
+    se revisa todo, lo desconocido se ignora y nunca se usa una ruta que venga dentro. `app` = mw.py (las reglas de los
+    tableros y comparativos); sin él, «config» queda en None y no se toca."""
     if not isinstance(obj, dict) or obj.get("tipo_archivo") != TIPO_ARCHIVO:
         raise ErrorPerfil("Ese archivo no es un perfil de Meisterwerk (los perfiles terminan en %s)." % EXT_ARCHIVO)
     f = obj.get("formato")
@@ -839,7 +869,8 @@ def validar_archivo(obj):
         a["carpeta"] = _texto(x.get("carpeta") if isinstance(x.get("carpeta"), str) else "", 100)
         a["actualizado"] = _texto(a.get("actualizado"), 19) or None
         lista.append(a)
-    return {"perfil": perfil, "montos": montos, "cartera": c, "extras": ex, "analisis": lista, "creado": _texto(obj.get("creado"), 19)}
+    conf = app.config_comparativo_limpiar(obj.get("config")) if app is not None else None    # --- comparativo v1 (None = el archivo no lo trae)
+    return {"perfil": perfil, "montos": montos, "cartera": c, "extras": ex, "analisis": lista, "creado": _texto(obj.get("creado"), 19), "config": conf}
 
 
 def _huella_analisis(a):
@@ -942,7 +973,7 @@ def revisar(per, obj, Clase):
     """Lo que la persona ve ANTES de importar: qué trae el archivo y qué cambiaría. No escribe nada.
     Como perfil nuevo, todos los análisis del archivo entran (el perfil nace con ellos). Para actualizar un perfil, cada
     análisis se compara con el de ESE perfil."""
-    a = validar_archivo(obj)
+    a = validar_archivo(obj, _app(Clase))
     c, ex = a["cartera"], a["extras"]
     comp = [{"id": x["id"], "ticker": x.get("ticker") or "", "nombre": x.get("nombre") or "", "archivo": x.get("actualizado"), "tuyo": None, "local": None, "estado": "nuevo"}
             for x in a["analisis"]]
@@ -952,6 +983,8 @@ def revisar(per, obj, Clase):
         trae.append(_n(len(c["documentos"]), "documento", "documentos"))
     if len(ex["avisos"]) or len(ex["vistas"]):
         trae.append("%s y %s" % (_n(len(ex["avisos"]), "aviso de precio", "avisos de precio"), _n(len(ex["vistas"]), "vista del mapa", "vistas del mapa")))
+    if a["config"] and a["config"]["tableros"]:
+        trae.append("%s del comparativo" % _n(len(a["config"]["tableros"]), "tablero", "tableros"))
     trae.append(_n(len(a["analisis"]), "análisis de empresa", "análisis de empresas") if a["analisis"] else "ningún análisis de empresas")
     candidatos = []
     if a["perfil"]["origen"]:
@@ -1019,7 +1052,8 @@ def importar(per, obj, modo="nuevo", destino=None, analisis=None, Clase=None):
     los datos de `destino` (mismo origen). Al actualizar, `analisis` = ids del archivo que la persona aceptó traer (los
     nuevos y, si los marcó, los más recientes): un análisis tuyo más reciente o hecho por tu cuenta NUNCA se pisa.
     Deja lo necesario para deshacer."""
-    a = validar_archivo(obj)
+    app = _app(Clase)
+    a = validar_archivo(obj, app)
     if modo not in ("nuevo", "actualizar"):
         raise ErrorPerfil("Dime si lo abro como perfil nuevo o si actualizo uno que ya tienes.")
     if a["analisis"] and Clase is None:
@@ -1055,6 +1089,9 @@ def importar(per, obj, modo="nuevo", destino=None, analisis=None, Clase=None):
             diario.update({"perfil": p["id"], "nombre": p["nombre"]})
             _escribir(os.path.join(tmp, "cartera.json"), _json(cart.leer()))
             _escribir(os.path.join(tmp, "extras.json"), _json(limpiar_extras(_leer(per._ruta_extras(p["id"])))))
+            if a["config"] is not None:                    # --- comparativo v1: sus tableros y comparativos de antes, para deshacer
+                previo = app.config_leer(per.raiz_de(p["id"]))
+                _escribir(os.path.join(tmp, "config.json"), _json({k: previo[k] for k in ("tableros", "comparativos") if k in previo}))
         # lo que se va a reemplazar en la biblioteca se copia ANTES de tocar nada
         for n, x in enumerate(traer):
             if comp[x["id"]]["estado"] != "nuevo":
@@ -1076,10 +1113,14 @@ def importar(per, obj, modo="nuevo", destino=None, analisis=None, Clase=None):
             diario["perfil"], diario["nombre"] = p["id"], p["nombre"]
             _escribir(os.path.join(dd, "diario.json"), _json(diario))
             per.guardar_extras(p["id"], ex, conservar=False)
+            if a["config"] and (a["config"]["tableros"] or a["config"]["comparativos"]):
+                app.config_comparativo_poner(per.raiz_de(p["id"]), a["config"])
             bib = per.biblioteca(p["id"], Clase) if traer else None
         else:
             cart.guardar(c)                                        # la cartera anterior queda además en sus versiones
             per.guardar_extras(p["id"], ex, conservar=False)
+            if a["config"] is not None:
+                app.config_comparativo_poner(per.raiz_de(p["id"]), a["config"])
             d = per.indice()
             for m in d["perfiles"]:
                 if m["id"] == p["id"]:
@@ -1149,6 +1190,9 @@ def deshacer(per, Clase):
             if isinstance(previa, dict):
                 per.cartera(pid).guardar(previa)
                 per.guardar_extras(pid, _leer(os.path.join(dd, "extras.json")) or {}, conservar=False)
+                conf, app = _leer(os.path.join(dd, "config.json")), _app(Clase)
+                if isinstance(conf, dict) and app is not None:     # --- comparativo v1: lo que no tenía antes, se quita
+                    app.config_comparativo_poner(per.raiz_de(pid), {k: conf.get(k) for k in ("tableros", "comparativos")})
                 notas.append("Tu perfil volvió a como estaba antes de actualizarlo.")
         bib = per.biblioteca(pid, Clase) if (existe and d["modo"] == "actualizar" and Clase is not None) else None
         sellos = bib.sellos() if bib is not None else {}

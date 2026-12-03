@@ -7,6 +7,9 @@ patrimonio.py (patrimonio, rendimiento, plan de ventas), impuestos.py y document
 
 Ninguna ruta espera a internet: contestan con lo último que se sabe y traen `siguiente` (segundos para volver a
 preguntar) y `pendientes` (datos que siguen llegando). `?espera=<segundos>` (máx. 20) espera a propósito.
+
+GET /api/mapa/precios?desde=<epoch ms> es la ruta ligera del mapa (cada `siguiente` s, 5 con la bolsa abierta): solo
+precio, perf1D, hora y retraso de lo que cambió; el mapa completo (/api/mapa) se pide cada minuto.
 """
 import datetime
 import json
@@ -181,6 +184,14 @@ def rutear(h, metodo, r, qv, solo, mw):
                 vivo.esperar(fin - time.time())
                 d = mapa.filas(per)
             return h._json(200, d)
+        if r == ["mapa", "precios"]:      # --- vivo v1: lo ligero, cada pocos segundos (solo lo que cambió desde `desde`)
+            solo("GET")
+            desde = qv("desde")
+            try:
+                desde = int(float(desde)) if desde not in (None, "") else None
+            except (ValueError, OverflowError):
+                raise mw.MWError("`desde` es la `hora` de la respuesta anterior (milisegundos).")
+            return h._json(200, mapa.precios_vivos(desde))
         if len(r) == 3 and r[:2] == ["mapa", "perfil"]:
             solo("PUT", "PATCH")
             return h._json(200, {"ok": True, "perfilEmpresa": MAPA.corregir_perfil(bib, r[2], h._cuerpo() or {})})
