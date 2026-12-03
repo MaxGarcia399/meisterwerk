@@ -1425,7 +1425,11 @@ class PruebaParcheCruce(unittest.TestCase):
         with open(os.path.join(os.path.dirname(PARCHE), "tesis_v2", "tesis2.py"), "rb") as f:
             self.assertEqual(f.read(), una[0])
         with open(os.path.join(APP, "..", "ia", "AGENTS.md"), "rb") as f:
-            self.assertEqual(f.read(), una[2])
+            en_uso = f.read()
+        # --- tesis IA: lo del parche queda intacto y lo único agregado después es la sección «Tesis de la IA», al final
+        self.assertTrue(en_uso.startswith(una[2]))
+        extra = en_uso[len(una[2]):].decode("utf-8")
+        self.assertTrue(extra == "" or (extra.lstrip("\r\n").startswith("## Tesis de la IA") and extra.count("\n## ") == 1), extra[:200])
         self.assertEqual(self.leer(os.path.join(self.d, "resp", "tesis2.py")), self.leer(os.path.join(RESPALDO_CRUCE, "tesis2.py")))
 
     def test_crlf_y_anclas(self):

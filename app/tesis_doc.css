@@ -1,0 +1,42 @@
+/* Meisterwerk · estilo de documento (Mi tesis y Tesis de la IA) — hoja blanca, serif para leer, sans para títulos.
+   Lo comparten la app (hoja y PDF) y el servidor (documento de la IA). Clases con prefijo mwd- para no chocar con la app. */
+@page { size: letter; margin: 18mm 18mm 20mm; }
+.mwd { background:#FFFFFF; color:#1C1D20; font:15px/1.62 Charter,'Bitstream Charter',Cambria,Georgia,'Times New Roman',serif; }
+.mwd * { box-sizing:border-box; }
+.mwd .mwd-kick { font:700 11px 'IBM Plex Sans','Segoe UI',Arial,sans-serif; letter-spacing:.2em; color:#8A1F17; text-transform:uppercase; }
+.mwd h1 { font:700 30px/1.15 Charter,Cambria,Georgia,serif; margin:4px 0 6px; color:#111; }
+.mwd .mwd-subt { font:13px 'IBM Plex Sans','Segoe UI',Arial,sans-serif; color:#5A5D63; margin-bottom:16px; }
+.mwd h2 { font:700 13px 'IBM Plex Sans','Segoe UI',Arial,sans-serif; letter-spacing:.14em; text-transform:uppercase; color:#8A1F17;
+  margin:26px 0 8px; padding-bottom:5px; border-bottom:1px solid #E3DED6; break-after:avoid; }
+.mwd h3 { font:700 15px 'IBM Plex Sans','Segoe UI',Arial,sans-serif; color:#111; margin:18px 0 6px; break-after:avoid; }
+.mwd p { margin:0 0 11px; text-align:justify; hyphens:auto; orphans:3; widows:3; }
+.mwd ul, .mwd ol { margin:0 0 11px; padding-left:22px; } .mwd li { margin:3px 0; }
+.mwd blockquote { margin:12px 0; padding:4px 0 4px 14px; border-left:3px solid #8A1F17; color:#3A3D43; font-style:italic; }
+.mwd hr { border:0; border-top:1px solid #E3DED6; margin:20px 0; }
+.mwd mark { background:#FFF1B8; color:inherit; padding:0 1px; }
+.mwd table { width:100%; border-collapse:collapse; font:12.5px 'IBM Plex Sans','Segoe UI',Arial,sans-serif; margin:6px 0 10px; break-inside:avoid; }
+.mwd th { text-align:right; font-weight:600; color:#6B6E74; border-bottom:1px solid #111; padding:4px 8px; font-size:11.5px; }
+.mwd td { text-align:right; padding:4px 8px; border-bottom:1px solid #ECE8E1; font-variant-numeric:tabular-nums; color:#1C1D20; }
+.mwd th:first-child, .mwd td:first-child { text-align:left; }
+.mwd tr.mwd-b td { font-weight:700; background:#F6F3EE; }
+.mwd .mwd-ficha { border-top:2px solid #111; border-bottom:1px solid #111; }
+.mwd .mwd-ficha td { text-align:left; padding:6px 8px; }
+.mwd .mwd-ficha td:nth-child(odd) { color:#6B6E74; width:19%; } .mwd .mwd-ficha td:nth-child(even) { font-weight:600; color:#111; }
+.mwd .mwd-pos { color:#0F7A4C; } .mwd .mwd-neg { color:#B42318; }
+.mwd .mwd-cita { font:700 10px 'IBM Plex Sans',Arial,sans-serif; color:#8A1F17; vertical-align:super; line-height:0; margin-left:1px; }
+.mwd .mwd-blk { border:1px solid #E3DED6; margin:14px 0 16px; padding:12px 14px 10px; background:#FCFBF9; break-inside:avoid; }
+.mwd .mwd-bt { font:700 12.5px 'IBM Plex Sans',Arial,sans-serif; color:#111; margin-bottom:6px; }
+.mwd .mwd-bt small { font-weight:500; color:#7A7D83; margin-left:6px; }
+.mwd .mwd-pie { font:11px 'IBM Plex Sans',Arial,sans-serif; color:#7A7D83; margin-top:6px; }
+.mwd .mwd-concl { display:flex; gap:14px; align-items:center; border:2px solid #111; padding:10px 14px; margin:10px 0 14px; font:13px 'IBM Plex Sans',Arial,sans-serif; break-inside:avoid; }
+.mwd .mwd-concl .mwd-v { font:700 18px 'IBM Plex Sans',Arial,sans-serif; letter-spacing:.12em; color:#9A6A00; border:2px solid #9A6A00; padding:4px 12px; white-space:nowrap; text-transform:uppercase; }
+.mwd .mwd-concl p { margin:0; text-align:left; }
+.mwd .mwd-fn { font:11.5px/1.5 'IBM Plex Sans',Arial,sans-serif; color:#4A4D53; border-top:1px solid #E3DED6; margin-top:22px; padding-top:8px; }
+.mwd .mwd-fn div { margin-bottom:3px; } .mwd .mwd-fn b { color:#8A1F17; margin-right:4px; }
+.mwd .mwd-chip { font:600 11px 'IBM Plex Sans',Arial,sans-serif; background:#F6EEE8; color:#8A1F17; padding:1px 6px; border-radius:2px; white-space:nowrap; }
+.mwd svg { max-width:100%; }
+@media print {
+  .mwd { font-size:10.5pt; }
+  .mwd h1 { font-size:22pt; } .mwd h2 { font-size:9pt; } .mwd table { font-size:8.5pt; }
+  .mwd .mwd-salto { break-before:page; }
+}

@@ -249,7 +249,10 @@ class PruebaBloques(Base):
             r = srv.manejar({"jsonrpc": "2.0", "id": 2, "method": "tools/call", "params": {"name": nombre, "arguments": args}})["result"]
             return bool(r.get("isError")), json.loads(r["content"][0]["text"])
 
-        mal, r = llamar("leer_analisis", {"id_o_ticker": "EJEM"})
+        mal, r = llamar("leer_analisis", {"id_o_ticker": "EJEM"})          # --- tesis IA: sin pedirlo, ni la tesis ni las notas
+        self.assertEqual((mal, "tesis" in r["analisis"], "notas" in r["analisis"], "tesisDoc" in r["analisis"]), (False, False, False, False))
+        self.assertNotIn(ORDEN, json.dumps(r, ensure_ascii=False))
+        mal, r = llamar("leer_analisis", {"id_o_ticker": "EJEM", "incluir_tesis_y_notas": True})
         self.assertFalse(mal)
         tesis = r["analisis"]["tesis"]
         self.assertIn(ORDEN, partir_bloque(self, tesis["citas"][0]["texto"])[1])
@@ -774,7 +777,7 @@ class PruebaTodoEnBloque(Base):
                     ("tesis_guardar_hallazgos", dict(E, tema="cifras_presentacion", hallazgos=[{"texto": "Otro %s" % SENA, "citas": [cita]}])),
                     ("tesis_guardar_hallazgos", dict(E, tema="cifras_presentacion", hallazgos=[{"texto": "Malo %s" % SENA, "citas": [dict(cita, cita="inventada %s del todo" % SENA)]}])),
                     ("tesis_guardar_tabla", dict(E, tabla="cifras", filas=[{"concepto": "Fila %s" % SENA, "citas": [cita]}])),
-                    ("leer_analisis", {"id_o_ticker": "EJEM"})]
+                    ("leer_analisis", {"id_o_ticker": "EJEM"}), ("leer_analisis", {"id_o_ticker": "EJEM", "incluir_tesis_y_notas": True})]
         vistos, sueltos = 0, []
         for nombre, args in llamadas:
             r = srv.manejar({"jsonrpc": "2.0", "id": 5, "method": "tools/call", "params": {"name": nombre, "arguments": args}})["result"]
