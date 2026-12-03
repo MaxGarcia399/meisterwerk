@@ -37,7 +37,7 @@ from datetime import date, datetime, timedelta, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 VERSION = "1"
-VERSION_APP = "1.7"  # versión de Meisterwerk que ve la gente (la de arriba es la del formato)
+VERSION_APP = "1.7.1"  # versión de Meisterwerk que ve la gente (la de arriba es la del formato)
 EXT = ".mwk.json"
 MAX_VERSIONES = 10
 PUERTO = 8765

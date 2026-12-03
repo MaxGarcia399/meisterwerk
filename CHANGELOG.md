@@ -1,5 +1,13 @@
 # Cambios
 
+## 1.7.1
+
+- **Comparativo abre en «Dividir»** (tabla a la izquierda, gráfica a la derecha) y las gráficas toman su tamaño correcto también en «Gráfica arriba» (antes el Resumen podía salir sin gráfica y el radar se salía de su caja).
+- **Tu calificación, directo en el comparativo:** en Resumen, «Calificación: Automática · Tuya (Industria)». Con «Tuya», clic en cualquier casilla y eliges de 1 a 10 (o teclas 1–9 y 0 = 10); se guarda en «Industria» de cada empresa. Abajo en gris, lo que sugiere el automático.
+- **Puntaje automático leído contra los libros:** sin costo de ventas no hay margen bruto, sin inventario no hay días de inventario, ROE/ROTE con capital negativo no cuentan; un múltiplo con pérdidas, FCF o capital negativo sale «NM» y cuenta como el peor (antes un negativo podía salir como el mejor). Los empates comparten puntaje y «último» no usa datos de más de un periodo atrás.
+- **Sugerir** enseña tu calificación actual tachada junto a la sugerida y pide al menos 2 empresas.
+- **«vs su carpeta»:** la mediana (azul, rayada) y la mejor (verde, punteada) se distinguen a simple vista, y la lectura dice el valor de cada una y quién es la mejor.
+
 ## 1.7
 
 - **Comparativo: una carpeta = una industria.** En el Archivero, «⧉ Comparar» junto a la carpeta abre una pestaña con 5 vistas (teclas 1 a 5): **Resumen** (puntaje 1–10 por área contra el grupo, con el Company's results de las empresas que elijas), **Por área**, **Por año** (años calendario), **Mi tablero** (tus métricas de cualquier área, guardadas con nombre) y **Análisis** (los valores empresa por empresa). Gráfica Radar · Barras · Líneas, «Gráfica arriba» o «Dividir», y puntaje con los últimos 12 meses o el promedio de 3 años.
