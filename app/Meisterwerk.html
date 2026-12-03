@@ -107,7 +107,7 @@ tr.go:hover .rl{color:var(--acc)}
 .tzv-ia.on{background:#9F7AEA!important;color:#0B0D10!important;border-color:#9F7AEA!important}
 [data-modo="claro"] .tzv-ia{color:#5B3FA8!important;border-color:#7C5CC9!important}
 [data-modo="claro"] .tzv-ia.on{color:#fff!important;background:#7C5CC9!important}
-.tzv-banda{display:flex;align-items:center;gap:10px;margin:0 0 10px;padding:8px 10px;border:1px solid #9F7AEA;background:rgba(159,122,234,.08);color:var(--ink2);font:12.5px var(--fC)}
+.tzv-banda{margin:-6px 0 10px;padding:5px 9px;border-left:2px solid #9F7AEA;background:rgba(159,122,234,.07);color:var(--muted);font:11.5px/1.4 var(--fC)}.tzv-banda b{color:#D6C4FF;font-weight:600}
 .tzv-banda>span{display:grid;place-items:center;width:22px;height:22px;background:#9F7AEA;color:#0B0D10;font-size:13px;transform:rotate(0deg)}
 .tzv-banda>div{flex:1}.tzv-banda b{color:var(--ink)}
 .tzv-pop{position:fixed;z-index:90;width:470px;max-height:70vh;overflow:auto;background:#0A0D12;border:1px solid #9F7AEA;box-shadow:0 18px 50px rgba(0,0,0,.75);font:13px var(--fC)}
@@ -145,6 +145,16 @@ tr.go:hover .rl{color:var(--acc)}
 .tzl svg.tzl-svg,.tzl-l svg.tzl-svg,.tzi-mot svg.tzl-svg{display:block;max-width:none}
 .tzl-mono{flex:none;line-height:1}
 .tzv-seg .k{padding:0 8px!important;font-size:11px!important;letter-spacing:.04em!important}
+/* selector Tuya | ◆ Tesis IA en su propia fila */
+.tzv-fila{display:flex;align-items:stretch;gap:0;margin:0 0 10px}
+.tzv-fila .tzv-et{display:flex;align-items:center;padding-right:10px;font:700 10.5px var(--fC);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);white-space:nowrap}
+.tzv-fila .k{flex:1;min-width:0;height:32px;margin:0!important;display:inline-flex;align-items:center;justify-content:center;gap:7px;white-space:nowrap;overflow:hidden}
+.tzv-fila .k+.k{margin-left:-1px!important}
+.tzv-fila .tzv-ia{flex:1.6}
+.tzv-fila .tzv-ia span{overflow:hidden;text-overflow:ellipsis;min-width:0}
+.tzv-fila .tzv-ia em{font-style:normal;opacity:.8}
+.tzv-dia{display:inline-block;width:9px;height:9px;transform:rotate(45deg);background:currentColor;flex:none}
+.tzv-fila .tzv-ia b{margin-left:0}
 
 /* v45 · Tesis de la IA */
 .tzi{height:100%;min-height:0;display:flex;flex-direction:column;background:var(--bg)}
@@ -4165,8 +4175,8 @@ h4 .t2-ia,.t2-cxMf .t2-ia{white-space:nowrap;display:inline-block;vertical-align
         <section class="p"><div class="ph"><h3>Financials · ${esc(emp.moneda)}</h3>${keys('_fin', [['crec', 'Crecimiento'], ['rat', 'Ratios'], ['mar', 'Márgenes']], st.fin)}<span class="sp"></span>${keys(perK, [['3 years', '3A'], ['5 years', '5A'], ['6 years', '6A'], ['10 years', '10A']])}</div>
           <div class="pb">${fin[st.fin]}</div></section>
       </div>
-      <section class="p val5"><div class="ph"><h3>Valuación</h3><span class="sp"></span>${TZV.boton()}<button class="k" data-accion="sugerir" title="Proponer supuestos a partir del histórico de la empresa">Sugerir</button><button class="k" data-accion="verCalculo" title="Ver el cálculo del valor intrínseco año por año">Ver cálculo</button></div>
-        <div class="pb">${TZV.banda()}
+      <section class="p val5"><div class="ph"><h3>Valuación</h3><span class="sp"></span><button class="k" data-accion="sugerir" title="Proponer supuestos a partir del histórico de la empresa">Sugerir</button><button class="k" data-accion="verCalculo" title="Ver el cálculo del valor intrínseco año por año">Ver cálculo</button></div>
+        <div class="pb">${TZV.fila()}
           <div class="fila2"><div class="grupo"><label>Ticker</label><input class="ed tkIn" id="inTk" value="${esc(emp.ticker)}"></div>
             <div class="grupo"><label>Expectativas</label>${keys('escenario', MW.ESCENARIOS, null, 'full')}</div></div>
           <div class="vgrid">${VARS.map(([k, l, t]) => { const nu = sinUso(k, s); return `<div class="vbox ${nu ? 'inact' : ''}" title="${nu}"><label title="${nu || l}">${l}${nu ? '<i class="nou">no aplica</i>' : ''}</label><div class="vrow"><button data-paso="${k}|-1" title="Bajar">−</button><span class="vval" tabindex="0" data-sup="${esc0}.${k}.${t}" title="Clic para escribir">${verVar(tzEmpVal(emp).supuestos[esc0][k], t)}</span><button data-paso="${k}|1" title="Subir">+</button></div><div class="otros">${otros(k, t)}</div></div>`; }).join('')}</div>
@@ -6109,7 +6119,12 @@ h4 .t2-ia,.t2-cxMf .t2-ia{white-space:nowrap;display:inline-block;vertical-align
       const ia = a ? `<button class="k tzv-ia on" data-tzv="menu" title="Valuación de ${esc(a.modelo)} · cambia de tesis">◆ ${esc(corto(a.modelo))} ▾</button>` : `<button class="k tzv-ia" data-tzv="menu" title="${it.length ? 'Ver la valuación de una tesis de IA' : 'Todavía no hay tesis de IA con valuación'}">◆ ${it.length ? 'Tesis IA' : 'Tesis IA'}${it.length ? ` <b>${it.length}</b>` : ''} ▾</button>`;
       return `<span class="tzv-seg"><button class="k ${a ? '' : 'on'}" data-tzv="tuya" title="Tu valuación: la que mueves">Tuya</button>${ia}</span>`;
     }
-    function banda() { const a = activa(); return a ? `<div class="tzv-banda"><span>◆</span><div><b>Valuación de ${esc(a.modelo)}</b> · ${esc(a.empresa || '')}${a.fecha ? ' · ' + esc(TZ.fCorta(a.fecha)) : ''}${a.sel && a.sel.metodo ? ' · con su método: ' + esc(a.sel.metodo) + (a.sel.periodo ? ', ' + esc(a.sel.periodo) + ' años' : '') : ''} · solo lectura</div><button class="k" data-tzv="tuya">Volver a la tuya</button></div>` : ''; }
+    // la fila del selector: ancha y clara, con la tesis elegida a la vista
+    function fila() {
+      if (!emp) return ''; const it = lista(emp.id), a = activa();
+      return `<div class="tzv-fila"><button class="k${a ? '' : ' on'}" data-tzv="tuya" title="Tu valuación: la que mueves">Tuya</button><button class="k tzv-ia${a ? ' on' : ''}" data-tzv="menu" title="${a ? 'Valuación de ' + esc(a.modelo) + ' · elige otra' : it.length ? 'Ver la valuación de una tesis de IA' : 'Todavía no hay tesis de IA con valuación'}"><i class="tzv-dia"></i><span>${a ? esc(a.modelo) : 'Tesis IA'}</span>${!a && it.length ? `<b>${it.length}</b>` : ''}<em>▾</em></button></div>` + banda();
+    }
+    function banda() { const a = activa(); return a ? `<div class="tzv-banda">${esc([a.empresa, a.harness].filter(Boolean).join(' · '))}${a.fecha ? ' · ' + esc(TZ.fCorta(a.fecha)) : ''}${a.sel && a.sel.metodo ? ' · su método: ' + esc(a.sel.metodo) + (a.sel.periodo ? ', ' + esc(a.sel.periodo) + ' años' : '') : ''} · <b>solo lectura</b>: «Tuya» para mover la tuya</div>` : ''; }
     function menu(btn) {
       cerrar(); const it = lista(emp.id), r = btn.getBoundingClientRect(), P = R && R.D ? R.D.precio : null, tuya = rTuya(tabAct);
       const p = document.createElement('div'); p.className = 'tzv-pop'; p.style.left = Math.max(8, Math.min(r.right - 470, innerWidth - 480)) + 'px'; p.style.top = (r.bottom + 6) + 'px';
@@ -6129,7 +6144,7 @@ h4 .t2-ia,.t2-cxMf .t2-ia{white-space:nowrap;display:inline-block;vertical-align
       if (k === 'x') { cerrar(); return; }
       if (k === 'usar') { const x = lista(emp.id).find((y) => y.id === b.dataset.id); if (x && x.supuestos) { tabAct.valIA = x; cerrar(); render(); toast('Viendo la valuación de ' + (x.modelo || 'la IA')); } else toast('Esa tesis no trae valuación'); return; }
     }, true);
-    return { lista, refrescar, empVal, rTuya, bloqueada, selBloqueada, boton, banda, activa };
+    return { lista, refrescar, empVal, rTuya, bloqueada, selBloqueada, boton, fila, banda, activa };
   })();
   function tzEmpVal(e) { return TZV.empVal(e); }
 
