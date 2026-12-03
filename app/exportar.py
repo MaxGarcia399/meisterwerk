@@ -43,19 +43,21 @@ import threading
 import time
 import unicodedata
 import zipfile
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import Future, ThreadPoolExecutor
 
 MB = 1024 * 1024
 MAX_HTML = 30 * MB                 # un documento HTML (Mi tesis, una tesis de la IA, POST /api/pdf)
 MAX_PDF = 100 * MB                 # lo que puede devolver el navegador por documento
 MAX_CUERPO_PDF = 40 * MB           # POST /api/pdf (el JSON escapa comillas y saltos: un poco más que MAX_HTML)
 MAX_CUERPO_EXPORTAR = 60 * MB      # POST /api/exportar (no pasa del tope general de mw.py, 64 MB)
-MAX_ZIP = 400 * MB                 # todo lo que lleva el .zip, sin comprimir
+MAX_ZIP = 400 * MB                 # todo lo que lleva el .zip, sin comprimir (se cuenta parte por parte)
 MAX_EMPRESAS = 200                 # empresas en una descarga
 MAX_TESIS_IA = 30                  # tesis de la IA por empresa
 TIEMPO_PDF = 60                    # s por documento
 TIEMPO_TOTAL_PDF = 300             # s para todos los PDF de una descarga; lo que no alcance va en HTML
 HILOS_PDF = 3                      # navegadores a la vez (en toda la app)
+VENTANA_PDF = 4                    # documentos que se convierten por adelantado mientras se escribe el .zip
+ZIP_EN_MEMORIA = 32 * MB           # el .zip se arma en memoria hasta este tamaño; después, en un archivo temporal
 LARGO_CARPETA, LARGO_EMPRESA, LARGO_MODELO, LARGO_NOMBRE = 40, 24, 30, 120
 
 ZIP_MIME = "application/zip"
@@ -372,34 +374,50 @@ def html_a_pdf(html, tiempo=None, navegador=None):
     return _imprimir(nav, preparar_html(html), tiempo)
 
 
-def _convertir(trabajos, nav):
-    """[(pdf o None, motivo)] para cada HTML de `trabajos`, en el mismo orden. Con tiempo total y, si el navegador falla
-    tres veces seguidas sin ningún PDF, ya no se insiste."""
-    if not trabajos:
-        return []
-    if nav is None:
-        return [(None, "sin_navegador")] * len(trabajos)
-    fin, estado, candado = time.monotonic() + TIEMPO_TOTAL_PDF, {"bien": 0, "mal": 0}, threading.Lock()
+class _Conversor:
+    """Convierte documentos a PDF en paralelo (HILOS_PDF navegadores). Quien escribe el .zip pide los resultados en
+    orden y solo deja VENTANA_PDF documentos adelantados: nunca están todos los PDF en memoria a la vez. Tiempo total
+    TIEMPO_TOTAL_PDF y, si el navegador falla tres veces sin ningún PDF, ya no se insiste."""
 
-    def uno(html):
-        with candado:
-            if estado["mal"] >= 3 and not estado["bien"]:
+    def __init__(self, nav):
+        self.nav = nav
+        self.fin = time.monotonic() + TIEMPO_TOTAL_PDF
+        self.bien = self.mal = 0
+        self.candado = threading.Lock()
+        self.alto = threading.Event()
+        self.ex = ThreadPoolExecutor(max_workers=HILOS_PDF) if nav is not None else None
+
+    def lanzar(self, html):
+        """Un futuro con (pdf o None, motivo); motivo «sin_navegador» si no hay navegador."""
+        if self.ex is None:
+            f = Future()
+            f.set_result((None, "sin_navegador"))
+            return f
+        return self.ex.submit(self._uno, html)
+
+    def _uno(self, html):
+        if self.alto.is_set():
+            return None, "se canceló la descarga"
+        with self.candado:
+            if self.mal >= 3 and not self.bien:
                 return None, "El navegador no pudo hacer los PDF."
-        resta = fin - time.monotonic()
+        resta = self.fin - time.monotonic()
         if resta < 5:
             return None, "Se acabó el tiempo para hacer los PDF (%d s)." % TIEMPO_TOTAL_PDF
         try:
-            pdf = _imprimir(nav, preparar_html(html), min(TIEMPO_PDF, resta))
-        except ErrorPDF as e:
-            with candado:
-                estado["mal"] += 1
-            return None, e.mensaje
-        with candado:
-            estado["bien"] += 1
+            pdf = _imprimir(self.nav, preparar_html(html), min(TIEMPO_PDF, resta))
+        except Exception as e:  # noqa: BLE001 — ese documento va en HTML; la descarga sigue
+            with self.candado:
+                self.mal += 1
+            return None, e.mensaje if isinstance(e, ErrorPDF) else (str(e)[:200] or type(e).__name__)
+        with self.candado:
+            self.bien += 1
         return pdf, None
 
-    with ThreadPoolExecutor(max_workers=HILOS_PDF) as ex:
-        return list(ex.map(uno, trabajos))
+    def cerrar(self):
+        self.alto.set()
+        if self.ex is not None:
+            self.ex.shutdown(wait=True, cancel_futures=True)
 
 
 # ---------------------------------------------------------------------------
@@ -657,12 +675,17 @@ def _pedido(cuerpo):
     return tipo, valor, incluir, cmp_, tesis
 
 
+def _demasiado():
+    return _mw().MWError("La descarga pasa de %d MB: elige menos empresas o quita algo de «incluir»." % max(1, MAX_ZIP // MB), 413)
+
+
 class _Zip:
-    """El .zip en memoria, con tope de tamaño y nombres revisados."""
+    """El .zip en un archivo temporal (en memoria hasta ZIP_EN_MEMORIA, después en disco). Cada parte entra en cuanto
+    está lista y cuenta contra MAX_ZIP (sin comprimir): la que ya no cabe para todo con un 413."""
 
     def __init__(self, cuando):
-        self.buf = io.BytesIO()
-        self.z = zipfile.ZipFile(self.buf, "w", zipfile.ZIP_DEFLATED)
+        self.f = tempfile.SpooledTemporaryFile(max_size=ZIP_EN_MEMORIA, prefix="mw-zip-")
+        self.z = zipfile.ZipFile(self.f, "w", zipfile.ZIP_DEFLATED)
         self.fecha = time.localtime(cuando)[:6]
         self.total = 0
         self.nombres = []
@@ -670,22 +693,36 @@ class _Zip:
     def poner(self, ruta, datos):
         if not all(p and p.strip(" .") and not _MALOS.search(p) for p in ruta.split("/")):
             raise ValueError("ruta no válida dentro del .zip: %r" % ruta)   # no debería pasar: todo viene de nombre_seguro
+        if self.total + len(datos) > MAX_ZIP:
+            raise _demasiado()
         self.total += len(datos)
-        if self.total > MAX_ZIP:
-            raise _mw().MWError("La descarga pasa de %d MB: elige menos empresas o quita algo de «incluir»." % (MAX_ZIP // MB), 413)
         zi = zipfile.ZipInfo(ruta, self.fecha)
         zi.compress_type = zipfile.ZIP_DEFLATED
         zi.external_attr = 0o644 << 16
         self.z.writestr(zi, datos)
         self.nombres.append(ruta)
 
-    def bytes(self):
+    def cerrar(self):
+        """(archivo al principio, tamaño). Quien lo recibe lo cierra (y con eso se borra)."""
         self.z.close()
-        return self.buf.getvalue()
+        self.f.seek(0, 2)
+        n = self.f.tell()
+        self.f.seek(0)
+        return self.f, n
+
+    def tirar(self):
+        for x in (self.z, self.f):
+            try:
+                x.close()
+            except Exception:  # noqa: BLE001 — se está tirando por un error; que no lo tape otro
+                pass
 
 
 def armar_zip(bib, cuerpo, cuando=None):
-    """(bytes del .zip, nombre del archivo). `cuerpo` es el JSON de POST /api/exportar."""
+    """(archivo con el .zip —al principio—, su tamaño, nombre del archivo). `cuerpo` es el JSON de POST /api/exportar.
+    El archivo es temporal: ciérralo al terminar. Nada se arma por adelantado: cada Excel, PDF o HTML se escribe en el
+    .zip en cuanto está listo (los PDF, con unos pocos adelantados en paralelo) y cuenta contra MAX_ZIP; si ya no cabe,
+    se para ahí con un 413."""
     mw = _mw()
     cuando = time.time() if cuando is None else cuando
     tipo, valor, incluir, cmp_, tesis_html = _pedido(cuerpo)
@@ -700,85 +737,135 @@ def armar_zip(bib, cuerpo, cuando=None):
             raise mw.MWError("El comparativo no sirve: %s" % e)
     carpeta, pares, avisos = _seleccion(bib, tipo, valor)
     pares.sort(key=_orden)
+    if incluir["tesis"]:                        # lo que mandó la app ya no cabe: ni se empieza
+        ids = {a.get("id") for _, a in pares}
+        if sum(len(v) for k, v in tesis_html.items() if k in ids and isinstance(v, str)) > MAX_ZIP:
+            raise _demasiado()
     top = nombre_seguro(carpeta, "Sin carpeta", LARGO_CARPETA)
     TIA = _modulo_ia() if incluir["tesis_ia"] else None
     nav = buscar_navegador() if (incluir["tesis"] or incluir["tesis_ia"]) else None
 
-    # 1) el plan: qué archivo va dónde (orden fijo); los HTML se convierten todos juntos después
-    plan, trabajos, notas, usados_dir = [], [], list(avisos), {"leeme.txt", ("00 Comparativo %s.xlsx" % top).lower()}   # plan: [(ruta, bytes o ("pdf", i, ruta_sin_ext, que))]
-    if datos_cmp is not None:
-        try:
-            plan.append((top + "/" + _libre("00 Comparativo " + top, set(), ".xlsx"), XL.exportar_mercado(datos_cmp)))
-        except Exception as e:  # noqa: BLE001
-            notas.append("Comparativo: no se pudo armar el Excel (%s)." % (str(e)[:200] or type(e).__name__))
-    elif incluir["comparativo"] and tipo == "carpeta":
-        notas.append("Comparativo: la app no lo mandó; ábrelo en la pestaña Comparativo y descárgalo desde ahí.")
-    resumen_emp = []
+    # 1) el plan, sin armar nada todavía: qué va dónde, en orden fijo
+    plan, emp, usados_dir = [], [], {"leeme.txt", ("00 Comparativo %s.xlsx" % top).lower()}
     for e, a in pares:
-        etq = nombre_seguro(a.get("ticker") or a.get("nombre") or a.get("id"), "Empresa", LARGO_EMPRESA)
-        d = _libre(etq, usados_dir)
-        base = top + "/" + d + "/"
-        usados, linea = set(), {"dir": d, "nombre": a.get("nombre") or "", "archivos": []}
+        d = _libre(nombre_seguro(a.get("ticker") or a.get("nombre") or a.get("id"), "Empresa", LARGO_EMPRESA), usados_dir)
+        base, usados = top + "/" + d + "/", set()
+        linea = {"dir": d, "nombre": a.get("nombre") or "", "archivos": [], "ia": 0}
+        emp.append(linea)
         if incluir["analisis"]:
             if XL is None:
-                notas.append("%s: falta excel_export.py; no va el análisis en Excel." % d)
+                plan.append({"tipo": "nota", "texto": "%s: falta excel_export.py; no va el análisis en Excel." % d})
             else:
-                try:
-                    plan.append((base + _libre(d + " · Análisis", usados, ".xlsx"), XL.exportar_analisis(a)))
-                    linea["archivos"].append("análisis cuantitativo (Excel)")
-                except Exception as ex:  # noqa: BLE001
-                    notas.append("%s: no se pudo armar el Excel del análisis (%s)." % (d, str(ex)[:200] or type(ex).__name__))
+                plan.append({"tipo": "xlsx", "dir": base, "base": d + " · Análisis", "usados": usados, "a": a, "linea": linea})
         if incluir["tesis"]:
             h = tesis_html.get(a.get("id"))
             if isinstance(h, str) and h.strip():
-                trabajos.append(h)
-                plan.append((base, ("pdf", len(trabajos) - 1, d + " · Mi tesis", "%s · Mi tesis" % d, usados)))
-                linea["archivos"].append("Mi tesis")
+                plan.append({"tipo": "doc", "dir": base, "base": d + " · Mi tesis", "que": "%s · Mi tesis" % d, "usados": usados,
+                             "html": (lambda h=h: h), "linea": linea, "cuenta": "Mi tesis"})
             elif tiene_mi_tesis(a):
-                notas.append("%s: tiene Mi tesis pero la app no la mandó; descárgala desde su pestaña." % d)
+                plan.append({"tipo": "nota", "texto": "%s: tiene Mi tesis pero la app no la mandó; descárgala desde su pestaña." % d})
         if TIA is not None:
             corr, aviso = corridas_ia(TIA, bib, a)
             if aviso:
-                notas.append("%s: %s" % (d, aviso))
-            hechas = 0
+                plan.append({"tipo": "nota", "texto": "%s: %s" % (d, aviso)})
             usados_ia = set()
             for c in corr:
-                try:
-                    h = _html_ia(TIA, bib, a, c["id"])
-                except Exception as ex:  # noqa: BLE001
-                    notas.append("%s: no se pudo armar la tesis de la IA %s (%s)." % (d, nombre_seguro(c["id"], "?", 40), str(ex)[:200] or type(ex).__name__))
-                    continue
                 trozos = [d, "Tesis IA", nombre_seguro(c["modelo"], "IA", LARGO_MODELO)] + ([c["fecha"]] if c["fecha"] else [])
-                trabajos.append(h)
-                plan.append((base + "Tesis IA/", ("pdf", len(trabajos) - 1, " · ".join(trozos), "%s · tesis de la IA (%s)" % (d, " · ".join(trozos[2:])), usados_ia)))
-                hechas += 1
-            if hechas:
-                linea["archivos"].append("%d tesis de la IA" % hechas)
-        resumen_emp.append(linea)
+                plan.append({"tipo": "doc", "dir": base + "Tesis IA/", "base": " · ".join(trozos), "usados": usados_ia,
+                             "que": "%s · tesis de la IA (%s)" % (d, " · ".join(trozos[2:])), "linea": linea, "cuenta": "ia",
+                             "html": (lambda a=a, c=c: _html_ia(TIA, bib, a, c["id"])),
+                             "falla": "%s: no se pudo armar la tesis de la IA %s" % (d, nombre_seguro(c["id"], "?", 40))})
 
-    # 2) los PDF (en paralelo, con tiempo total); lo que no se pudo va en HTML con su nota
-    hechos = _convertir(trabajos, nav)
-    z, sin_pdf = _Zip(cuando), []
-    for ruta, cosa in plan:
-        if isinstance(cosa, bytes):
-            z.poner(ruta, cosa)
-            continue
-        _, i, base_nombre, que, usados = cosa
-        pdf, motivo = hechos[i]
-        if pdf is not None:
-            z.poner(ruta + _libre(base_nombre, usados, ".pdf"), pdf)
-            continue
-        z.poner(ruta + _libre(base_nombre, usados, ".html"), preparar_html(trabajos[i]))
-        if motivo == "sin_navegador":
-            sin_pdf.append(que)
-        else:
-            notas.append("%s: PDF no disponible (%s): se incluyó el HTML; ábrelo e imprime a PDF." % (que, motivo))
-    if sin_pdf:
-        notas.append("PDF no disponible (no encontré Microsoft Edge, Google Chrome, Chromium ni Brave en esta computadora): "
-                     "se incluyó el HTML de %s; ábrelo en tu navegador e imprime a PDF." % ", ".join(sin_pdf))
-    z.poner(top + "/LEEME.txt", _leeme(tipo, carpeta, top, pares, resumen_emp, datos_cmp is not None, notas, cuando, nav))
+    # 2) a escribir, en orden: cada parte entra al .zip en cuanto está lista
+    docs = [p for p in plan if p["tipo"] == "doc"]
+    z, conv, notas, sin_pdf = _Zip(cuando), _Conversor(nav), list(avisos), []
+    lanzados = hechos = 0
+
+    def adelantar():
+        """Deja convirtiéndose hasta VENTANA_PDF documentos por delante del que sigue (su HTML se pide aquí mismo, en
+        este hilo, uno por uno)."""
+        nonlocal lanzados
+        while lanzados < len(docs) and lanzados < hechos + max(1, VENTANA_PDF):
+            p = docs[lanzados]
+            lanzados += 1
+            try:
+                p["listo"] = p["html"]()
+            except Exception as ex:  # noqa: BLE001 — una tesis de la IA que no se arma no tumba la descarga
+                p["error"] = "%s (%s)." % (p.get("falla") or p["que"], str(ex)[:200] or type(ex).__name__)
+                continue
+            p["futuro"] = conv.lanzar(p["listo"])
+
+    try:
+        if datos_cmp is not None:
+            try:
+                hoja = XL.exportar_mercado(datos_cmp)
+            except Exception as ex:  # noqa: BLE001
+                notas.append("Comparativo: no se pudo armar el Excel (%s)." % (str(ex)[:200] or type(ex).__name__))
+            else:
+                z.poner(top + "/" + _libre("00 Comparativo " + top, set(), ".xlsx"), hoja)
+                del hoja
+        elif incluir["comparativo"] and tipo == "carpeta":
+            notas.append("Comparativo: la app no lo mandó; ábrelo en la pestaña Comparativo y descárgalo desde ahí.")
+        for p in plan:
+            adelantar()
+            if p["tipo"] == "nota":
+                notas.append(p["texto"])
+                continue
+            if p["tipo"] == "xlsx":
+                try:
+                    datos = XL.exportar_analisis(p["a"])
+                except Exception as ex:  # noqa: BLE001
+                    notas.append("%s: no se pudo armar el Excel del análisis (%s)." % (p["linea"]["dir"], str(ex)[:200] or type(ex).__name__))
+                    continue
+                z.poner(p["dir"] + _libre(p["base"], p["usados"], ".xlsx"), datos)
+                del datos
+                p["linea"]["archivos"].append("análisis cuantitativo (Excel)")
+                continue
+            hechos += 1                         # un documento: su PDF (o su HTML si no se pudo)
+            if "error" in p:
+                notas.append(p["error"])
+                continue
+            pdf, motivo = p.pop("futuro").result()
+            html = p.pop("listo")
+            if pdf is not None:
+                z.poner(p["dir"] + _libre(p["base"], p["usados"], ".pdf"), pdf)
+            else:
+                z.poner(p["dir"] + _libre(p["base"], p["usados"], ".html"), preparar_html(html))
+                if motivo == "sin_navegador":
+                    sin_pdf.append(p["que"])
+                else:
+                    notas.append("%s: PDF no disponible (%s): se incluyó el HTML; ábrelo e imprime a PDF." % (p["que"], motivo))
+            del pdf, html
+            if p["cuenta"] == "ia":
+                p["linea"]["ia"] += 1
+            else:
+                p["linea"]["archivos"].append(p["cuenta"])
+        if sin_pdf:
+            notas.append("PDF no disponible (no encontré Microsoft Edge, Google Chrome, Chromium ni Brave en esta computadora): "
+                         "se incluyó el HTML de %s; ábrelo en tu navegador e imprime a PDF." % ", ".join(sin_pdf))
+        z.poner(top + "/LEEME.txt", _leeme(tipo, carpeta, top, pares, emp, datos_cmp is not None, notas, cuando,
+                                           nav if conv.bien else None))
+        archivo, tam = z.cerrar()
+    except BaseException:
+        z.tirar()
+        raise
+    finally:
+        conv.cerrar()
     base = (pares[0][1].get("ticker") or pares[0][1].get("nombre")) if tipo == "empresa" else top
-    return z.bytes(), nombre_zip(base, cuando)
+    return archivo, tam, nombre_zip(base, cuando)
+
+
+def _enviar_archivo(manejador, f, n, tipo, extra):
+    """Como _enviar de mw.py, pero el cuerpo sale de un archivo, a trozos (el .zip puede ser grande)."""
+    manejador.send_response(200)
+    for k, v in (extra or {}).items():
+        manejador.send_header(k, v)
+    manejador.send_header("Content-Type", tipo)
+    manejador.send_header("Content-Length", str(n))
+    manejador.send_header("Cache-Control", "no-store")
+    manejador._cors()
+    manejador.end_headers()
+    shutil.copyfileobj(f, manejador.wfile, 1024 * 1024)
 
 
 def _leeme(tipo, carpeta, top, pares, emp, con_cmp, notas, cuando, nav):
@@ -793,7 +880,8 @@ def _leeme(tipo, carpeta, top, pares, emp, con_cmp, notas, cuando, nav):
         L.append("  00 Comparativo %s.xlsx  ·  el análisis comparativo de la carpeta (la industria)." % top)
     for x in emp:
         L.append("  %s/  ·  %s" % (x["dir"], x["nombre"]) if x["nombre"] and x["nombre"] != x["dir"] else "  %s/" % x["dir"])
-        L.append("      " + (", ".join(x["archivos"]) if x["archivos"] else "(nada que descargar)"))
+        cosas = x["archivos"] + (["%d tesis de la IA" % x["ia"]] if x.get("ia") else [])
+        L.append("      " + (", ".join(cosas) if cosas else "(nada que descargar)"))
     L += ["",
           "  · «Análisis.xlsx» es el análisis cuantitativo: estados financieros, razones y valuación.",
           "  · «Mi tesis» es la tesis que escribiste en la app.",
@@ -849,7 +937,10 @@ def rutas(manejador, metodo, r, qv, solo):
     if r == ["exportar"]:
         solo("POST")
         cuerpo = mw._cuerpo_tope(manejador, min(MAX_CUERPO_EXPORTAR, mw.MAX_CUERPO), "La descarga")
-        datos, nombre = armar_zip(bib, cuerpo)
-        manejador._enviar(200, datos, ZIP_MIME, {"Content-Disposition": mw._disposicion(nombre)})
+        archivo, tam, nombre = armar_zip(bib, cuerpo)
+        try:
+            _enviar_archivo(manejador, archivo, tam, ZIP_MIME, {"Content-Disposition": mw._disposicion(nombre)})
+        finally:
+            archivo.close()
         return True
     return False

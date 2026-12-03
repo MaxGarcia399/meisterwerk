@@ -454,6 +454,78 @@ class PruebaZipEmpresa(ConServidor):
         self.assertEqual(st, 415)
 
 
+class PruebaPresupuesto(ConServidor):
+    """El tope del .zip se cuenta parte por parte: si no cabe, se para en cuanto se nota (revisión Greptile P2)."""
+
+    def contar(self, modulo, nombre, envolver=None):
+        llamadas, viejo = [], getattr(modulo, nombre)
+
+        def f(*a, **k):
+            llamadas.append(a)
+            return (envolver or viejo)(*a, **k)
+        setattr(modulo, nombre, f)
+        self.addCleanup(setattr, modulo, nombre, viejo)
+        return llamadas
+
+    def temporales(self):
+        return set(n for n in os.listdir(tempfile.gettempdir()) if n.startswith(("mw-zip-", "mw-pdf-")))
+
+    def test_excel_para_en_cuanto_no_cabe(self):
+        self.sin_navegador()
+        excels = self.contar(X, "exportar_analisis")
+        self.tope("MAX_ZIP", 150000)                       # cabe un Excel (~100 KB), no dos
+        antes = self.temporales()
+        st, _, j = self.pedir("POST", "/api/exportar", {"tipo": "carpeta", "carpeta": "Semis"})
+        self.assertEqual((st, j["ok"]), (413, False))
+        self.assertIn("La descarga pasa de 1 MB", j["error"])
+        self.assertEqual(len(excels), 2, "se paró en el segundo Excel, no armó los 5")
+        self.assertEqual(self.temporales() - antes, set())
+
+    def test_pdf_para_en_cuanto_no_cabe_y_no_convierte_todo(self):
+        ia = self.ia_falsa({"MU": [{"id": "c%02d" % i, "estado": "lista", "modelo": "M%d" % i, "fecha": "2026-12-01"} for i in range(20)]})
+        nav = {"nombre": "Falso", "ruta": "no-se-usa"}
+        viejo = EX.buscar_navegador
+        EX.buscar_navegador = lambda: nav
+        self.addCleanup(setattr, EX, "buscar_navegador", viejo)
+        pdfs = self.contar(EX, "_imprimir", lambda n, datos, tiempo=None: b"%PDF-1.4 " + b"x" * 60000)
+        self.tope("MAX_ZIP", 100000)                       # cabe un PDF (~60 KB), no dos
+        st, _, j = self.pedir("POST", "/api/exportar", {"tipo": "carpeta", "carpeta": "Semis",
+                                                        "incluir": {"analisis": False, "tesis": False, "comparativo": False}})
+        self.assertEqual(st, 413)
+        self.assertIn("pasa de", j["error"])
+        pedidos = [x for x in ia.llamadas if x[0] == "documento_html"]
+        self.assertLessEqual(len(pdfs), EX.VENTANA_PDF + 2, "son 40 documentos: solo se convierten los de la ventana")
+        self.assertLessEqual(len(pedidos), EX.VENTANA_PDF + 2)
+        # y sin tope, los 40 salen en PDF, en orden
+        self.tope("MAX_ZIP", 400 * EX.MB)
+        del pdfs[:]
+        z, _ = self.zip_de({"tipo": "carpeta", "carpeta": "Semis", "incluir": {"analisis": False, "tesis": False, "comparativo": False}})
+        ia_pdf = [n for n in z.namelist() if "/Tesis IA/" in n]
+        self.assertEqual(len(ia_pdf), 40)
+        self.assertEqual(len(pdfs), 40)
+        self.assertTrue(all(n.endswith(".pdf") for n in ia_pdf))
+        self.assertEqual(ia_pdf[:2], ["Semis/MU/Tesis IA/MU · Tesis IA · M0 · 2026-12-01.pdf",
+                                      "Semis/MU/Tesis IA/MU · Tesis IA · M1 · 2026-12-01.pdf"])
+
+    def test_lo_que_mando_la_app_ya_no_cabe_ni_empieza(self):
+        self.sin_navegador()
+        excels = self.contar(X, "exportar_analisis")
+        self.tope("MAX_ZIP", 1000)
+        st, _, j = self.pedir("POST", "/api/exportar", {"tipo": "empresa", "id": "mu-prueba", "tesis": {"mu-prueba": doc("x" * 2000)}})
+        self.assertEqual(st, 413)
+        self.assertEqual(excels, [], "no se armó nada")
+
+    def test_un_zip_grande_va_a_disco_y_se_borra(self):
+        self.sin_navegador()
+        self.tope("ZIP_EN_MEMORIA", 10000)                 # pasa a un archivo temporal casi de inmediato
+        antes = self.temporales()
+        z, _ = self.zip_de({"tipo": "carpeta", "carpeta": "Semis", "tesis": {"mu-prueba": doc("<h1>MU</h1>")}})
+        self.assertEqual(len([n for n in z.namelist() if n.endswith("Análisis.xlsx")]), 5)
+        self.assertIn("Semis/MU/MU · Mi tesis.html", z.namelist())
+        time.sleep(0.2)
+        self.assertEqual(self.temporales() - antes, set(), "el .zip temporal se borra al terminar de mandarlo")
+
+
 class PruebaResumen(ConServidor):
     def test_resumen_de_carpeta_y_de_empresa(self):
         self.ia_falsa({"MU": [{"id": "c1", "estado": "lista", "modelo": "Claude", "fecha": "2026-12-01"}, {"id": "c2", "estado": "abierta"}]})
